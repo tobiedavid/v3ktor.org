@@ -149,6 +149,7 @@ svg text{font-family:'Inter',system-ui,-apple-system,'Segoe UI',Roboto,sans-seri
 .stop{cursor:pointer}
 .stop:focus{outline:none}
 .stop:focus-visible circle{stroke:var(--accent);stroke-width:3} .mtok{cursor:pointer} .mtok:focus{outline:none} .mtok:focus-visible .hit{stroke:var(--accent);stroke-width:3} .map{margin:8px 0 4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px} .chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 12px;font:inherit;font-size:.85rem;min-height:44px;cursor:pointer;text-align:left} .chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--card)} .chip:focus-visible{outline:3px solid var(--accent);outline-offset:2px} .signs{flex-basis:100%;margin:2px 0 10px}
 .cardrow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:12px 14px;font:inherit;cursor:pointer;margin:0 0 8px;box-shadow:var(--shadow);min-height:56px}
 .cardrow b{font-family:ui-serif,Georgia,'Times New Roman',serif;font-size:1.05rem}
 .cardrow small{grid-column:1;color:var(--muted);font-size:.88rem;line-height:1.35}
@@ -167,7 +168,7 @@ ol.srcs{padding-left:1.3em;font-size:.9rem} ol.srcs li{margin:0 0 6px}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const VER='0.38.0', CONSENT=1, KEY='v3k.library.v1';
+const VER='0.39.0', CONSENT=1, KEY='v3k.library.v1';
 const FRAMED=(()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
 const STANDALONE=(()=>{ try{ return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; } })();
 const UA=navigator.userAgent||'', IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), ANDROID=/Android/.test(UA), SAFARI=IOS&&/Safari\//.test(UA)&&!/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram/.test(UA), CHROME=ANDROID&&/Chrome\//.test(UA)&&!/SamsungBrowser|EdgA|OPR\/|Firefox|; wv\)|FBAN|FBAV|Instagram/.test(UA);
@@ -4958,11 +4959,39 @@ function LIST(w,o){ let s='', y=14;
     items.forEach(t=>{ s+=`<circle cx="26" cy="${y}" r="3" fill="${C.ink2}"/>`+tx(36,y,w(t[0],t[1]),'start'); y+=16; }); y+=8; });
   (o.foot||[]).forEach(t=>{ s+=tx(20,y,w(t[0],t[1]),'start'); y+=17; });
   return s; }
+/* The signs index on the Fuel stop (Nov 19 plan; tent version). Each sign links to the helper cards whose own
+   "When there's not enough" picture lists it, from that card's sources; nothing here is new. A sign opens the card at
+   that picture, found by its title, so a reordered card keeps its link. Tested in tests/library/cards.test.js. */
+const SIGN_LINE=['Each sign has many other causes too. A blood test shows whether a helper is low.','Chaque signe a aussi beaucoup d’autres causes. Une prise de sang montre si une aide manque.'];
+const SIGNS=[
+ [['Tired or weak','Fatigue ou faiblesse'],[['iron',['Iron','Fer']],['b12-folate',['B12 and folate','B12 et folate']],['magnesium',['Magnesium','Magnésium']],['vitamin-c',['Vitamin C: tiredness first','Vitamine C\u00a0: la fatigue d’abord']]]],
+ [['Hair loss','Perte de cheveux'],[['iron',['Iron','Fer']],['zinc',['Zinc, in older children','Zinc, chez les enfants plus âgés']]]],
+ [['Numbness, tingling or poor balance','Engourdissements, picotements ou équilibre difficile'],[['b12-folate',['Vitamin B12','Vitamine B12']],['magnesium',['Magnesium','Magnésium']],['copper',['Copper','Cuivre']],['vitamin-e',['Vitamin E','Vitamine E']],['b-vitamins',['B1 (thiamin)','B1 (thiamine)']],['phosphorus',['Phosphorus','Phosphore']]]],
+ [['Trouble thinking, confusion or low mood','Pensée difficile, confusion ou humeur basse'],[['iron',['Iron: trouble concentrating','Fer\u00a0: concentration difficile']],['b12-folate',['Vitamin B12','Vitamine B12']],['magnesium',['Magnesium: personality changes','Magnésium\u00a0: changements de personnalité']],['iodine-selenium',['Iodine: slower thinking in adults','Iode\u00a0: pensée plus lente chez l’adulte']],['b-vitamins',['B1, B3 and B6','B1, B3 et B6']],['phosphorus',['Phosphorus','Phosphore']]]],
+ [['Weak muscles','Muscles faibles'],[['phosphorus',['Phosphorus','Phosphore']],['vitamin-e',['Vitamin E','Vitamine E']],['b-vitamins',['B1 (thiamin)','B1 (thiamine)']]]],
+ [['Pale skin','Peau pâle'],[['iron',['Iron','Fer']],['b12-folate',['B12 and folate','B12 et folate']],['copper',['Copper: paler skin','Cuivre\u00a0: peau plus pâle']]]],
+ [['Short of breath or a racing heart','Essoufflement ou cœur qui bat vite'],[['iron',['Iron','Fer']],['b12-folate',['B12 and folate','B12 et folate']],['magnesium',['Magnesium: an abnormal heart rhythm','Magnésium\u00a0: un rythme cardiaque anormal']]]],
+ [['Cramps','Crampes'],[['magnesium',['Magnesium','Magnésium']]]],
+ [['Sore mouth or tongue','Bouche ou langue douloureuse'],[['b12-folate',['B12 and folate','B12 et folate']],['b-vitamins',['B3 and B6','B3 et B6']]]],
+ [['Frequent infections','Infections fréquentes'],[['zinc',['Zinc','Zinc']],['vitamin-e',['Vitamin E: weaker defences','Vitamine E\u00a0: défenses plus faibles']],['b-vitamins',['B6: weaker defences','B6\u00a0: défenses plus faibles']],['phosphorus',['Phosphorus','Phosphore']]]],
+ [['Slow-healing wounds','Plaies qui guérissent lentement'],[['vitamin-c',['Vitamin C','Vitamine C']],['zinc',['Zinc, in older adults','Zinc, chez les aînés']]]],
+ [['Bleeding gums or easy bruising','Gencives qui saignent ou bleus faciles'],[['vitamin-c',['Vitamin C','Vitamine C']]]],
+ [['Loss of appetite','Perte d’appétit'],[['magnesium',['Magnesium','Magnésium']],['zinc',['Zinc, in children','Zinc, chez les enfants']],['phosphorus',['Phosphorus','Phosphore']]]],
+ [['Nausea, vomiting or diarrhea','Nausées, vomissements ou diarrhée'],[['magnesium',['Magnesium','Magnésium']],['zinc',['Zinc: diarrhea in children','Zinc\u00a0: diarrhée chez les enfants']],['b-vitamins',['B3 (niacin)','B3 (niacine)']]]],
+ [['Bone pain or soft bones','Douleurs aux os ou os mous'],[['calcium-d-k',['Vitamin D and calcium','Vitamine D et calcium']],['phosphorus',['Phosphorus','Phosphore']]]],
+ [['Poor vision in dim light','Mauvaise vision dans la pénombre'],[['vitamin-a',['Vitamin A','Vitamine A']]]],
+ [['Taste or smell changes','Goût ou odorat changés'],[['zinc',['Zinc','Zinc']]]],
+ [['A swelling in the neck (goitre)','Une enflure au cou (goitre)'],[['iodine-selenium',['Iodine','Iode']]]],
+ [['A rash on skin in the sun','Une éruption sur la peau au soleil'],[['b-vitamins',['B3 (niacin)','B3 (niacine)']]]],
+ [['Craving ice, restless legs','Envie de glace, jambes agitées'],[['iron',['Iron','Fer']]]]
+];
+const lowIdx=c=>c.f.findIndex(f=>f[0][0]==='When there’s not enough');
 /* ==== end of CARDS ==== */
 
 /* ---------- the frame: top bar, screens, bottom bar ---------- */
 const app=document.getElementById('app'), bar=document.getElementById('bar');
-let V={v:'home'};   /* the screen: home, a section, or a card at a picture */
+let V={v:'home'};
+let SIGN=null;   /* the sign open in the Fuel stop's signs index, for this visit only */   /* the screen: home, a section, or a card at a picture */
 const cardById=id=>CARDS.find(c=>c.id===id), secById=id=>SECTIONS.find(s=>s.id===id);
 function fromHash(){ const h=(location.hash||'').slice(1); const c=cardById(h); if(c) return {v:'card',id:c.id,i:0}; const s=secById(h); if(s) return {v:'sec',id:s.id}; return {v:'home'}; }
 function go(nv){ V=nv; const h=V.v==='card'?V.id:V.v==='sec'?V.id:''; if((location.hash||'').slice(1)!==h){ try{ history.pushState(null,'',h?'#'+h:location.pathname+location.search); }catch(e){} } render(); }
@@ -5036,9 +5065,15 @@ function fuelMap(){ const cnt={}; MAP.forEach(g=>g[3].forEach(t=>{ if(typeof t[0
   <svg class="pic map" viewBox="0 0 380 ${H}" role="group" aria-label="${esc(L('How the helpers connect: tap a helper or a fuel to open the picture that shows its job','Comment les aides se relient\u00a0: touche une aide ou un carburant pour ouvrir l’image qui montre son rôle'))}">${s}</svg>
   <p class="small muted" style="margin:2px 0 10px">${L('Tap a helper or a fuel to open the picture that shows its job. A ringed helper works in more than one group. K is vitamin K; K+ is potassium.','Touche une aide ou un carburant pour ouvrir l’image qui montre son rôle. Une aide encerclée travaille dans plus d’un groupe. K, c’est la vitamine K; K+, le potassium.')}</p>
   <p style="margin:-6px 0 10px"><button type="button" class="lnk" data-act="card" data-v="helper-trials">${L('What more of a helper did in trials →','Ce que plus d’une aide a fait dans des essais →')}</button></p>`; }
+function signsIndex(){ const box=s=>`<div class="signs" aria-live="polite">${s[1].map(([id,nm])=>{ const c=cardById(id), i=lowIdx(c);
+      return `<button type="button" class="cardrow" data-act="card" data-v="${id}" data-i="${i}"><b>${esc(P(nm))}</b><span class="n">→</span><small>${esc(P(c.t))} · ${esc(P(c.f[i][0]))}</small></button>`; }).join('')}
+    <p class="small muted" style="margin:2px 0 0">${esc(P(SIGN_LINE))}</p></div>`;
+  return `<h3 style="margin:14px 0 2px">${L('Signs, and the helpers that list them','Des signes, et les aides qui les nomment')}</h3>
+  <p class="small muted" style="margin:2px 0 8px">${L('Tap a sign to see which cards list it when a helper runs low.','Touche un signe pour voir quelles cartes le nomment quand une aide manque.')}</p>
+  <div class="chips" role="group" aria-label="${esc(L('Signs','Signes'))}">${SIGNS.map((s,i)=>`<button type="button" class="chip" data-act="sign" data-v="${i}" aria-pressed="${i===SIGN}">${esc(P(s[0]))}</button>${i===SIGN?box(s):''}`).join('')}</div>`; }
 /* ---------- a section: its cards ---------- */
 function vSec(){ const sec=secById(V.id), list=CARDS.filter(c=>c.sec===sec.id);
-  return `<div class="eyebrow">${L('Stop','Arrêt')} ${sec.n}</div><h2>${esc(P(sec.t))}</h2><p class="muted">${esc(P(sec.d))}</p>${sec.id==='fuel'?fuelMap():''}
+  return `<div class="eyebrow">${L('Stop','Arrêt')} ${sec.n}</div><h2>${esc(P(sec.t))}</h2><p class="muted">${esc(P(sec.d))}</p>${sec.id==='fuel'?fuelMap()+signsIndex():''}
   ${list.length?list.map(c=>`<button type="button" class="cardrow" data-act="card" data-v="${c.id}"><b>${esc(P(c.t))}</b><span class="n">${S.seen[c.id]?'✓ ':''}${L(`${c.f.length} pictures`,`${c.f.length} images`)}</span><small>${esc(P(c.d))}</small></button>`).join('')
     :`<div class="card soft"><p class="small" style="margin:0">${L('Being written. Energy comes first, because the energy app will link to it.','En cours d’écriture. L’énergie vient en premier, parce que l’app sur l’énergie va y renvoyer.')}</p></div>`}
   <p style="margin-top:14px"><button type="button" class="lnk" data-act="home">← ${L('All six stops','Les six arrêts')}</button></p>`; }
@@ -5108,6 +5143,7 @@ const ACT={
   enter:()=>{ S.ack=true; S.ackAt=new Date().toISOString(); S.cv=CONSENT; render(); },
   sec:b=>{ closeSheet(); go({v:'sec',id:b.dataset.v}); },
   card:b=>{ closeSheet(); go({v:'card',id:b.dataset.v,i:+(b.dataset.i||0)}); },
+  sign:b=>{ const i=+b.dataset.v; SIGN=SIGN===i?null:i; render(); const nb=document.querySelector(`.chip[data-v="${i}"]`); if(nb) nb.focus({preventScroll:true}); },
   next:()=>step(1), prev:()=>step(-1),
   install:()=>{ closeSheet(); const p=window.INSTALL; if(p){ p.prompt(); p.userChoice.then(()=>{ window.INSTALL=null; }).catch(()=>{}); } else installSheet(); },
   instno:()=>{ try{ localStorage.setItem(KEY+'.noinst','1'); }catch(e){} const pill=document.getElementById('installPill'); if(pill) pill.remove(); render(); }

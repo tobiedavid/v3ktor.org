@@ -18,8 +18,8 @@ ok('the card block is marked in the app file', a > 0 && b > a);
 const S = { lang: 'en' };
 const ctx = { S, esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])) };
 vm.createContext(ctx);
-vm.runInContext(html.slice(a, b) + '\n;this.out={C,COLOURS,SRC,GRADE,SECTIONS,CARDS,RX};', ctx);
-const { C, COLOURS, SRC, GRADE, SECTIONS, CARDS, RX } = ctx.out;
+vm.runInContext(html.slice(a, b) + '\n;this.out={C,COLOURS,SRC,GRADE,SECTIONS,CARDS,RX,SIGNS,SIGN_LINE,lowIdx};', ctx);
+const { C, COLOURS, SRC, GRADE, SECTIONS, CARDS, RX, SIGNS, SIGN_LINE, lowIdx } = ctx.out;
 ok('a card that marks where its basics end keeps at least 3 basics and some details after', CARDS.filter(c => 'basics' in c).every(c => Number.isInteger(c.basics) && c.basics >= 3 && c.basics < c.f.length));
 ok('a card about stimulants carries the fixed line on medicines', CARDS.filter(c => /stimulant/i.test(JSON.stringify(c.f.map(f => f[1])))).every(c => c.drug === true));
 
@@ -78,6 +78,23 @@ for (const c of CARDS) {
   ok(`card ${c.id}: the last picture is graded`, !!GRADE[c.f[c.f.length - 1][2]]);
 }
 for (const k of Object.keys(SRC)) { ok(`source ${k} is cited by a card`, cited.has(k)); ok(`source ${k}: https link and both names`, /^https:\/\//.test(SRC[k].u) && SRC[k].l[0] && SRC[k].l[1]); }
+// the signs index on the Fuel stop: every sign in both languages and by the house rules, every link to a helper card's own
+// "When there's not enough" picture, inside its basics
+function plainRules(where, pair) {
+  ok(`${where}: English and French both written`, Array.isArray(pair) && pair.every(x => typeof x === 'string' && x.trim()), JSON.stringify(pair));
+  ok(`${where}: report, never advise`, !FORBIDDEN.en.test(pair[0]) && !FORBIDDEN.fr.test(pair[1]), pair.join(' / '));
+  ok(`${where}: Canadian French punctuation`, frPunct(pair[1]).length === 0, frPunct(pair[1]).join('; ') + ': ' + pair[1]); }
+ok('the signs index has signs', Array.isArray(SIGNS) && SIGNS.length >= 10);
+plainRules('signs: the line under a sign', SIGN_LINE);
+const signSeen = new Set();
+SIGNS.forEach(([s, hs], k) => {
+  plainRules(`sign ${k + 1}`, s); ok(`sign ${k + 1}: written once`, !signSeen.has(s[0]), s[0]); signSeen.add(s[0]);
+  ok(`sign ${k + 1}: lists at least one helper`, hs.length >= 1);
+  hs.forEach(([id, nm]) => { const c = CARDS.find(x => x.id === id);
+    plainRules(`sign ${k + 1}, ${id}`, nm);
+    ok(`sign ${k + 1}: ${id} is a card`, !!c, id);
+    if (c) { const i = lowIdx(c); ok(`sign ${k + 1}: ${id} has a "When there's not enough" picture inside its basics`, i >= 0 && Number.isInteger(c.basics) && i < c.basics, `${id} ${i} ${c.basics}`); } }); });
+
 // a key written twice in SRC silently keeps only the last one, so the check reads the source text, not the object
 { const s = html.indexOf('const SRC={'), e = html.indexOf('/* the fixed line on every card');
   const keys = (html.slice(s, e).match(/^\s+([A-Za-z0-9_]+)\s*:\s*\{\s*l\s*:/gm) || []).map(m => m.trim().split(/\s*:/)[0]);
