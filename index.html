@@ -99,6 +99,8 @@
     .q:hover .go { border-bottom-color: var(--ink); }
     .q-go a, .q-go .aside { position: relative; z-index: 1; color: var(--muted); font-size: 15px; text-underline-offset: 3px; }
     .q-go a { display: inline-block; padding: 11px 0; margin: -11px 0; }
+    .bob .lib-line { margin-top: 22px; font-size: 17px; }
+    .lib-line a { font-weight: 650; }
 
     .bob { position: relative; padding: 0 0 clamp(60px, 8vw, 96px) var(--gutter); }
     .bob svg { position: absolute; left: calc(var(--rail) - 12px); top: -30px; width: 24px; height: 34px; color: var(--brass); }
@@ -220,6 +222,7 @@
     <div class="bob">
       <svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 0v8" stroke="currentColor" stroke-width="2"/><path d="M4 8h16l-2.5 9L12 33 6.500 17z" fill="currentColor"/></svg>
       <p data-i18n="bob">Pick one. There’s no order, and no need to use all five.</p>
+      <p class="lib-line"><span data-i18n="lib.lead">Want to know what a vitamin or mineral does first, or what too little of it looks like?</span> <a href="/library/" data-href-en="/library/" data-href-fr="/library/fr/"><span data-i18n="lib.go">The Library explains it in pictures</span> →</a></p>
     </div>
   </div>
 
@@ -317,6 +320,8 @@
     'v3ktor.what': 'Réagissez à des mots isolés et voyez quelles réactions reviennent, séance après séance.',
     'v3ktor.go': 'Ouvrir l’instrument',
     'v3ktor.aside': 'S’ouvre sur v3ktor.app',
+    'lib.lead': 'Vous voulez d’abord savoir ce que fait une vitamine ou un minéral, ou à quoi ressemble un manque?',
+    'lib.go': 'La Bibliothèque l’explique en images',
     'bob': 'Choisissez-en un. Il n’y a pas d’ordre, ni besoin d’utiliser les cinq.',
     'show.title': 'Un mauvais jour ne vous dit rien. Quatorze le peuvent.',
     'show.lede': 'Ces outils gardent la trace pour que vous puissiez observer sur plusieurs jours. Ils ne vous disent pas ce que cela veut dire.',
