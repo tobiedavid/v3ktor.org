@@ -89,6 +89,19 @@ const NEVER = /\b(safe|avoid|should|trigger|healthy|unhealthy)\b|sécuritaire|é
       await page.locator('svg .stop[data-v="fuel"]').click(); await page.waitForTimeout(60);
       await page.locator('.lnk[data-act="card"][data-v="helper-trials"]').click(); await page.waitForTimeout(60);
       ok(T('fuel: the link under the map opens Helpers put to the test'), (await page.locator('#bar .small').innerText()).replace(/\s+/g, ' ').includes('1 / 9'));
+      // the signs index under the map: a sign shows the helper cards that list it, each opening its not-enough picture
+      await page.click('.topbar [data-act="home"]'); await page.waitForTimeout(60);
+      await page.locator('svg .stop[data-v="fuel"]').click(); await page.waitForTimeout(60);
+      const nChips = await page.locator('.chip[data-act="sign"]').count();
+      ok(T('fuel: the signs index shows its signs'), nChips >= 10, String(nChips));
+      await page.locator('.chip[data-act="sign"]').nth(1).click(); await page.waitForTimeout(60);
+      const rows = await page.locator('.signs .cardrow').count();
+      ok(T('fuel: a sign lists the helper cards that name it'), rows >= 1 && (await page.locator('.chip[data-act="sign"]').nth(1).getAttribute('aria-pressed')) === 'true', String(rows));
+      ok(T('fuel: the signs index fits the screen'), await fits()); await words('the signs index');
+      const sId = await page.locator('.signs .cardrow').first().getAttribute('data-v'), sI = +(await page.locator('.signs .cardrow').first().getAttribute('data-i'));
+      const sN = await page.evaluate(id => CARDS.find(c => c.id === id).f.length, sId);
+      await page.locator('.signs .cardrow').first().click(); await page.waitForTimeout(60);
+      ok(T('fuel: a helper under a sign opens its card at the not-enough picture'), (await page.locator('#bar .small').innerText()).replace(/\s+/g, ' ').includes(`${sI + 1} / ${sN}`) && (await page.locator('.ftitle').innerText()).length > 0);
       // a stop with one card says « 1 card », not « 1 cards »
       await page.click('.topbar [data-act="home"]'); await page.waitForTimeout(60);
       ok(T('home: one card is singular'), !/\b1 (cards|cartes)\b/.test(await page.locator('.cardrow').allInnerTexts().then(a => a.join(' '))));
