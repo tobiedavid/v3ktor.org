@@ -100,6 +100,9 @@ const NEVER = /\b(safe|avoid|should|trigger|healthy|unhealthy)\b|sécuritaire|é
       await page.locator('.chip[data-act="sign"]').nth(1).click(); await page.waitForTimeout(60);
       const rows = await page.locator('.signs .cardrow').count();
       ok(T('fuel: a sign lists the helper cards that name it'), rows >= 1 && (await page.locator('.chip[data-act="sign"]').nth(1).getAttribute('aria-pressed')) === 'true', String(rows));
+      const chipAt = await page.evaluate(() => { const c = document.querySelector('.chip[aria-pressed="true"]').getBoundingClientRect(), top = document.getElementById('topbar').getBoundingClientRect().bottom;
+        return { top: Math.round(c.top), seen: c.top >= top && c.bottom <= innerHeight }; });
+      ok(T('fuel: a tapped sign stays on screen'), chipAt.seen, `sign at ${chipAt.top}, scrolled ${await page.evaluate(() => Math.round(scrollY))}`);
       ok(T('fuel: the signs index fits the screen'), await fits()); await words('the signs index');
       const sId = await page.locator('.signs .cardrow').first().getAttribute('data-v'), sI = +(await page.locator('.signs .cardrow').first().getAttribute('data-i'));
       const sN = await page.evaluate(id => CARDS.find(c => c.id === id).f.length, sId);

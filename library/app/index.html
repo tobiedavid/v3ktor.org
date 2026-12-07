@@ -5144,7 +5144,7 @@ const ACT={
   enter:()=>{ S.ack=true; S.ackAt=new Date().toISOString(); S.cv=CONSENT; render(); },
   sec:b=>{ closeSheet(); go({v:'sec',id:b.dataset.v}); },
   card:b=>{ closeSheet(); go({v:'card',id:b.dataset.v,i:+(b.dataset.i||0)}); },
-  sign:b=>{ const i=+b.dataset.v; SIGN=SIGN===i?null:i; render(); const nb=document.querySelector(`.chip[data-v="${i}"]`); if(nb) nb.focus({preventScroll:true}); },
+  sign:b=>{ const i=+b.dataset.v, y=b.getBoundingClientRect().top; SIGN=SIGN===i?null:i; render(); const nb=document.querySelector(`.chip[data-v="${i}"]`); if(nb){ window.scrollBy(0,nb.getBoundingClientRect().top-y); nb.focus({preventScroll:true}); } },   /* the tapped sign stays where it was on the screen */
   next:()=>step(1), prev:()=>step(-1),
   install:()=>{ closeSheet(); const p=window.INSTALL; if(p){ p.prompt(); p.userChoice.then(()=>{ window.INSTALL=null; }).catch(()=>{}); } else installSheet(); },
   instno:()=>{ try{ localStorage.setItem(KEY+'.noinst','1'); }catch(e){} const pill=document.getElementById('installPill'); if(pill) pill.remove(); render(); }
