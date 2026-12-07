@@ -51,6 +51,10 @@ const SHARE = 'v3k.profile.v1';
       // 5. another app changes the answers while The Patch is open
       await page.evaluate(k => { const o = { v: 1, t: Date.now() + 120e3, p: { sex: 'f', age: 'a3', wt: '55', work: 'sit', life: ['bf'] } }; localStorage.setItem(k, JSON.stringify(o)); window.dispatchEvent(new StorageEvent('storage', { key: k })); }, SHARE);
       same(T + 'a change from another app shows at once', await page.evaluate(() => [S.tank.p.age, tankLife().bf, tankLife().preg]), ['a3', true, false]);
+      // About says which answers are shared, and no longer that answers never are
+      const about = await page.evaluate(() => { openAbout(); const t = document.getElementById('sheet').innerText; closeSheet(true); return t; });
+      same(T + 'About lists the answers shared with the other apps', [about.includes(fr ? 'Les réponses qui servent à calculer tes besoins (sexe, âge, poids, type de journée, tabac, alcool presque tous les jours, grossesse, allaitement, végétarien ou végane) sont partagées avec les autres applis v3ktor.org sur ce téléphone\u00a0: change-en une ici et les autres suivent.' : 'The answers your needs are worked out from (sex, age, weight, kind of day, smoking, drinking most days, pregnancy, breastfeeding, vegetarian or vegan) are shared with the other v3ktor.org apps on this phone: change one here and the others follow.'), /never your answers|jamais tes réponses/.test(about)], [true, false]);
+      same(T + 'what About lists is what the wrench shares', await page.evaluate(() => NUTRI.ASK.map(q => q.id).concat(NUTRI.ASK.find(q => q.id === 'life').opts.filter(o => !o.none).map(o => o.v))), ['sex', 'age', 'wt', 'work', 'life', 'smoke', 'drink', 'preg', 'bf', 'veg', 'vegan']);
       // 6. sharing off: nothing read, nothing written; erase removes the shared answers
       await page.evaluate(() => { S.share = false; save(); }); await page.evaluate(k => localStorage.setItem(k, JSON.stringify({ v: 1, t: Date.now() + 9e6, p: { sex: 'm' } })), SHARE);
       await page.evaluate(() => { pullProfile(); S.tank.p.age = 'a4'; save(); });
