@@ -14,6 +14,7 @@ const TESTS = [
   ['apps/load.test.js', true, 'every page and app loads, with no script error and no request to another site'],
   ['patch/needs.test.js', true, 'The Patch: the daily needs of 131 made-up people, unchanged'],
   ['patch/wrench.test.js', true, 'The Patch: the wrench above the Nutrition bars, and the answers shared on the phone'],
+  ['patch/history.test.js', true, 'The Patch: History compares days fairly, and its sections and Ask an AI agree'],
   ['gut/nutrition.test.js', true, 'Food Trial Log: Nutrition on the shared rules, the wrench, and the answers shared with The Patch'],
   ['threshold/nutrition.test.js', true, 'Threshold Log: the reference on the shared rules, the wrench, and the answers shared on the phone'],
   ['gut/one-food.test.js', true, 'Food Trial Log: one food comes off per bad day'],
