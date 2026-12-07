@@ -1,0 +1,43 @@
+{
+ "name": "V3KTOR · Cartographier le soi",
+ "short_name": "V3KTOR",
+ "description": "Un instrument de calibration affective. Gratuit. Sans compte. Vos données restent sur votre appareil.",
+ "start_url": "./",
+ "scope": "./",
+ "id": "/v3ktor/fr/app/",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "portrait",
+ "background_color": "#050508",
+ "theme_color": "#050508",
+ "lang": "fr",
+ "dir": "ltr",
+ "categories": [
+  "health",
+  "lifestyle",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "/v3ktor/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/v3ktor/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/v3ktor/icons/icon-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
