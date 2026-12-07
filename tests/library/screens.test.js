@@ -65,9 +65,12 @@ const NEVER = /\b(safe|avoid|should|trigger|healthy|unhealthy)\b|sécuritaire|é
         ok(T(`${c.id}: the precise version lists every source, each one a link`), links.length === c.src && links.every(h => /^https:\/\//.test(h)), links.join(' '));
         await words(`${c.id} precise version`);
         await page.click('#sheet [data-act="close"]'); await page.waitForTimeout(260);
-        // Done on the last picture: back to the section, the card marked as read
+        // Done on the last picture: back to the section at that card's row, the card marked as read and its ✓ in sight
         await page.click('#bar [data-act="next"]'); await page.waitForTimeout(80);
         ok(T(`${c.id}: Done goes back to the section and marks the card`), (await page.locator(`.cardrow[data-v="${c.id}"] .n`).innerText()).includes('✓'));
+        const tick = await page.evaluate(id => { const n = document.querySelector(`#app > .cardrow[data-v="${id}"] .n`).getBoundingClientRect(), top = document.getElementById('topbar').getBoundingClientRect().bottom;
+          return { top: Math.round(n.top), bottom: Math.round(n.bottom), seen: n.top >= top && n.bottom <= innerHeight }; }, c.id);
+        ok(T(`${c.id}: after Done, its row and the new ✓ are on screen`), tick.seen, `✓ at ${tick.top} to ${tick.bottom}, screen ${await page.evaluate(() => innerHeight)}`);
       }
       }
       // the Fuel stop opens on its map: every token opens a real card at a real picture, labels stay inside, Enter works
