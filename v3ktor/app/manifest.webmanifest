@@ -1,0 +1,43 @@
+{
+ "name": "V3KTOR · Mapping the Self",
+ "short_name": "V3KTOR",
+ "description": "An affective calibration instrument. Free. No account. Your data stays on your device.",
+ "start_url": "./",
+ "scope": "./",
+ "id": "/v3ktor/app/",
+ "display": "standalone",
+ "display_override": [
+  "standalone",
+  "minimal-ui"
+ ],
+ "orientation": "portrait",
+ "background_color": "#050508",
+ "theme_color": "#050508",
+ "lang": "en",
+ "dir": "ltr",
+ "categories": [
+  "health",
+  "lifestyle",
+  "utilities"
+ ],
+ "icons": [
+  {
+   "src": "/v3ktor/icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/v3ktor/icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "/v3ktor/icons/icon-512-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
