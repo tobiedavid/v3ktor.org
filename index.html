@@ -10,10 +10,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#14202b" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="Five free, open-source tools for running experiments on yourself: food, energy, priorities and reactions. You’re the subject and the observer.">
+  <meta name="description" content="Six free, open-source tools for understanding your body and running experiments on yourself: food, energy, priorities and reactions. You’re the subject and the observer.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="V3KTOR — Mapping the Self">
-  <meta property="og:description" content="Five free tools. Start with the question that sounds like yours.">
+  <meta property="og:description" content="Six free tools. Start with the question that sounds like yours.">
   <meta property="og:url" content="https://v3ktor.org/">
   <link rel="canonical" href="https://v3ktor.org/" id="canonical">
   <link rel="alternate" hreflang="en" href="https://v3ktor.org/">
@@ -99,8 +99,6 @@
     .q:hover .go { border-bottom-color: var(--ink); }
     .q-go a, .q-go .aside { position: relative; z-index: 1; color: var(--muted); font-size: 15px; text-underline-offset: 3px; }
     .q-go a { display: inline-block; padding: 11px 0; margin: -11px 0; }
-    .bob .lib-line { margin-top: 22px; font-size: 17px; }
-    .lib-line a { font-weight: 650; }
 
     .bob { position: relative; padding: 0 0 clamp(60px, 8vw, 96px) var(--gutter); }
     .bob svg { position: absolute; left: calc(var(--rail) - 12px); top: -30px; width: 24px; height: 34px; color: var(--brass); }
@@ -175,7 +173,14 @@
 <main id="main">
   <div class="shell">
     <div class="plumb">
-      <h1><b data-i18n="intro.lead">Five free tools for running experiments on yourself.</b> <span data-i18n="intro.rest">You’re the subject and the observer. Start with the question that sounds like yours.</span></h1>
+      <h1><b data-i18n="intro.lead">Six free tools for understanding your body and running experiments on yourself.</b> <span data-i18n="intro.rest">You’re the subject and the observer. Start with the question that sounds like yours.</span></h1>
+
+      <article class="q">
+        <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 8.500C12.800 6.300 8.600 5.300 4 5.300v19c4.600 0 8.800 1 12 3.200 3.200-2.200 7.400-3.200 12-3.200v-19c-4.600 0-8.800 1-12 3.200z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 8.500v18.800" stroke="currentColor" stroke-width="2"/></svg></span>
+        <h2><a href="/library/" data-href-en="/library/" data-href-fr="/library/fr/" data-i18n="lib.q">What does a vitamin or mineral do in my body?</a></h2>
+        <p class="q-what"><strong data-i18n="lib.name">The Library.</strong> <span data-i18n="lib.what">Picture cards on what each vitamin and mineral does, what too little or too much looks like, and where it comes from. Every source shown.</span></p>
+        <p class="q-go"><span class="go" aria-hidden="true" data-i18n="lib.go">Open the Library</span></p>
+      </article>
 
       <article class="q">
         <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M3 9c5-5 9 5 14 0s8-5 12 0M3 16c5-5 9 5 14 0s8-5 12 0M3 23c5-5 9 5 14 0s8-5 12 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
@@ -221,8 +226,7 @@
 
     <div class="bob">
       <svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 0v8" stroke="currentColor" stroke-width="2"/><path d="M4 8h16l-2.5 9L12 33 6.500 17z" fill="currentColor"/></svg>
-      <p data-i18n="bob">Pick one. There’s no order, and no need to use all five.</p>
-      <p class="lib-line"><span data-i18n="lib.lead">Want to know what a vitamin or mineral does first, or what too little of it looks like?</span> <a href="/library/" data-href-en="/library/" data-href-fr="/library/fr/"><span data-i18n="lib.go">The Library explains it in pictures</span> →</a></p>
+      <p data-i18n="bob">Pick one. There’s no order, and no need to use all six.</p>
     </div>
   </div>
 
@@ -290,7 +294,7 @@
   var fr = {
     'skip': 'Aller au contenu',
     'newtab': ' (s’ouvre dans un nouvel onglet)',
-    'intro.lead': 'Cinq outils gratuits pour mener des expériences sur vous-même.',
+    'intro.lead': 'Six outils gratuits pour comprendre votre corps et mener des expériences sur vous-même.',
     'intro.rest': 'Vous êtes à la fois le sujet et l’observateur. Commencez par la question qui ressemble à la vôtre.',
     'gut.q': 'Quels aliments dérangent mon ventre?',
     'gut.name': 'Food Trial Log.',
@@ -320,9 +324,11 @@
     'v3ktor.what': 'Réagissez à des mots isolés et voyez quelles réactions reviennent, séance après séance.',
     'v3ktor.go': 'Ouvrir l’instrument',
     'v3ktor.aside': 'S’ouvre sur v3ktor.app',
-    'lib.lead': 'Vous voulez d’abord savoir ce que fait une vitamine ou un minéral, ou à quoi ressemble un manque?',
-    'lib.go': 'La Bibliothèque l’explique en images',
-    'bob': 'Choisissez-en un. Il n’y a pas d’ordre, ni besoin d’utiliser les cinq.',
+    'lib.q': 'Que fait une vitamine ou un minéral dans mon corps?',
+    'lib.name': 'La Bibliothèque.',
+    'lib.what': 'Des cartes en images sur ce que fait chaque vitamine et chaque minéral, ce qui arrive quand il y en a trop peu ou trop, et d’où ils viennent. Chaque source affichée.',
+    'lib.go': 'Ouvrir la Bibliothèque',
+    'bob': 'Choisissez-en un. Il n’y a pas d’ordre, ni besoin d’utiliser les six.',
     'show.title': 'Un mauvais jour ne vous dit rien. Quatorze le peuvent.',
     'show.lede': 'Ces outils gardent la trace pour que vous puissiez observer sur plusieurs jours. Ils ne vous disent pas ce que cela veut dire.',
     'show.alt1': 'La Patch, Historique : le fromage est venu avec un crash 5 des 6 jours où il a été mangé, et 1 des 24 jours sans',
@@ -370,7 +376,7 @@
     var canonical = document.getElementById('canonical');
     if (canonical) canonical.setAttribute('href', 'https://v3ktor.org/' + (lang === 'fr' ? '?lang=fr' : ''));
     meta.setAttribute('content', lang === 'fr'
-      ? 'Cinq outils gratuits à code source ouvert pour remarquer les tendances liées aux aliments, à l’énergie, aux choix et aux réactions.'
+      ? 'Six outils gratuits à code source ouvert pour comprendre votre corps et remarquer les tendances liées aux aliments, à l’énergie, aux choix et aux réactions.'
       : metaEn);
   }
 
