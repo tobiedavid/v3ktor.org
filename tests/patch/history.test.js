@@ -18,18 +18,20 @@ const seed = lang => ({ lang, ack: true, done: true, mode: 'home', started: new 
 
 (async () => {
   const srv = await serve(ROOT), browser = await chromium.launch();
-  const open = async (state, lang, at) => { const ctx = await browser.newContext({ timezoneId: 'America/Edmonton', locale: lang === 'fr' ? 'fr-CA' : 'en-CA', serviceWorkers: 'block', viewport: { width: 360, height: 780 } }), page = await ctx.newPage(), errors = [];
+  // UTC−6 all year, in every time-zone database: Edmonton's own rule for 1 November 2026 depends on how new the browser's data is
+  // (Alberta stays on UTC−6 from then in tz 2026e; older data, as in the Chromium CI downloads, falls back to UTC−7 and moves a day)
+  const open = async (state, lang, at) => { const ctx = await browser.newContext({ timezoneId: 'America/Regina', locale: lang === 'fr' ? 'fr-CA' : 'en-CA', serviceWorkers: 'block', viewport: { width: 360, height: 780 } }), page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message)); await page.clock.install({ time: at });
     await page.addInitScript(s => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('thepatch.v1', s); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(state));
     await page.goto(srv.url + '/patch/app/'); await page.waitForFunction(() => typeof suspects === 'function'); return { ctx, page, errors }; };
-  const when = (i, hm) => { const d = new Date(new Date(START + 'T00:00:00-06:00').getTime() + i * 864e5); const [h, m] = hm.split(':').map(Number); d.setHours(h, m, 0, 0); return d; };
+  const when = (i, hm) => { const [h, m] = hm.split(':').map(Number); return new Date(Date.parse(START + 'T00:00:00-06:00') + i * 864e5 + (h * 60 + m) * 6e4); };   // day i of the three weeks at h:m, UTC−6, whatever Node's own time zone
   try {
     // the three weeks, through the app's own functions
     let { ctx, page, errors } = await open(seed('en'), 'en', when(0, '05:00'));
     await page.evaluate(() => { S.step = QL().length + 1; save(); });
     const at = (i, hm) => page.clock.setSystemTime(when(i, hm));
     const meal = (hm, items) => page.evaluate(([hm, items]) => { meals().push({ id: 'm' + Math.random().toString(36).slice(2), day: dayKey(), at: hm, items }); save(); }, [hm, items]);
-    for (let i = 0; i < TODAY; i++) { const weekend = [0, 6].includes(when(i, '12:00').getDay());
+    for (let i = 0; i < TODAY; i++) { const weekend = [0, 6].includes(when(i, '12:00').getUTCDay());
       await at(i, '06:30'); await meal('06:30', CEREAL.includes(i) ? { 2873: 1, 1242: 2, 61: 2 } : { 2873: 1, 133: 1 });
       if (LOOSE.includes(i)) { await at(i, '09:00'); await page.evaluate(() => { evs().push({ id: 'e' + Math.random().toString(36).slice(2), day: dayKey(), at: '09:00', k: 'loose' }); save(); }); }
       await at(i, '12:30'); await meal('12:30', { 501975: 2 });
