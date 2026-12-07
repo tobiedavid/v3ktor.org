@@ -172,7 +172,7 @@ html.locked,html.locked body{overflow:hidden}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" aria-hidden="true"></div>
 <script>
 'use strict';
-const VER='0.6.11';
+const VER='0.6.12';
 /* ---------- the pool: ten twin duels, two per level; replaced by ./words.json when the site serves one ---------- */
 let POOL_VERSION='2026-11-08b';
 let POOL=[
@@ -292,16 +292,16 @@ en:{
  normalSoon:k=>`${k} more ordinary day${k===1?'':'s'} — sleep noted, fewer than 3 links, no incident — and Sollum can compare today with your normal.`,
  saveFail:'Couldn’t save on this phone: the browser refused. What you do now may be lost. Back up your data in Settings.',
  sameAsNormal:'Same as your normal.',normalOn:n=>`Your normal is built on ${n} day${n===1?'':'s'}.`,normalSoft:'Still soft — it firms up around 7.',
- hes:(a,b)=>`You’re putting ${a} vs ${b} back in question tonight. It’s still time.`,
- flip:(p,h,k,n)=>`${p} beat ${h} tonight. On your ordinary days it lost ${k} of ${n}.`,
- flips:(list,n)=>`Tonight it went the other way where it almost never does: ${list}. On your ordinary days they lost nearly every time (${n} days).`,
+ hes:(a,b,ev)=>`You’re putting ${a} vs ${b} back in question ${ev?'tonight':'today'}. It’s still time.`,
+ flip:(p,h,k,n,ev)=>`${p} beat ${h} ${ev?'tonight':'today'}. On your ordinary days it lost ${k} of ${n}.`,
+ flips:(list,n,ev)=>`${ev?'Tonight':'Today'} it went the other way where it almost never does: ${list}. On your ordinary days they lost nearly every time (${n} days).`,
  alsoFlips:list=>`Where it almost never goes the other way: ${list}.`,
  tipped:(lv,mv)=>`The scale tipped: ${lv} below your normal — ${mv}.`,over:(p,h)=>`${p} over ${h}`,
- fog:(k,n)=>`Shaky hand tonight: you changed your mind on ${k} of ${n} repeated choices. The order is hard to read.`,
+ fog:(k,n,ev)=>`Shaky hand ${ev?'tonight':'today'}: you changed your mind on ${k} of ${n} repeated choices. The order is hard to read.`,
  fogSoft:'Read it loosely — the hand was shaky.',
  upBoth:(w,x,y)=>`${w} is above ${x} and ${y} today. Your normal: below both.`,upOne:(w,x)=>`${w} is above ${x} today. Your normal: below it.`,upN:(w,n)=>`${w} climbed ${n} places today.`,
  dnBoth:(w,x,y)=>`${w} fell below ${x} and ${y} today. Your normal: above both.`,dnOne:(w,x)=>`${w} fell below ${x} today. Your normal: above it.`,dnN:(w,n)=>`${w} dropped ${n} places today.`,
- leverT:(n,l)=>n?`Tonight you’re ${n} link${n===1?'':'s'} in: ${l}.`:'No links lit today.',
+ leverT:(n,l,ev)=>n?`${ev?'Tonight':'Today'} you’re ${n} link${n===1?'':'s'} in: ${l}.`:'No links lit today.',
  leverSlips:(n,k,m)=>`Your incidents happened at ${n} link${n===1?'':'s'} or more ${k} time${k===1?'':'s'} out of ${m}.`,
  reflexN:n=>`${n} tap${n===1?'':'s'} under a quarter second set aside and asked again.`,
  noteHead:'From you, on a good day:',call:n=>`Call ${n}`,text:n=>`Text ${n}`,
@@ -380,16 +380,16 @@ fr:{
  normalSoon:k=>`Encore ${k} journée${k>1?'s':''} ordinaire${k>1?'s':''} — sommeil noté, moins de 3 maillons, aucun incident — et Sollum pourra comparer aujourd’hui avec ta normale.`,
  saveFail:'Impossible d’enregistrer sur ce téléphone${NB}: le navigateur a refusé. Ce que tu fais maintenant pourrait être perdu. Fais une sauvegarde dans les Réglages.'.replace('${NB}',NB),
  sameAsNormal:'Comme ta normale.',normalOn:n=>`Ta normale repose sur ${n} journée${n>1?'s':''}.`,normalSoft:'Encore floue — ça se précise vers 7.',
- hes:(a,b)=>`Tu remets ${a} contre ${b} en question ce soir. Il est encore temps.`,
- flip:(p,h,k,n)=>`${p} a battu ${h} ce soir. Dans tes journées ordinaires, il perdait ${k} fois sur ${n}.`,
- flips:(list,n)=>`Ce soir, ça a basculé là où ça ne bascule presque jamais${NB}: ${list}. Dans tes journées ordinaires, ça perdait presque à tous les coups (${n} journées).`,
+ hes:(a,b,ev)=>`Tu remets ${a} contre ${b} en question ${ev?'ce soir':'aujourd’hui'}. Il est encore temps.`,
+ flip:(p,h,k,n,ev)=>`${p} a battu ${h} ${ev?'ce soir':'aujourd’hui'}. Dans tes journées ordinaires, il perdait ${k} fois sur ${n}.`,
+ flips:(list,n,ev)=>`${ev?'Ce soir':'Aujourd’hui'}, ça a basculé là où ça ne bascule presque jamais${NB}: ${list}. Dans tes journées ordinaires, ça perdait presque à tous les coups (${n} journées).`,
  alsoFlips:list=>`Là où ça ne bascule presque jamais${NB}: ${list}.`,
  tipped:(lv,mv)=>`La balance a basculé${NB}: ${lv} sous ta normale — ${mv}.`,over:(p,h)=>`${p} devant ${h}`,
- fog:(k,n)=>`Main qui tremble ce soir${NB}: tu as changé d’idée sur ${k} des ${n} choix répétés. L’ordre est difficile à lire.`,
+ fog:(k,n,ev)=>`Main qui tremble ${ev?'ce soir':'aujourd’hui'}${NB}: tu as changé d’idée sur ${k} des ${n} choix répétés. L’ordre est difficile à lire.`,
  fogSoft:'À lire avec un grain de sel — la main tremblait.',
  upBoth:(w,x,y)=>`${w} passe devant ${x} et ${y} aujourd’hui. Ta normale${NB}: derrière les deux.`,upOne:(w,x)=>`${w} passe devant ${x} aujourd’hui. Ta normale${NB}: derrière.`,upN:(w,n)=>`${w} gagne ${n} places aujourd’hui.`,
  dnBoth:(w,x,y)=>`${w} passe derrière ${x} et ${y} aujourd’hui. Ta normale${NB}: devant les deux.`,dnOne:(w,x)=>`${w} passe derrière ${x} aujourd’hui. Ta normale${NB}: devant.`,dnN:(w,n)=>`${w} perd ${n} places aujourd’hui.`,
- leverT:(n,l)=>n?`Ce soir, tu es à ${n} maillon${n>1?'s':''}${NB}: ${l}.`:'Aucun maillon allumé aujourd’hui.',
+ leverT:(n,l,ev)=>n?`${ev?'Ce soir':'Aujourd’hui'}, tu es à ${n} maillon${n>1?'s':''}${NB}: ${l}.`:'Aucun maillon allumé aujourd’hui.',
  leverSlips:(n,k,m)=>`Tes incidents sont arrivés à ${n} maillon${n>1?'s':''} ou plus ${k} fois sur ${m}.`,
  reflexN:n=>`${n} touche${n>1?'s':''} de moins d’un quart de seconde mise${n>1?'s':''} de côté et redemandée${n>1?'s':''}.`,
  noteHead:'De toi, un bon jour${NB}:'.replace('${NB}',NB),call:n=>`Appeler ${n}`,text:n=>`Texter ${n}`,
@@ -504,6 +504,8 @@ function firstPerDay(sessions){const by={};sessions.slice().sort((a,b)=>a.t_star
 function orderOf(rank){return Object.keys(rank).sort((a,b)=>rank[a]-rank[b])}
 function slipDays(){return new Set(store.slips.map(s=>s.date))}
 function joinList(a){const sep=store.lang==='fr'?' et ':' and ';return a.length<=1?(a[0]||''):a.slice(0,-1).join(', ')+sep+a[a.length-1]}
+/* 0.6.12: the readings say "tonight" from 6 p.m., "today" before (a test at 7:45 a.m. read "tonight"); h is the session's hour, or now */
+function eve(h){return (h==null?new Date().getHours():h)>=18}
 
 /* ---------- The Patch, read on this phone or from a pasted backup ---------- */
 function fromSummary(p){
@@ -769,7 +771,7 @@ function leverHTML(links,sess){
  const n=links.length;const labels=links.map(id=>P2(CHIPS.find(c=>c.id===id).link));
  let more='';
  if(store.slips.length>=SLIPS_MIN){const slips=slipDays();const D=dayView(store.sessions.filter(s=>s.pool===POOL_VERSION&&slips.has(s.date)));const L=[...slips].map(d=>{const x=D.find(s=>s.date===d);const c=Object.assign({},patchChips(d)||{},(x&&x.chips)||{});return Object.keys(c).length?linksOf(c).length:null}).filter(v=>v!=null);const m=L.length;if(m&&n){const k=L.filter(v=>v>=n).length;more=`<div class="sub">${t('leverSlips',n,k,m)}</div>`}}
- return `<div class="box ${n>=LINKS_FIRE?'bad':n?'warn':''}"><div class="lever">${CHIPS.filter(c=>c.id!=='cr').map(c=>`<div class="lk ${links.includes(c.id)?(n>=LINKS_FIRE?'hot':'on'):''}" title="${esc(P2(c.link))}"></div>`).join('')}</div><p class="big">${t('leverT',n,labels.join(' · '))}</p>${more}</div>`;
+ return `<div class="box ${n>=LINKS_FIRE?'bad':n?'warn':''}"><div class="lever">${CHIPS.filter(c=>c.id!=='cr').map(c=>`<div class="lk ${links.includes(c.id)?(n>=LINKS_FIRE?'hot':'on'):''}" title="${esc(P2(c.link))}"></div>`).join('')}</div><p class="big">${t('leverT',n,labels.join(' · '),eve(sess&&sess.hour))}</p>${more}</div>`;
 }
 function helpFor(goalIds){
  const prov=HELP[store.province]||HELP.other;const seen=new Set(),out=[];
@@ -898,12 +900,12 @@ function orderList(sess,order){
 }
 function chipsLine(ch){if(!ch)return '';return CHIPS.filter(c=>ch[c.id]!=null).map(c=>`${c.ic} ${esc(chipLabel(c,ch[c.id]))}`).join(' · ')}
 function readingsHTML(R,sess,N){
- const out=[];
- if(R.fog)out.push(`<div class="box warn"><p class="big">${t('fog',R.fog.k,R.fog.n)}</p></div>`);
- R.hes.forEach(h=>out.push(`<div class="box warn"><p class="big">${t('hes',wname(h.h),wname(h.p))}</p></div>`));
+ const out=[],ev=eve(sess.hour);
+ if(R.fog)out.push(`<div class="box warn"><p class="big">${t('fog',R.fog.k,R.fog.n,ev)}</p></div>`);
+ R.hes.forEach(h=>out.push(`<div class="box warn"><p class="big">${t('hes',wname(h.h),wname(h.p),ev)}</p></div>`));
  const flipList=R.flips.map(f=>t('over',wmid(f.p),wmid(f.h))).join(', ');
- if(!R.tipped){if(R.flips.length===1){const f=R.flips[0];out.push(`<div class="box warn"><p class="big">${t('flip',wname(f.p),wmid(f.h),f.k,f.n)}</p></div>`)}
- else if(R.flips.length>1)out.push(`<div class="box warn"><p class="big">${t('flips',flipList,R.flips[0].n)}</p></div>`)}
+ if(!R.tipped){if(R.flips.length===1){const f=R.flips[0];out.push(`<div class="box warn"><p class="big">${t('flip',wname(f.p),wmid(f.h),f.k,f.n,ev)}</p></div>`)}
+ else if(R.flips.length>1)out.push(`<div class="box warn"><p class="big">${t('flips',flipList,R.flips[0].n,ev)}</p></div>`)}
  if(R.tipped){const lv=joinList(R.tipped.levels.map(l=>P2(LEVELS[l])));const mv=R.tipped.movers.filter(m=>m.p&&m.h).slice(0,3).map(m=>t('over',wmid(m.p),wmid(m.h))).join(', ');out.push(`<div class="box bad"><p class="big">${t('tipped',lv,mv)}</p>${R.flips.length?`<div class="sub">${t('alsoFlips',flipList)}</div>`:''}${R.fog?`<div class="sub">${t('fogSoft')}</div>`:''}</div>`)}
  if(!R.tipped)R.words.forEach(l=>out.push(`<div class="box warn"><p class="big">${esc(warnText(l))}</p></div>`));
  if(!out.length)out.push(`<div class="box ok"><p class="big">${t('sameAsNormal')}</p></div>`);
@@ -1033,7 +1035,7 @@ function vPattern(){
 function vCalendar(){
  const slips=slipDays();const days=dayView(store.sessions.filter(s=>s.pool===POOL_VERSION)).slice().reverse();
  const list=days.length?days.map(s=>{const top3=orderOf(s.rank).slice(0,3).map(wname).join(' · ');const marks=[];if(s.fog)marks.push(L('shaky hand','main qui tremble'));if(s.hes&&s.hes.length)marks.push(L('hesitation','hésitation'));if(s.flips&&s.flips.length)marks.push(L('flip','bascule'));if(s.tipped&&s.tipped.length)marks.push(L('tipped','balance basculée'));if(slips.has(s.date))marks.push(`<b>${t('slipMark')}</b>`);
-  return `<div class="day"><div><b>${s.date}</b> <span class="small">${chipsLine(s.chips)}${s.links&&s.links.length?` · ${s.links.length} ${L('links','maillons')}`:''}</span></div><div>${esc(top3)}</div>${marks.length?`<div class="small">${marks.join(' · ')}</div>`:''}</div>`}).join(''):`<p class="small">${t('noSessions')}</p>`;
+  return `<div class="day"><div><b>${s.date}</b> <span class="small">${chipsLine(s.chips)}${s.links&&s.links.length?` · ${s.links.length} ${s.links.length===1?L('link','maillon'):L('links','maillons')}`:''}</span></div><div>${esc(top3)}</div>${marks.length?`<div class="small">${marks.join(' · ')}</div>`:''}</div>`}).join(''):`<p class="small">${t('noSessions')}</p>`;
  return topbar('home')+`<h2>${t('calTitle')}</h2>${contrastHTML(contrastOf(store.sessions,activeWords()))}${slipsCardHTML()}${list}`;
 }
 function provSelect(id){return `<select id="${id}" aria-label="${esc(t('province'))}">${PROVS.map(p=>`<option value="${p[0]}" ${store.province===p[0]?'selected':''}>${esc(store.lang==='fr'?p[2]:p[1])}</option>`).join('')}</select>`}
@@ -1131,18 +1133,19 @@ function act(a,arg){
   case 'feedbackCopy':{if(!(fbDraft||'').trim()){fbNote(t('fbEmpty'));break}const m=fbMsg();try{navigator.clipboard.writeText(m).then(()=>fbNote(t('fbCopied',FEEDBACK_TO)),()=>fbNote(t('copyFail')))}catch(e){fbNote(t('copyFail'))}break}
   case 'setLang':store.lang=arg;save();render();break;
   case 'setProv':store.province=arg;save();render();break;
-  case 'start':ui.msg='';if(!store.setup.done){ui.setupStep=0;ui.setupTmp=newSetupTmp();view='setup';render();break}startSession();break;
+  /* 0.6.12: setup reached from Test goes on into the test when it's done (it used to stop on Home); from Settings it still ends on Home */
+  case 'start':ui.msg='';if(!store.setup.done){ui.setupStep=0;ui.setupTmp=newSetupTmp();ui.setupTmp.thenTest=true;view='setup';render();break}startSession();break;
   case 'setupStart':ui.setupStep=0;ui.setupTmp=newSetupTmp();view='setup';render();break;
   case 'goalCurious':ui.setupTmp.goals=[];ui.setupTmp.curious=true;render();break;
   case 'goalTog':{const g=ui.setupTmp.goals;const i=g.indexOf(arg);if(i>=0)g.splice(i,1);else g.push(arg);ui.setupTmp.curious=false;render();break}
-  case 'setupNext':{const tmp=ui.setupTmp;if(tmp.curious||!tmp.goals.length){const old=store.setup||{};store.setup={done:true,goals:[],other:'',watch:old.watch||null,note:old.note||'',contact:old.contact||null};save();view='home';render();break}
+  case 'setupNext':{const tmp=ui.setupTmp;if(tmp.curious||!tmp.goals.length){const old=store.setup||{};store.setup={done:true,goals:[],other:'',watch:old.watch||null,note:old.note||'',contact:old.contact||null};save();if(tmp.thenTest){startSession();break}view='home';render();break}
    if(!tmp.watchLabel){const d=defaultWatch(tmp.goals);tmp.watchLabel=tmp.goals.includes('other')&&tmp.other?tmp.other:(store.lang==='fr'?d[1]:d[0])}ui.setupStep=1;render();break}
   case 'setupBack':ui.setupStep=Math.max(0,ui.setupStep-1);render();break;
   case 'watchUse':{const lab=(ui.setupTmp.watchLabel||'').trim();ui.setupTmp.watch=lab?{en:lab,fr:lab}:null;ui.setupStep=2;render();break}
   case 'watchSkip':ui.setupTmp.watch=null;ui.setupStep=2;render();break;
   case 'noteNext':case 'noteSkip':if(a==='noteSkip')ui.setupTmp.note='';ui.setupStep=3;render();break;
   case 'contactDone':case 'contactSkip':{const tmp=ui.setupTmp;const name=(tmp.cName||'').trim(),phone=(tmp.cPhone||'').trim();
-   store.setup={done:true,goals:tmp.goals.slice(),other:(tmp.other||'').trim(),watch:tmp.watch||null,note:(tmp.note||'').trim(),contact:(a==='contactDone'&&phone)?{name:name||phone,phone}:null};save();ui.msg=t('setupDone');view='home';render();break}
+   store.setup={done:true,goals:tmp.goals.slice(),other:(tmp.other||'').trim(),watch:tmp.watch||null,note:(tmp.note||'').trim(),contact:(a==='contactDone'&&phone)?{name:name||phone,phone}:null};save();if(tmp.thenTest){startSession();break}ui.msg=t('setupDone');view='home';render();break}
   case 'saveNote':{const n=document.getElementById('noteEdit'),cn=document.getElementById('cNameEdit'),cp=document.getElementById('cPhoneEdit');store.setup.note=n?n.value.trim():store.setup.note;const phone=cp?cp.value.trim():'';store.setup.contact=phone?{name:(cn&&cn.value.trim())||phone,phone}:null;save();ui.msg=L('Saved.','Enregistré.');render();break}
   case 'choose':choose(arg);break;
   case 'undo':undo();break;
