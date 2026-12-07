@@ -91,16 +91,14 @@
     .q-what { margin: 0 0 16px; max-width: 34em; color: var(--muted); }
     .q-tag { margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brass-deep); }
     .q-limit { margin: -4px 0 16px; max-width: 34em; color: var(--muted); font-size: 15px; font-style: italic; }
-    .loop { list-style: none; margin: calc(-1 * clamp(20px, 3vw, 36px)) 0 18px; padding: 0; display: grid; gap: 12px; max-width: 36em; counter-reset: loop; }
+    .loop { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 12px; max-width: 36em; counter-reset: loop; }
     .loop li { counter-increment: loop; display: grid; grid-template-columns: 30px 1fr; gap: 0 12px; color: var(--muted); }
     .loop li::before { content: counter(loop); width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--brass); display: grid; place-items: center; font-size: 14px; font-weight: 700; color: var(--ink); }
     .loop b { color: var(--ink); font-weight: 650; }
-    .loop-link { margin: 0 0 clamp(40px, 6vw, 64px); max-width: 36em; color: var(--muted); font-size: 16px; }
+    .preface { margin: calc(-1 * clamp(20px, 3vw, 36px)) 0 24px; max-width: 36em; }
+    .preface p:last-child { margin: 0; color: var(--muted); }
+    .preface-end { margin: 0 0 clamp(40px, 6vw, 64px); max-width: 36em; color: var(--muted); }
     .q-what strong { color: var(--ink); font-weight: 650; }
-    .q-name { margin-bottom: 8px; }
-    .q-pts { margin: 0 0 14px; padding-left: 1.1em; max-width: 34em; color: var(--muted); }
-    .q-pts li { margin: 0 0 7px; }
-    .q-pts strong { color: var(--ink); font-weight: 650; }
     .q-go { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin: 0; font-size: 16px; }
     .go { font-weight: 680; padding-bottom: 2px; border-bottom: 2px solid var(--brass); }
     .q:hover .go { border-bottom-color: var(--ink); }
@@ -124,14 +122,8 @@
 
     /* ---------- how it works + the plain facts ---------- */
     .how { padding: clamp(60px, 8vw, 96px) 0 clamp(48px, 6vw, 72px); }
-    .how h2 { margin: 0 0 30px; font-size: clamp(24px, 3vw, 30px); font-weight: 680; letter-spacing: -.02em; }
-    .steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; counter-reset: s; }
-    .steps li { counter-increment: s; border-top: 2px solid var(--ink); padding-top: 16px; }
-    .steps strong { display: block; font-size: 20px; font-weight: 680; margin-bottom: 6px; }
-    .steps strong::before { content: counter(s) ". "; color: var(--brass-deep); }
-    .steps span { color: var(--muted); font-size: 16px; }
 
-    .facts { margin: clamp(44px, 6vw, 64px) 0 0; padding: 26px 28px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 20px 40px; }
+    .facts { margin: 0; padding: 26px 28px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 20px 40px; }
     .facts ul { list-style: none; margin: 0; padding: 0; font-weight: 650; display: grid; gap: 6px; align-content: start; }
     .facts li::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 11px; background: var(--brass); border-radius: 50%; }
     .facts p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
@@ -157,8 +149,7 @@
       .q-icon svg { width: 18px; height: 18px; }
       .shots { gap: 14px; }
       .shots img { border-width: 5px; border-radius: 18px; }
-      .steps { grid-template-columns: 1fr; gap: 20px; }
-      .facts { grid-template-columns: 1fr; padding: 22px 20px; }
+        .facts { grid-template-columns: 1fr; padding: 22px 20px; }
     }
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -180,20 +171,25 @@
 <main id="main">
   <div class="shell">
     <div class="plumb">
-      <h1><b data-i18n="intro.lead">Does what happens in your body change how your mind reacts? Test it on yourself.</b> <span data-i18n="intro.rest">Six free tools. You’re the subject and the observer.</span></h1>
+      <h1><b data-i18n="intro.lead">Does what happens in your body change how your mind reacts? Test it on yourself.</b> <span data-i18n="intro.rest">Six free tools that run in your browser. You’re the subject and the observer.</span></h1>
+
+      <div class="preface">
+        <p class="q-tag" data-i18n="pre.tag">The experiment</p>
+        <p data-i18n="pre.1">We tend to treat body and mind separately: one specialist for the gut, another for the mood. The experiment is to see for yourself whether that split holds. When your body changes, because you slept badly, you’re short on a vitamin or mineral, or something you ate doesn’t agree with you, does your mind change with it? Or does it hold steady through all of it? And underneath, is there a pattern that’s yours?</p>
+      </div>
 
       <ol class="loop">
-        <li><span><b data-i18n="loop.1b">What goes in.</b> <span data-i18n="loop.1">Meals, drinks, caffeine, sleep.</span></span></li>
-        <li><span><b data-i18n="loop.2b">How your body answers.</b> <span data-i18n="loop.2">Gut, headaches, crashes, nutrients you’re short on.</span></span></li>
-        <li><span><b data-i18n="loop.3b">How your mind reacts.</b> <span data-i18n="loop.3">What you choose, and how you react to words.</span></span></li>
+        <li><span><b data-i18n="loop.1b">What goes in.</b> <span data-i18n="loop.1">Meals, drinks, caffeine, sleep. Between them, the Food Trial Log, the Threshold Log and The Patch record these.</span></span></li>
+        <li><span><b data-i18n="loop.2b">How your body answers.</b> <span data-i18n="loop.2">Gut trouble, headaches, energy crashes, nutrients you’re short on. The same three tools record these, next to what came before.</span></span></li>
+        <li><span><b data-i18n="loop.3b">How your mind reacts.</b> <span data-i18n="loop.3">Sollum tracks your daily choices between what matters to you, like Tomorrow or Right now. V3KTOR times how fast and how steadily you react to emotional words. The Threshold Log also lets you log feeling depressed, unmotivated, angry or edgy, and lines that up with your meals.</span></span></li>
       </ol>
-      <p class="loop-link" data-i18n="loop.link">Then line the days up. The Patch already passes your sleep, caffeine and meals to Sollum. V3KTOR isn’t linked yet, but every session is dated, so you can match its days to the others.</p>
+      <p class="preface-end" data-i18n="pre.2">Each tool looks at one part, like the code reader you plug into a car, one system at a time. On the same phone, The Patch can already pass your sleep, caffeine, meals and crashes to Sollum, so a slip can be lined up with what your body went through that day. V3KTOR isn’t linked yet, but its check-in marks bad nights and hard days, and every session is dated, so you can match it with the rest. It’s a self-experiment, not medicine: the tools show the readings, and you decide what they mean.</p>
 
       <article class="q">
         <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 8.500C12.800 6.300 8.600 5.300 4 5.300v19c4.600 0 8.800 1 12 3.200 3.200-2.200 7.400-3.200 12-3.200v-19c-4.600 0-8.800 1-12 3.200z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 8.500v18.800" stroke="currentColor" stroke-width="2"/></svg></span>
-        <p class="q-tag" data-i18n="tag.learn">Learn first</p>
+        <p class="q-tag" data-i18n="tag.learn">Learn</p>
         <h2><a href="/library/" data-href-en="/library/" data-href-fr="/library/fr/" data-i18n="lib.q">How does the body work, and how sure is the science?</a></h2>
-        <p class="q-what"><strong data-i18n="lib.name">The Library.</strong> <span data-i18n="lib.what">39 picture cards on the gut, vitamins and minerals, energy, sleep, hunger, stress and inflammation: what each part does and, for nutrients, what too little or too much looks like and where they come from. Every picture carries a “how sure” grade and its sources.</span></p>
+        <p class="q-what"><strong data-i18n="lib.name">The Library.</strong> <span data-i18n="lib.what">The other tools measure what happens in you. The Library explains what they’re looking at, in pictures and plain words, for someone who knows nothing about biology or nutrition. Things that can seem complicated, like the gut, vitamins and minerals, energy, sleep, hunger, stress and inflammation, are shown one idea at a time, on 39 picture cards. Each picture says how sure the science is, and gives its sources.</span></p>
         <p class="q-limit" data-i18n="lib.limit">It describes bodies in general, not yours, and records nothing about your health.</p>
         <p class="q-go"><span class="go" aria-hidden="true" data-i18n="lib.go">Open the Library</span></p>
       </article>
@@ -202,32 +198,26 @@
         <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M3 9c5-5 9 5 14 0s8-5 12 0M3 16c5-5 9 5 14 0s8-5 12 0M3 23c5-5 9 5 14 0s8-5 12 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
         <p class="q-tag" data-i18n="tag.body">Body</p>
         <h2><a href="/gut/" data-href-en="/gut/" data-href-fr="/gut/fr/" data-i18n="gut.q">Which foods set my gut off?</a></h2>
-        <p class="q-what"><strong data-i18n="gut.name">Food Trial Log.</strong> <span data-i18n="gut.what">A guided elimination diet. You start on a plain list of five foods, add one food a day once your gut settles, and log your stools and symptoms. A bad day takes the newest food off your list. Over the weeks, each food gets a verdict with the odds it was just bad luck, and a summary you can show your doctor.</span></p>
+        <p class="q-what"><strong data-i18n="gut.name">Food Trial Log.</strong> <span data-i18n="gut.what">A guided elimination diet. At first you eat only five plain foods, then add one food a day once your gut settles, and note how it reacts. Each food gets a verdict, and you get a summary to show your doctor.</span></p>
         <p class="q-limit" data-i18n="gut.limit">Not a diagnosis. It can’t detect celiac disease or an infection, and asks you to get tested for celiac disease first.</p>
-        <p class="q-go"><span class="go" aria-hidden="true" data-i18n="gut.go">Open the log</span><span class="aside" data-i18n="gut.aside">Entries logged in English won’t appear in the French version, and vice versa.</span></p>
+        <p class="q-go"><span class="go" aria-hidden="true" data-i18n="gut.go">Open the log</span></p>
       </article>
 
       <article class="q">
         <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M8 6l2.300 16.400A3 3 0 0 0 13.270 25h5.460a3 3 0 0 0 2.970-2.600L24 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11.500h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12.200 16h7.600l-.620 4.700a1.400 1.400 0 0 1-1.390 1.200h-3.580a1.400 1.400 0 0 1-1.390-1.200z" fill="currentColor"/></svg></span>
         <p class="q-tag" data-i18n="tag.body">Body</p>
         <h2><a href="/threshold/" data-i18n="thr.q">Why do my negative effects seem random?</a></h2>
-        <p class="q-what q-name"><strong data-i18n="thr.name">Threshold Log.</strong></p>
-        <ul class="q-pts">
-          <li><strong data-i18n="thr.p1b">Each compound in food has its own bucket.</strong> <span data-i18n="thr.p1">Fill it past the rim and a negative effect shows. Your buckets aren’t the same size as anyone else’s.</span></li>
-          <li><strong data-i18n="thr.p2b">Foods that look unrelated fill the same bucket.</strong> <span data-i18n="thr.p2">Cheddar, salami and red wine all pour in tyramine.</span></li>
-          <li><strong data-i18n="thr.p3b">A compound most people handle can still overflow yours.</strong></li>
-        </ul>
-        <p class="q-what" data-i18n="thr.what">Log your meals and any negative effect, from headaches and gut trouble to low mood or feeling edgy. For each of 35 compounds and nutrients, the app sets the amounts in the meals that came before an effect beside the meals that didn’t, and shows the amount where the two split.</p>
+        <p class="q-what"><strong data-i18n="thr.name">Threshold Log.</strong> <span data-i18n="thr.what">Think of each compound in food as filling its own bucket: past the rim, you react. Your buckets aren’t the size of anyone else’s. Log your meals and anything that goes wrong afterwards, from headaches to low mood. For 35 compounds and nutrients, it compares the meals that came before a bad reaction with the ones that didn’t, and shows the amount where they start to differ.</span></p>
         <p class="q-limit" data-i18n="thr.limit">It puts amounts side by side. It doesn’t name a cause.</p>
-        <p class="q-go"><span class="go" aria-hidden="true" data-i18n="thr.go">Open the Threshold Log</span><span class="aside" data-i18n="thr.aside">On its own for a problem that comes and goes. After the Food Trial Log for one that’s there most days.</span></p>
+        <p class="q-go"><span class="go" aria-hidden="true" data-i18n="thr.go">Open the Threshold Log</span></p>
       </article>
 
       <article class="q">
         <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M3 17h6l4-10 6 18 4-8h6" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
         <p class="q-tag" data-i18n="tag.body">Body</p>
         <h2><a href="/patch/app/" data-i18n="patch.q">Why do I keep crashing, and what should I change this week?</a></h2>
-        <p class="q-what"><strong data-i18n="patch.name">The Patch.</strong> <span data-i18n="patch.what">Answer about 20 questions and get a plan for the week: what to keep, swap or add on your budget, and which blood test to ask for. Then log meals, sleep, caffeine, crashes and gut symptoms. Each crash is read on the spot, bars show the nutrients you’re short on, and after about ten days your history shows what keeps coming before your bad days, with a two-week test for each lead.</span></p>
-        <p class="q-limit" data-i18n="patch.limit">Its rules are hand-made and not yet tested on patients. A lead is a reason to test, not an answer.</p>
+        <p class="q-what"><strong data-i18n="patch.name">The Patch.</strong> <span data-i18n="patch.what">Answer about 20 questions and get a plan for the week: what to keep, swap or add on your budget, and which blood test to ask for. Then log what you eat, your sleep and your energy crashes. After about ten days, it shows what keeps coming before your bad days.</span></p>
+        <p class="q-limit" data-i18n="patch.limit">Its rules are hand-made and not yet tested on patients. What it points to is a reason to test, not an answer.</p>
         <p class="q-go"><span class="go" aria-hidden="true" data-i18n="patch.go">Open The Patch</span><a href="/patch/" data-i18n="patch.intro">Read the introduction first</a></p>
       </article>
 
@@ -235,8 +225,8 @@
         <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 28V16M16 16 6 6M16 16 26 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="6" cy="6" r="3" stroke="currentColor" stroke-width="2"/><circle cx="26" cy="6" r="3" stroke="currentColor" stroke-width="2"/></svg></span>
         <p class="q-tag" data-i18n="tag.bridge">Body → mind</p>
         <h2><a href="/sollum/" data-i18n="sollum.q">What’s different about the days I slip?</a></h2>
-        <p class="q-what"><strong>Sollum.</strong> <span data-i18n="sollum.what">Pick what you want to stop or keep an eye on (gambling, alcohol, sugar, or nothing at all). Each day, about two minutes of “which matters more?” taps, like Tomorrow or Right now, then five quick questions on sleep, caffeine, drinks, the habit and food. After three ordinary days it tells you when today’s choices tip away from your normal, and shows the message you left yourself with a button to call someone you chose. Report a slip and it lines up that day’s answers; from three slips, it counts them against your other days.</span></p>
-        <p class="q-limit" data-i18n="sollum.limit">A hint, not a finding, until there are enough slips. Connected to The Patch, it uses The Patch’s sleep, caffeine and meals.</p>
+        <p class="q-what"><strong>Sollum.</strong> <span data-i18n="sollum.what">Pick a habit you want to stop or keep an eye on, like gambling, alcohol or sugar. Each day takes about two minutes: quick choices between two words, like Tomorrow or Right now, then five short questions. After a few days, it tells you when today’s answers drift from your usual ones, and shows a message you wrote to yourself on a good day, with a button to call someone you chose.</span></p>
+        <p class="q-limit" data-i18n="sollum.limit">A hint, not a finding, until there are enough slips.</p>
         <p class="q-go"><span class="go" aria-hidden="true" data-i18n="sollum.go">Open Sollum</span></p>
       </article>
 
@@ -244,7 +234,7 @@
         <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3v26M3 16h26M7 7l18 18M25 7 7 25" stroke="currentColor" stroke-opacity=".5" stroke-width="1.4"/><circle cx="16" cy="16" r="4" fill="currentColor"/><circle cx="16" cy="3" r="2" fill="currentColor"/><circle cx="29" cy="16" r="2" fill="currentColor"/><circle cx="7" cy="25" r="2" fill="currentColor"/></svg></span>
         <p class="q-tag" data-i18n="tag.mind">Mind</p>
         <h2><a href="https://v3ktor.app" target="_blank" rel="noopener noreferrer"><span data-i18n="v3ktor.q">Which words do I react to the same way, every time?</span><span class="sr-only" data-i18n="newtab"> (opens in a new tab)</span></a></h2>
-        <p class="q-what"><strong data-i18n="v3ktor.name">V3KTOR™ Instrument.</strong> <span data-i18n="v3ktor.what">Tap left or right on single emotionally charged words, like family, freedom or control, as fast as you can. It times every tap and, session after session, shows which reactions hold steady, which ones you hesitate on, and where you part from how most people rate the words. A check-in before each session marks hard days and bad nights, and its exports show what shifts under strain.</span></p>
+        <p class="q-what"><strong data-i18n="v3ktor.name">V3KTOR™ Instrument.</strong> <span data-i18n="v3ktor.what">Words like family, freedom or control appear one at a time. Tap right if the word feels positive, left if it feels negative, as fast as you can. Session after session, it shows which reactions hold steady and which ones you hesitate on. A short check-in before each session lets you mark a bad night or a hard day.</span></p>
         <p class="q-limit" data-i18n="v3ktor.limit">Its parts come from published reaction-time research; the whole hasn’t been tested yet. It doesn’t diagnose anything.</p>
         <p class="q-go"><span class="go" aria-hidden="true" data-i18n="v3ktor.go">Open the instrument</span><span class="aside" data-i18n="v3ktor.aside">Opens on v3ktor.app</span></p>
       </article>
@@ -276,15 +266,8 @@
     </div>
   </section>
 
-  <section class="how" aria-labelledby="how-title">
+  <section class="how">
     <div class="shell">
-      <h2 id="how-title" data-i18n="how.title">How it works</h2>
-      <ol class="steps">
-        <li><strong data-i18n="how.1">Notice</strong><span data-i18n="how.1t">Write down what happened and when.</span></li>
-        <li><strong data-i18n="how.2">Compare</strong><span data-i18n="how.2t">Look across days or sessions for what repeats, and what doesn’t.</span></li>
-        <li><strong data-i18n="how.3">Decide</strong><span data-i18n="how.3t">You choose what’s worth looking into next.</span></li>
-      </ol>
-
       <div class="facts">
         <ul>
           <li data-i18n="fact.free">Free to use</li>
@@ -321,52 +304,47 @@
     'skip': 'Aller au contenu',
     'newtab': ' (s’ouvre dans un nouvel onglet)',
     'intro.lead': 'Ce qui se passe dans votre corps change‑t‑il la façon dont votre esprit réagit? Testez-le sur vous-même.',
-    'intro.rest': 'Six outils gratuits. Vous êtes à la fois le sujet et l’observateur.',
+    'intro.rest': 'Six outils gratuits qui fonctionnent dans votre navigateur. Vous êtes à la fois le sujet et l’observateur.',
     'gut.q': 'Quels aliments dérangent mon ventre?',
     'gut.name': 'Food Trial Log.',
-    'gut.what': 'Un régime d’élimination guidé. Vous commencez par une liste simple de cinq aliments, vous en ajoutez un par jour quand votre ventre se calme, et vous notez vos selles et vos symptômes. Un mauvais jour retire de votre liste le dernier aliment ajouté. Au fil des semaines, chaque aliment reçoit un verdict, avec la probabilité que ce soit seulement de la malchance, et un résumé à montrer à votre médecin.',
+    'gut.what': 'Un régime d’élimination guidé. Au début, vous ne mangez que cinq aliments simples, puis vous en ajoutez un par jour quand votre ventre se calme, en notant comment il réagit. Chaque aliment reçoit un verdict, et vous obtenez un résumé à montrer à votre médecin.',
     'gut.go': 'Ouvrir le journal',
-    'gut.aside': 'Les entrées notées en français n’apparaîtront pas dans la version anglaise, et vice versa.',
     'thr.q': 'Pourquoi mes effets négatifs semblent‑ils aléatoires?',
     'thr.name': 'Threshold Log.',
-    'thr.p1b': 'Chaque composé présent dans les aliments a son propre seau.',
-    'thr.p1': 'Remplissez-le au-delà du bord et un effet négatif se montre. Vos seaux n’ont pas la même taille que ceux des autres.',
-    'thr.p2b': 'Des aliments qui semblent sans lien remplissent le même seau.',
-    'thr.p2': 'Le cheddar, le salami et le vin rouge y versent tous de la tyramine.',
-    'thr.p3b': 'Un composé que la plupart des gens tolèrent peut tout de même faire déborder le vôtre.',
-    'thr.what': 'Notez vos repas et vos effets négatifs, des maux de tête et troubles digestifs à la baisse de moral ou l’irritabilité. Pour chacun des 35 composés et nutriments, l’application met les quantités des repas suivis d’un effet à côté de celles des repas qui ne l’ont pas été, et montre la quantité où les deux se séparent.',
+    'thr.what': 'Imaginez que chaque composé des aliments remplit son propre seau : au-delà du bord, vous réagissez. Vos seaux n’ont pas la taille de ceux des autres. Notez vos repas et tout ce qui ne va pas ensuite, des maux de tête à la baisse de moral. Pour 35 composés et nutriments, l’application compare les repas suivis d’une mauvaise réaction à ceux qui ne l’ont pas été, et montre la quantité où ils commencent à se distinguer.',
     'thr.go': 'Ouvrir le Threshold Log',
-    'thr.aside': 'Seul pour un problème qui va et vient. Après le Food Trial Log pour un problème présent la plupart des jours.',
     'patch.q': 'Pourquoi est‑ce que je tombe toujours à plat, et que changer cette semaine?',
     'patch.name': 'La Patch.',
-    'patch.what': 'Répondez à une vingtaine de questions et obtenez un plan pour la semaine, avec quoi garder, remplacer ou ajouter selon votre budget, et quelle prise de sang demander. Notez ensuite vos repas, votre sommeil, votre caféine, vos coups de fatigue et vos symptômes digestifs. Chaque coup de fatigue est lu sur le moment, des barres montrent les nutriments qui vous manquent, et après une dizaine de jours votre historique montre ce qui revient avant vos mauvais jours, avec un test de deux semaines pour chaque piste.',
+    'patch.what': 'Répondez à une vingtaine de questions et obtenez un plan pour la semaine : quoi garder, remplacer ou ajouter selon votre budget, et quelle prise de sang demander. Notez ensuite ce que vous mangez, votre sommeil et vos coups de fatigue. Après une dizaine de jours, elle montre ce qui revient avant vos mauvais jours.',
     'patch.go': 'Ouvrir La Patch',
     'patch.intro': 'Lire l’introduction d’abord',
     'sollum.q': 'Qu’est‑ce qui change les jours où je craque?',
-    'sollum.what': 'Choisissez ce que vous voulez arrêter ou garder à l’œil (le jeu, l’alcool, le sucre, ou rien du tout). Chaque jour, environ deux minutes à choisir ce qui compte le plus, comme Demain ou Tout de suite, puis cinq questions rapides sur le sommeil, la caféine, l’alcool, l’habitude et l’alimentation. Après trois journées ordinaires, il vous dit quand vos choix du jour s’écartent de votre normal, et vous montre le message que vous vous êtes laissé, avec un bouton pour appeler la personne que vous avez choisie. Rapportez un écart et il aligne les réponses de cette journée. À partir de trois écarts, il les compare à vos autres journées.',
+    'sollum.what': 'Choisissez une habitude à arrêter ou à garder à l’œil, comme le jeu, l’alcool ou le sucre. Chaque jour prend environ deux minutes : des choix rapides entre deux mots, comme Demain ou Tout de suite, puis cinq petites questions. Après quelques jours, il vous dit quand vos réponses du jour s’écartent de vos réponses habituelles, et vous montre un message que vous vous êtes écrit un bon jour, avec un bouton pour appeler la personne que vous avez choisie.',
     'sollum.go': 'Ouvrir Sollum',
     'v3ktor.q': 'À quels mots est‑ce que je réagis toujours de la même façon?',
     'v3ktor.name': 'Instrument V3KTOR™.',
-    'v3ktor.what': 'Touchez à gauche ou à droite pour des mots chargés d’émotion, comme famille, liberté ou contrôle, aussi vite que possible. L’instrument chronomètre chaque touche et, séance après séance, montre quelles réactions tiennent, sur lesquelles vous hésitez, et où vous vous écartez de la façon dont la plupart des gens évaluent ces mots. Un bilan avant chaque séance marque les journées difficiles et les mauvaises nuits, et ses exportations montrent ce qui change sous la pression.',
+    'v3ktor.what': 'Des mots comme famille, liberté ou contrôle s’affichent un à un. Touchez à droite si le mot vous semble positif, à gauche s’il vous semble négatif, aussi vite que possible. Séance après séance, l’instrument montre quelles réactions tiennent et sur lesquelles vous hésitez. Un court bilan avant chaque séance vous permet de signaler une mauvaise nuit ou une journée difficile.',
     'v3ktor.go': 'Ouvrir l’instrument',
     'v3ktor.aside': 'S’ouvre sur v3ktor.app',
-    'tag.learn': 'Comprendre d’abord',
+    'pre.tag': 'L’expérience',
+    'pre.1': 'On a tendance à traiter le corps et l’esprit séparément : un spécialiste pour le ventre, un autre pour l’humeur. L’expérience consiste à voir par vous-même si cette séparation tient. Quand votre corps change, parce que vous avez mal dormi, qu’il vous manque une vitamine ou un minéral, ou qu’un aliment ne vous convient pas, votre esprit change‑t‑il avec lui? Ou reste‑t‑il stable malgré tout? Et en dessous, y a‑t‑il une tendance qui vous est propre?',
+    'pre.2': 'Chaque outil regarde une partie, comme le lecteur de codes qu’on branche sur une voiture, un système à la fois. Sur le même téléphone, La Patch peut déjà transmettre votre sommeil, votre caféine, vos repas et vos coups de fatigue à Sollum, pour qu’un écart puisse être mis en parallèle avec ce que votre corps a vécu ce jour-là. V3KTOR n’est pas encore relié, mais son bilan signale les mauvaises nuits et les journées difficiles, et chaque séance est datée, vous pouvez donc la jumeler au reste. C’est une auto-expérience, pas de la médecine : les outils montrent les lectures, et c’est vous qui décidez de ce qu’elles veulent dire.',
+    'tag.learn': 'Comprendre',
     'tag.body': 'Corps',
     'tag.bridge': 'Corps → esprit',
     'tag.mind': 'Esprit',
     'lib.limit': 'Elle décrit le corps en général, pas le vôtre, et n’enregistre rien sur votre santé.',
     'gut.limit': 'Pas un diagnostic. Il ne peut pas détecter la maladie cœliaque ni une infection, et vous demande d’abord un test pour la maladie cœliaque.',
     'thr.limit': 'Elle met des quantités côte à côte. Elle ne désigne pas de cause.',
-    'patch.limit': 'Ses règles sont faites à la main et pas encore testées auprès de patients. Une piste est une raison de tester, pas une réponse.',
-    'sollum.limit': 'Un indice, pas une conclusion, tant qu’il n’y a pas assez d’écarts. Relié à La Patch, il utilise le sommeil, la caféine et les repas de La Patch.',
+    'patch.limit': 'Ses règles sont faites à la main et pas encore testées auprès de patients. Ce qu’elle pointe est une raison de tester, pas une réponse.',
+    'sollum.limit': 'Un indice, pas une conclusion, tant qu’il n’y a pas assez d’écarts.',
     'v3ktor.limit': 'Ses éléments viennent de recherches publiées sur le temps de réaction. L’ensemble n’a pas encore été testé. Il ne pose aucun diagnostic.',
-    'loop.1b': 'Ce qui entre.', 'loop.1': 'Repas, boissons, caféine, sommeil.',
-    'loop.2b': 'Comment votre corps répond.', 'loop.2': 'Ventre, maux de tête, coups de fatigue, nutriments qui manquent.',
-    'loop.3b': 'Comment votre esprit réagit.', 'loop.3': 'Ce que vous choisissez, et vos réactions aux mots.',
-    'loop.link': 'Puis mettez les journées côte à côte. La Patch transmet déjà votre sommeil, votre caféine et vos repas à Sollum. V3KTOR n’est pas encore relié, mais chaque séance est datée, vous pouvez donc jumeler ses journées aux autres.',
+    'loop.1b': 'Ce qui entre.', 'loop.1': 'Repas, boissons, caféine, sommeil. À eux trois, le Food Trial Log, le Threshold Log et La Patch les notent.',
+    'loop.2b': 'Comment votre corps répond.', 'loop.2': 'Ventre, maux de tête, coups de fatigue, nutriments qui manquent. Les trois mêmes outils les notent, à côté de ce qui est venu avant.',
+    'loop.3b': 'Comment votre esprit réagit.', 'loop.3': 'Sollum suit vos choix de chaque jour entre ce qui compte pour vous, comme Demain ou Tout de suite. V3KTOR mesure la vitesse et la constance de vos réactions à des mots chargés d’émotion. Le Threshold Log permet aussi de noter la déprime, le manque de motivation, la colère ou le fait d’être à cran, et les met en parallèle avec vos repas.',
     'lib.q': 'Comment fonctionne le corps, et à quel point la science en est‑elle sûre?',
     'lib.name': 'La Bibliothèque.',
-    'lib.what': '39 cartes en images sur le ventre, les vitamines et les minéraux, l’énergie, le sommeil, la faim, le stress et l’inflammation. Ce que fait chaque élément et, pour les nutriments, à quoi ressemblent un manque ou un excès, et d’où ils viennent. Chaque image porte un niveau de certitude et ses sources.',
+    'lib.what': 'Les autres outils mesurent ce qui se passe chez vous. La Bibliothèque explique ce qu’ils regardent, en images et en mots simples, pour quelqu’un qui ne connaît rien à la biologie ni à la nutrition. Ce qui peut sembler compliqué, comme le ventre, les vitamines et les minéraux, l’énergie, le sommeil, la faim, le stress et l’inflammation, est montré une idée à la fois, sur 39 cartes en images. Chaque image dit à quel point la science est sûre, et donne ses sources.',
     'lib.go': 'Ouvrir la Bibliothèque',
     'bob': 'Choisissez-en un. Il n’y a pas d’ordre, ni besoin d’utiliser les six.',
     'show.title': 'Un mauvais jour ne vous dit rien. Quatorze le peuvent.',
@@ -377,10 +355,6 @@
     'show.cap2': 'Sollum : un exemple de cercle. Vos incidents montrent vos propres maillons.',
     'show.note1': 'Écrans des applications, remplis avec des données d’exemple.',
     'show.note2': 'Une piste comme celle de gauche est un indice qui vaut la peine d’être testé, pas la preuve d’une cause.',
-    'how.title': 'Comment ça marche',
-    'how.1': 'Observer', 'how.1t': 'Notez ce qui s’est passé et quand.',
-    'how.2': 'Comparer', 'how.2t': 'Regardez sur plusieurs jours ou séances ce qui se répète, et ce qui ne se répète pas.',
-    'how.3': 'Décider', 'how.3t': 'Vous choisissez ce qui vaut la peine d’être vérifié ensuite.',
     'fact.free': 'Gratuit', 'fact.account': 'Sans compte', 'fact.source': 'Code source ouvert',
     'care.bold': 'Pas un avis médical.',
     'care.text': 'Ces outils soutiennent l’observation personnelle. Ils ne peuvent pas confirmer un diagnostic ni remplacer des soins médicaux. Consultez un professionnel pour des symptômes persistants, graves ou inquiétants.',
