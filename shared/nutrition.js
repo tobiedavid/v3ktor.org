@@ -5,7 +5,7 @@ const NUTRI=(()=>{
     {k:'fib',u:'g',l:['Fibre','Fibres'],w:['gut, fullness, steadier stools','intestin, satiété, selles plus régulières'],d:0,gl:'fibre'},
     {k:'fe',u:'mg',l:['Iron','Fer'],w:['oxygen, energy','oxygène, énergie'],d:1},
     {k:'mg',u:'mg',l:['Magnesium','Magnésium'],w:['sleep, muscles, energy','sommeil, muscles, énergie'],d:0},
-    {k:'k',u:'mg',l:['Potassium','Potassium'],w:['blood pressure, cramps','pression, crampes'],d:0},
+    {k:'k',u:'mg',l:['Potassium','Potassium'],w:['blood pressure, cramps','pression artérielle, crampes'],d:0},
     {k:'b1',u:'mg',l:['Thiamine (B1)','Thiamine (B1)'],w:['turning carbs and alcohol into energy','transformer glucides et alcool en énergie'],d:2},
     {k:'b2',u:'mg',l:['Riboflavin (B2)','Riboflavine (B2)'],w:['turning food into energy','transformer la nourriture en énergie'],d:1,gl:'bvits'},
     {k:'b3',u:'mg',l:['Niacin (B3)','Niacine (B3)'],w:['energy from food — counts what protein makes too','énergie tirée des aliments — compte ce que les protéines fabriquent'],d:0,gl:'bvits'},
