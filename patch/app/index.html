@@ -1749,7 +1749,7 @@ function patchText(){
   t+=L('KEEP','GARDER')+L(': ',' : ')+P.keep.map(strip).join('; ')+'\n';
   if(P.swap.length) t+='\n'+L('SWAP','REMPLACER')+L(':\n',' :\n')+P.swap.map(s=>' - '+strip(s)).join('\n')+'\n';
   t+='\n'+L('EAT','MANGER')+L(':\n',' :\n')+P.eat.map(s=>' - '+strip(s)).join('\n')+'\n';
-  t+='\n'+L('ADD','AJOUTER')+' ('+L('about $'+P.cost,'environ '+P.cost+' $')+' '+L('this week','cette semaine')+'):\n'+(P.add.length?P.add.map(x=>' - '+x.label+': '+strip(x.why.replace(/<span class="add-warn">/g,' — '))).join('\n'):' - '+P.addNote)+'\n';
+  t+='\n'+L('ADD','AJOUTER')+' ('+L('about $'+P.cost,'environ '+P.cost+' $')+' '+L('this week','cette semaine')+')'+L(':\n',' :\n')+(P.add.length?P.add.map(x=>' - '+x.label+L(': ',' : ')+strip(x.why.replace(/<span class="add-warn">/g,' — '))).join('\n'):' - '+P.addNote)+'\n';
   if(P.timing.length) t+='\n'+L('TIMING','HORAIRE')+L(':\n',' :\n')+P.timing.map(s=>' - '+strip(s)).join('\n')+'\n';
   t+='\n'+L('STOP THE LEAK','COLMATER LA FUITE')+L(':\n',' :\n')+P.leak.map(s=>' - '+strip(s)).join('\n')+'\n';
   t+='\n'+L('THE NUMBER TO GET','LE CHIFFRE À OBTENIR')+L(': ',' : ')+P.number.map(strip).join(', ')+'\n';
