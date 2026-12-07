@@ -172,7 +172,7 @@ html.locked,html.locked body{overflow:hidden}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" aria-hidden="true"></div>
 <script>
 'use strict';
-const VER='0.6.12';
+const VER='0.6.13';
 /* ---------- the pool: ten twin duels, two per level; replaced by ./words.json when the site serves one ---------- */
 let POOL_VERSION='2026-11-08b';
 let POOL=[
@@ -249,8 +249,8 @@ const HELP={
      general:hl('Info-Social','Info-Social','811','option 2 · 24 h','option 2 · 24 h')},
  SK:{addiction:hl('HealthLine (Ministry of Health)','HealthLine (ministère de la Santé)','811','or 1-877-800-0002','ou 1-877-800-0002'),
      gambling:hl('Problem Gambling Helpline','Ligne d’aide pour le jeu','1-800-306-6789','24 h','24 h'),tobacco:QUIT,general:H811},
- NT:{addiction:hl('NWT 811 — nurses, addictions recovery support','NWT 811 — infirmières, soutien au rétablissement','1-844-259-1793','24 h · or dial 811','24 h · ou compose le 811'),
-     gambling:hl('NWT Help Line','Ligne d’aide des T.N.-O.','1-800-661-0844','24 h','24 h'),tobacco:QUIT,general:hl('NWT 811','NWT 811','1-844-259-1793','24 h · or dial 811','24 h · ou compose le 811')},
+ NT:{addiction:hl('NWT 811 — nurses, addictions recovery support','Info-santé 811 des T.N.-O. — infirmières, soutien au rétablissement','1-844-259-1793','24 h · or dial 811','24 h · ou compose le 811'),
+     gambling:hl('NWT Help Line','Ligne d’aide des T.N.-O.','1-800-661-0844','24 h','24 h'),tobacco:QUIT,general:hl('NWT 811','Info-santé 811 des T.N.-O.','1-844-259-1793','24 h · or dial 811','24 h · ou compose le 811')},
  NU:{addiction:hl('Kamatsiaqtut Help Line','Ligne d’aide Kamatsiaqtut','1-800-265-3333'),
      gambling:hl('Kamatsiaqtut Help Line','Ligne d’aide Kamatsiaqtut','1-800-265-3333'),tobacco:QUIT,general:hl('Kamatsiaqtut Help Line','Ligne d’aide Kamatsiaqtut','1-800-265-3333')},
  YT:{addiction:hl('Mental Wellness and Substance Use Services','Mieux-être mental et consommation de substances','1-866-456-3838'),
@@ -381,7 +381,7 @@ fr:{
  saveFail:'Impossible d’enregistrer sur ce téléphone${NB}: le navigateur a refusé. Ce que tu fais maintenant pourrait être perdu. Fais une sauvegarde dans les Réglages.'.replace('${NB}',NB),
  sameAsNormal:'Comme ta normale.',normalOn:n=>`Ta normale repose sur ${n} journée${n>1?'s':''}.`,normalSoft:'Encore floue — ça se précise vers 7.',
  hes:(a,b,ev)=>`Tu remets ${a} contre ${b} en question ${ev?'ce soir':'aujourd’hui'}. Il est encore temps.`,
- flip:(p,h,k,n,ev)=>`${p} a battu ${h} ${ev?'ce soir':'aujourd’hui'}. Dans tes journées ordinaires, il perdait ${k} fois sur ${n}.`,
+ flip:(p,h,k,n,ev)=>`${p} a battu ${h} ${ev?'ce soir':'aujourd’hui'}. Dans tes journées ordinaires, ça perdait ${k} fois sur ${n}.`,
  flips:(list,n,ev)=>`${ev?'Ce soir':'Aujourd’hui'}, ça a basculé là où ça ne bascule presque jamais${NB}: ${list}. Dans tes journées ordinaires, ça perdait presque à tous les coups (${n} journées).`,
  alsoFlips:list=>`Là où ça ne bascule presque jamais${NB}: ${list}.`,
  tipped:(lv,mv)=>`La balance a basculé${NB}: ${lv} sous ta normale — ${mv}.`,over:(p,h)=>`${p} devant ${h}`,
@@ -441,7 +441,7 @@ fr:{
  curious:'Rien — simple curiosité',otherWord:'C’est quoi, en un mot ou deux?',
  q1b:'Le mot pour ça, dans tes choix',q1bHint:'Il sera à l’écran quelques fois par session. Un mot de remplacement que personne d’autre ne reconnaîtrait, c’est correct — ou laisse-le de côté.',useIt:'L’utiliser',leaveOut:'Le laisser de côté',
  q2:'Qu’est-ce que tu voudrais dire au toi de plus tard, avant le mauvais choix?',q2hint:'Tes mots. Sollum te les relit une fois, tels quels, quand l’aiguille bouge. Passer, c’est correct.',
- q3:'Qui voudrais-tu appeler quand ça arrive?',q3hint:'Un nom et un numéro. Ils restent sur ce téléphone; rien n’est composé sans que tu y touches.',name:'Nom',phone:'Téléphone',
+ q3:'Qui voudrais-tu appeler quand ça arrive?',q3hint:'Un nom et un numéro. Ils restent sur ce téléphone; rien n’est composé tant que tu n’appuies pas.',name:'Nom',phone:'Téléphone',
  setupDone:'C’est réglé. Deux minutes de touches, et tu verras où tu en es.',
  slipBtn:'Signaler un incident',slipTitle:'Signaler un incident',slipWhat:'Quoi',slipWhen:'Quand',slipDay:'Jour',today:'Aujourd’hui',yesterday:'Hier',slipStart:'Début',slipEnd:'Fin',slipCost:'Ce que ça a coûté',unit:'Unité',
  units:{money:'$',drinks:'verres',cans:'canettes',cigs:'cigarettes',hours:'heures',other:'autre'},
