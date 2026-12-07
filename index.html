@@ -91,10 +91,13 @@
     .q-what { margin: 0 0 16px; max-width: 34em; color: var(--muted); }
     .q-tag { margin: 0 0 8px; font-size: 13px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--brass-deep); }
     .q-limit { margin: -4px 0 16px; max-width: 34em; color: var(--muted); font-size: 15px; font-style: italic; }
-    .loop { list-style: none; margin: calc(-1 * clamp(20px, 3vw, 36px)) 0 clamp(40px, 6vw, 64px); padding: 0; display: grid; gap: 12px; max-width: 36em; counter-reset: loop; }
+    .loop { list-style: none; margin: 0 0 18px; padding: 0; display: grid; gap: 12px; max-width: 36em; counter-reset: loop; }
     .loop li { counter-increment: loop; display: grid; grid-template-columns: 30px 1fr; gap: 0 12px; color: var(--muted); }
     .loop li::before { content: counter(loop); width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--brass); display: grid; place-items: center; font-size: 14px; font-weight: 700; color: var(--ink); }
     .loop b { color: var(--ink); font-weight: 650; }
+    .preface { margin: calc(-1 * clamp(20px, 3vw, 36px)) 0 24px; max-width: 36em; }
+    .preface p:last-child { margin: 0; color: var(--muted); }
+    .preface-end { margin: 0 0 clamp(40px, 6vw, 64px); max-width: 36em; color: var(--muted); }
     .q-what strong { color: var(--ink); font-weight: 650; }
     .q-go { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin: 0; font-size: 16px; }
     .go { font-weight: 680; padding-bottom: 2px; border-bottom: 2px solid var(--brass); }
@@ -170,11 +173,17 @@
     <div class="plumb">
       <h1><b data-i18n="intro.lead">Does what happens in your body change how your mind reacts? Test it on yourself.</b> <span data-i18n="intro.rest">Six free tools that run in your browser. You’re the subject and the observer.</span></h1>
 
+      <div class="preface">
+        <p class="q-tag" data-i18n="pre.tag">The experiment</p>
+        <p data-i18n="pre.1">We tend to treat body and mind separately: one specialist for the gut, another for the mood. This project asks whether that split holds. What you eat and drink, how you sleep, what you’re short on: does any of it change how you choose and react? And under all the noise, is there a pattern that’s yours?</p>
+      </div>
+
       <ol class="loop">
         <li><span><b data-i18n="loop.1b">What goes in.</b> <span data-i18n="loop.1">Meals, drinks, caffeine, sleep.</span></span></li>
         <li><span><b data-i18n="loop.2b">How your body answers.</b> <span data-i18n="loop.2">Gut, headaches, crashes, nutrients you’re short on.</span></span></li>
         <li><span><b data-i18n="loop.3b">How your mind reacts.</b> <span data-i18n="loop.3">What you choose, and how you react to words.</span></span></li>
       </ol>
+      <p class="preface-end" data-i18n="pre.2">Each tool looks at one part, like the code reader you plug into a car, one system at a time. Used side by side, they let you line up your body and your reactions, day after day, and see for yourself. It’s a self-experiment, not medicine: the tools show the readings, and you decide what they mean.</p>
 
       <article class="q">
         <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 8.500C12.800 6.300 8.600 5.300 4 5.300v19c4.600 0 8.800 1 12 3.200 3.200-2.200 7.400-3.200 12-3.200v-19c-4.600 0-8.800 1-12 3.200z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 8.500v18.800" stroke="currentColor" stroke-width="2"/></svg></span>
@@ -317,6 +326,9 @@
     'v3ktor.what': 'Des mots comme famille, liberté ou contrôle s’affichent un à un. Touchez à droite si le mot vous semble positif, à gauche s’il vous semble négatif, aussi vite que possible. Séance après séance, l’instrument montre quelles réactions tiennent et sur lesquelles vous hésitez. Un court bilan avant chaque séance vous permet de signaler une mauvaise nuit ou une journée difficile.',
     'v3ktor.go': 'Ouvrir l’instrument',
     'v3ktor.aside': 'S’ouvre sur v3ktor.app',
+    'pre.tag': 'L’expérience',
+    'pre.1': 'On a tendance à traiter le corps et l’esprit séparément : un spécialiste pour le ventre, un autre pour l’humeur. Ce projet cherche à savoir si cette séparation tient. Ce que vous mangez et buvez, votre sommeil, ce qui vous manque : est-ce que ça change la façon dont vous choisissez et réagissez? Et sous tout ce bruit, y a‑t‑il une tendance qui vous est propre?',
+    'pre.2': 'Chaque outil regarde une partie, comme le lecteur de codes qu’on branche sur une voiture, un système à la fois. Utilisés côte à côte, ils vous permettent de mettre votre corps et vos réactions en parallèle, jour après jour, et de voir par vous-même. C’est une auto-expérience, pas de la médecine : les outils montrent les lectures, et c’est vous qui décidez de ce qu’elles veulent dire.',
     'tag.learn': 'Comprendre',
     'tag.body': 'Corps',
     'tag.bridge': 'Corps → esprit',
