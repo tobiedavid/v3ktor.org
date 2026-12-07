@@ -168,7 +168,7 @@ ol.srcs{padding-left:1.3em;font-size:.9rem} ol.srcs li{margin:0 0 6px}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
-const VER='0.39.0', CONSENT=1, KEY='v3k.library.v1';
+const VER='0.39.1', CONSENT=1, KEY='v3k.library.v1';
 const FRAMED=(()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
 const STANDALONE=(()=>{ try{ return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; } })();
 const UA=navigator.userAgent||'', IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), ANDROID=/Android/.test(UA), SAFARI=IOS&&/Safari\//.test(UA)&&!/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram/.test(UA), CHROME=ANDROID&&/Chrome\//.test(UA)&&!/SamsungBrowser|EdgA|OPR\/|Firefox|; wv\)|FBAN|FBAV|Instagram/.test(UA);
@@ -5093,7 +5093,8 @@ function renderBar(v){ if(!v||v.v!=='card'){ bar.innerHTML=''; bar.classList.add
   const c=cardById(v.id), n=c.f.length, last=v.i>=n-1; bar.classList.remove('hidden');
   bar.innerHTML=`<div class="in"><button type="button" class="btn ghost sm${v.i?'':' hide'}" data-act="prev" ${v.i?'':'tabindex="-1" aria-hidden="true"'}>← ${L('Back','Retour')}</button><span class="small muted">${L('Picture','Image')} ${v.i+1}\u00a0/\u00a0${n}</span><button type="button" class="btn primary sm" data-act="next">${last?L('Done','Terminé')+' ✓':c.basics&&v.i===c.basics-1?L('Details','Détails')+' →':L('Next','Suivant')+' →'}</button></div>`; }
 function step(d){ if(V.v!=='card') return; const c=cardById(V.id), n=c.f.length;
-  if(d>0&&V.i>=n-1){ S.seen[c.id]=true; go({v:'sec',id:c.sec}); toast(L('Read to the end','Lue jusqu’au bout')); return; }
+  if(d>0&&V.i>=n-1){ S.seen[c.id]=true; go({v:'sec',id:c.sec}); /* back at this card's row in the stop's list, so its new ✓ is in sight */
+    const row=app.querySelector(`:scope>.cardrow[data-v="${c.id}"]`); if(row) row.scrollIntoView({block:'center'}); toast(L('Read to the end','Lue jusqu’au bout')); return; }
   V.i=Math.max(0,Math.min(n-1,V.i+d)); render(); }
 
 /* ---------- sheets ---------- */
@@ -5104,8 +5105,8 @@ function showSheet(html){ if(!sheet.classList.contains('on')) sheetOpener=docume
 function closeSheet(){ if(!sheet.classList.contains('on')) return; sheet.classList.remove('on'); sheetBg.classList.remove('on'); sheet.setAttribute('aria-hidden','true'); document.documentElement.classList.remove('locked'); const o=sheetOpener; sheetOpener=null; if(o&&document.body.contains(o)){ try{ o.focus({preventScroll:true}); }catch(e){} } }
 const A=(href,txt)=>`<a href="${href}" target="_blank" rel="noopener">${txt}</a>`;
 function moreSheet(){ const c=cardById(V.id);
-  showSheet(`<h3 id="sheetTitle">${esc(P(c.t))}\u00a0: ${L('the precise version','la version précise')}</h3>${c.more.map(p=>`<p class="small">${rich(P(p))}</p>`).join('')}
-  <p class="small"><b>${L('How sure, picture by picture','Degré de certitude, image par image')}</b></p><ul class="small">${c.f.map((f,k)=>`<li>${k+1}. ${esc(P(f[0]))}\u00a0: ${P(GRADE[f[2]])}</li>`).join('')}</ul>
+  showSheet(`<h3 id="sheetTitle">${esc(P(c.t))}${L(':','\u00a0:')} ${L('the precise version','la version précise')}</h3>${c.more.map(p=>`<p class="small">${rich(P(p))}</p>`).join('')}
+  <p class="small"><b>${L('How sure, picture by picture','Degré de certitude, image par image')}</b></p><ul class="small">${c.f.map((f,k)=>`<li>${k+1}. ${esc(P(f[0]))}${L(':','\u00a0:')} ${P(GRADE[f[2]])}</li>`).join('')}</ul>
   <p class="small"><b>${L('Sources','Sources')}</b></p><ol class="srcs">${c.src.map(k=>`<li>${A(SRC[k].u,esc(P(SRC[k].l)))}</li>`).join('')}</ol>
   ${c.drug?`<p class="small"><b>${P(RX)}</b></p>`:''}<p class="mine">${L('Bodies in general, not yours. Not advice.','Les corps en général, pas le tien. Pas un conseil.')}</p>`); }
 function menuSheet(){ const b=(act,l,cls)=>`<button type="button" data-act="${act}"${cls?` class="${cls}"`:''}>${l}</button>`;
@@ -5143,7 +5144,7 @@ const ACT={
   enter:()=>{ S.ack=true; S.ackAt=new Date().toISOString(); S.cv=CONSENT; render(); },
   sec:b=>{ closeSheet(); go({v:'sec',id:b.dataset.v}); },
   card:b=>{ closeSheet(); go({v:'card',id:b.dataset.v,i:+(b.dataset.i||0)}); },
-  sign:b=>{ const i=+b.dataset.v; SIGN=SIGN===i?null:i; render(); const nb=document.querySelector(`.chip[data-v="${i}"]`); if(nb) nb.focus({preventScroll:true}); },
+  sign:b=>{ const i=+b.dataset.v, y=b.getBoundingClientRect().top; SIGN=SIGN===i?null:i; render(); const nb=document.querySelector(`.chip[data-v="${i}"]`); if(nb){ window.scrollBy(0,nb.getBoundingClientRect().top-y); nb.focus({preventScroll:true}); } },   /* the tapped sign stays where it was on the screen */
   next:()=>step(1), prev:()=>step(-1),
   install:()=>{ closeSheet(); const p=window.INSTALL; if(p){ p.prompt(); p.userChoice.then(()=>{ window.INSTALL=null; }).catch(()=>{}); } else installSheet(); },
   instno:()=>{ try{ localStorage.setItem(KEY+'.noinst','1'); }catch(e){} const pill=document.getElementById('installPill'); if(pill) pill.remove(); render(); }
