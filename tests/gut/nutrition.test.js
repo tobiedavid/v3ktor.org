@@ -32,6 +32,9 @@ let pass = 0, fail = 0; const same = (name, got, want) => { if (JSON.stringify(g
     same(T + 'the button tapped keeps the focus', await page.evaluate(() => document.activeElement.dataset.v), 'smoke');
     await page.click('#sheet [data-act="close"]');
     same(T + 'the line follows', (await page.locator('.nprof p').innerText()).includes(fr ? 'tabac ou vapotage' : 'smoke or vape'), true);
+    // About says so too (it said nothing was shared with other apps until 1.5.1)
+    await page.evaluate(() => openAbout()); const about = await page.locator('#sheet').innerText();
+    same(T + 'About says the answers are shared with the other apps', [about.includes(fr ? 'sont partagées avec les autres applis v3ktor.org' : 'are shared with the other v3ktor.org apps'), /nothing is shared|rien n’est partagé/i.test(about)], [true, false]);
     same(T + 'no script error', errors, []); await ctx.close();
     // 3. someone who set "a woman" in the old panel: it counts as answered and is shared on the next save; the starting 31 to 50 isn't
     ({ ctx, page, errors } = await open(st({ sex: 'f', age: 'a2', life: [] })));
