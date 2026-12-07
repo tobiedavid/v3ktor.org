@@ -1,5 +1,6 @@
 // Threshold Log: the import from the Food Trial Log. The Food Trial Log's own page is opened with a saved example, and its own
-// list ("what I eat now") and its own "foods that upset you" list are read from it; the import must give the same foods.
+// list ("what I eat now") and its own "foods that upset you" and "set aside" lists are read from it; the import must give the same foods.
+// A food swapped out in step 1 is set aside on both sides, and never listed as one that upsets.
 // Then the import is done through the screen: from the same browser, from a backup file, with both language copies present,
 // with an old save that still carries retired food numbers, and with files that are not a Food Trial Log save.
 //   node tests/threshold/import.test.js      (needs Playwright with Chromium)
@@ -25,11 +26,11 @@ const lastTime = s => s.ev.reduce((m, e) => Math.max(m, +e.t || 0), 0);
     for (const [file, url] of [['gut-day-9.json', '/gut/app/'], ['gut-day-10.json', '/gut/app/'], ['gut-3-weeks.json', '/gut/app/'], ['gut-after-two-trials.json', '/gut/app/'], ['gut-fr-day-9.json', '/gut/fr/app/']]) {
       const fx = fixture(file), A = await fresh({ [fx.key]: JSON.stringify(fx.state) }, lastTime(fx.state) + 3600e3), page = A.page;
       await page.goto(base + url); await page.waitForSelector('#topbar');
-      const own = await page.evaluate(k => ({ list: baseNow(), upset: sitList().map(r => ({ key: r.key, d: r.d })), amt: S.amt || {}, roll: S.roll || 0, saved: localStorage.getItem(k) }), fx.key);
+      const own = await page.evaluate(k => ({ list: baseNow(), upset: sitList().concat(sitList(1)).map(r => ({ key: r.key, d: r.d })), amt: S.amt || {}, roll: S.roll || 0, saved: localStorage.getItem(k) }), fx.key);
       const r = E.importGut(JSON.parse(own.saved)), both = r.out.concat(r.aside);
       same(`[${file}] my list is the Food Trial Log’s list, in its order`, r.list.map(x => x.key), own.list);
       same(`[${file}] with its usual amounts`, r.list.map(x => x.q), own.list.map(k => own.amt[k] || 1));
-      same(`[${file}] rejected and set aside, together, are its “foods that upset you”`, both.map(x => x.key).sort(), own.upset.map(x => x.key).sort());
+      same(`[${file}] rejected and set aside, together, are its “foods that upset you” and its “set aside”`, both.map(x => x.key).sort(), own.upset.map(x => x.key).sort());
       same(`[${file}] with the same dates`, both.map(x => x.key + ' ' + x.d).sort(), own.upset.map(x => x.key + ' ' + x.d).sort());
       ok(`[${file}] no food is on two lists`, new Set(r.list.map(x => x.key).concat(both.map(x => x.key))).size === r.list.length + both.length);
       // through the screen, in the same browser
@@ -38,6 +39,20 @@ const lastTime = s => s.ev.reduce((m, e) => Math.max(m, +e.t || 0), 0);
       same(`[${file}] the Food Trial Log’s saved data is untouched`, await page.evaluate(k => localStorage.getItem(k), fx.key), own.saved);
       same(`[${file}] the rejected foods are listed on the Nutrition tab`, await page.locator('#app ul.evs [data-act=foodrd]').count(), r.out.length);
       same(`[${file}] no script error`, A.errors, []); await A.ctx.close(); }
+
+    // ---- a food swapped out in step 1 (Food Trial Log 1.5.1): set aside on both sides, never on “foods that upset you” ----
+    for (const [file, url, asideHd, upsetHd] of [['gut-day-9.json', '/gut/app/', 'Set aside', 'Foods that upset you'], ['gut-fr-day-9.json', '/gut/fr/app/', 'Mis de côté', 'Aliments qui t’incommodent']]) {
+      const fx = fixture(file), st = JSON.parse(JSON.stringify(fx.state)), at = st.cuts[st.cuts.length - 1].at + 864e5, T = `[swap, ${file}] `;
+      st.cuts.push({ key: 'f130', d: '2026-10-24', at, why: 'swap' }); st.adds.push({ key: 'f816', d: '2026-10-24', at: at + 1 });
+      const A = await fresh({ [fx.key]: JSON.stringify(st) }, lastTime(st) + 3600e3), page = A.page; await page.goto(base + url); await page.waitForSelector('#topbar');
+      const own = await page.evaluate(() => ({ upset: sitList().map(r => r.key), aside: sitList(1).map(r => r.key), egg: food('f130').n })), r = E.importGut(st);
+      same(T + 'the egg swapped for turkey is set aside, not on “foods that upset you”', [own.upset.includes('f130'), own.aside], [false, ['f130']]);
+      same(T + 'the Threshold Log sets it aside too', [r.out.some(x => x.key === 'f130'), r.aside.map(x => x.key).includes('f130')], [false, true]);
+      await page.evaluate(() => { S.tab = 'hist'; render(); }); const cards = await page.locator('#app .card').evaluateAll(cs => cs.map(c => c.textContent));
+      ok(T + 'History lists it under ' + asideHd, cards.some(t => t.startsWith(asideHd) && t.includes(own.egg)), cards.join(' | '));
+      ok(T + 'and not under ' + upsetHd, !cards.some(t => t.startsWith(upsetHd) && t.includes(own.egg)), cards.join(' | '));
+      await page.evaluate(() => pharmSheet()); ok(T + 'the pharmacist note doesn’t name it', !(await page.locator('#sheet').innerText()).includes(own.egg));
+      same(T + 'no script error', A.errors, []); await A.ctx.close(); }
 
     // ---- both language copies in the browser: the one used last is read ----
     { const en = fixture('gut-after-two-trials.json'), fr = fixture('gut-fr-day-9.json'), A = await fresh({ [en.key]: JSON.stringify(en.state), [fr.key]: JSON.stringify(fr.state) }), page = A.page;
