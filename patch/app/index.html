@@ -399,7 +399,7 @@ try{ if(S.wl&&S.wl.ed===true&&S.a){ const sa=Array.isArray(S.a.safety)?S.a.safet
    again what's already a suspect, and the hours before says so; sandwiches count as a meal with protein in the crash report;
    stools "all over the place" get their own reason for psyllium; Ask an AI names the crash's day, and a crash's histamine count
    stops at the crash's time. About says which answers are shared with the other apps (since 1.2.62), and what the menu turns off. */
-const VER='1.2.65'; const CHECKED=['4 Nov 2026','4 nov. 2026'];
+const VER='1.2.66'; const CHECKED=['4 Nov 2026','4 nov. 2026'];
 /* v1.2.21 (5 Nov 2026): prenatal / folic-acid and pregnancy-iron lines aligned with Health Canada; Quebec route for bloodwork; hard-stool branch;
    pattern messages match the 5-a-side rule; iPhone storage note + persist(); protein note by life stage; French fixes; "about $8" in English. */
 /* v1.2.22 (6 Nov 2026): one-screen result (plain-words test card, three-line week, one notes card with the crisis line kept open); glossary words underlined once per screen;
@@ -4618,7 +4618,7 @@ function readBackup(file){ const r=new FileReader(); r.onload=()=>parseBackup(r.
 function parseBackup(text){
   { let o; try{ o=JSON.parse(text); }catch(e){ toast(L('That file isn’t a Patch backup','Ce fichier n’est pas une sauvegarde de La Patch')); return; }
     if(!o||o.app!=='the-patch'||!o.state||typeof o.state!=='object'){ toast(L('That file isn’t a Patch backup','Ce fichier n’est pas une sauvegarde de La Patch')); return; }
-    const when=(o.saved||'').slice(0,10);
+    const when=esc(String(o.saved||'').slice(0,10));   /* v1.2.66: the date comes from the file, so it is escaped before it goes on the page */
     showSheet(`<div class="handle"></div><h3 id="sheetTitle">${L('Restore this backup?','Restaurer cette sauvegarde?')}</h3><p>${L(`It’s from ${when}. Everything on this phone gets replaced by it — answers, crash log, food days.`,`Elle date du ${when}. Tout ce qui est sur ce téléphone sera remplacé — réponses, journal des crashs, journées notées.`)}</p><div class="row"><button class="btn primary sm" id="doRestore">${L('Replace everything','Tout remplacer')}</button><button class="btn ghost sm" id="closeSheet">${L('Cancel','Annuler')}</button></div>`, null);
     document.getElementById('doRestore').onclick=()=>{ const lang=S.lang; S=Object.assign({a:{},step:0,started:null,checkins:[],lang,mode:'home',c:{},cstep:0,crashes:[],intent:null,tank:{p:{},day:{},log:{},rate:{},roll:4,view:'normal'},tstep:0}, o.state); delete S.lock; unlocked=true; /* v1.2.61: a restored backup comes back without its PIN — that's how a forgotten PIN gets the data back */ S.sumMig=false; if(!S.tank||typeof S.tank!=='object') S.tank={p:{},day:{}}; if(!S.tank.log) S.tank.log={}; if(!S.tank.rate) S.tank.rate={}; if(!S.tank.closed){ S.tank.closed={}; for(const k of Object.keys(S.tank.log)) if(Object.keys(S.tank.log[k]||{}).length) S.tank.closed[k]=true; } S.mode='home'; try{ for(const r of Object.values(S.tank.rate||{})){ if(r&&r.fin&&r.at&&!r.firstAt) r.firstAt=r.at; } }catch(e){} const dropped=cleanState(); migrateSup(); try{ migrateMeals(); migrateE(); syncMeals(); }catch(e){} save(); closeSheet(true); render(); toast(dropped?L(`Restored — ${dropped} broken entr${dropped===1?'y':'ies'} skipped`,`Restauré — ${dropped} entrée${dropped>1?'s':''} invalide${dropped>1?'s':''} ignorée${dropped>1?'s':''}`):L('Restored','Restauré')); };
   }
