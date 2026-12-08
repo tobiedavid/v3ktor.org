@@ -108,6 +108,10 @@
     .bob { position: relative; padding: 0 0 clamp(60px, 8vw, 96px) var(--gutter); }
     .bob svg { position: absolute; left: calc(var(--rail) - 12px); top: -30px; width: 24px; height: 34px; color: var(--brass); }
     .bob p { margin: 0; color: var(--muted); max-width: 30em; }
+    .bob .route-lead { margin-top: 18px; color: var(--ink, inherit); font-weight: 600; }
+    .bob .route { margin: 8px 0 0; padding: 0; list-style: none; color: var(--muted); max-width: 30em; }
+    .bob .route li { padding: 5px 0; }
+    .bob .route a { font-weight: 600; display: inline-block; padding: 4px 0; }
 
     /* ---------- the one thing we show: two real screens from the apps ---------- */
     .show { background: var(--night); color: var(--night-text); padding: clamp(60px, 8vw, 100px) 0; }
@@ -183,7 +187,7 @@
         <li><span><b data-i18n="loop.2b">How your body answers.</b> <span data-i18n="loop.2">Gut trouble, headaches, energy crashes, nutrients you’re short on. The same three tools record these, next to what came before.</span></span></li>
         <li><span><b data-i18n="loop.3b">How your mind reacts.</b> <span data-i18n="loop.3">Sollum tracks your daily choices between what matters to you, like Tomorrow or Right now. V3KTOR times how fast and how steadily you react to emotional words. The Threshold Log also lets you log feeling depressed, unmotivated, angry or edgy, and lines that up with your meals.</span></span></li>
       </ol>
-      <p class="preface-end" data-i18n="pre.2">Each tool looks at one part, like the code reader you plug into a car, one system at a time. On the same phone, The Patch can already pass your sleep, caffeine, meals and crashes to Sollum, so a slip can be lined up with what your body went through that day. V3KTOR isn’t linked yet, but its check-in marks bad nights and hard days, and every session is dated, so you can match it with the rest. It’s a self-experiment, not medicine: the tools show the readings, and you decide what they mean.</p>
+      <p class="preface-end" data-i18n="pre.2">Each tool looks at one part, like the code reader you plug into a car, one system at a time. On the same phone, The Patch can already pass your sleep, caffeine, meals and crashes to Sollum, so a slip can be lined up with what your body went through that day. V3KTOR can read the same summary: each session then shows the day it came from, and its baseline is split by short nights, caffeine, drinks and crashes. It’s a self-experiment, not medicine: the tools show the readings, and you decide what they mean.</p>
 
       <article class="q">
         <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 8.500C12.800 6.300 8.600 5.300 4 5.300v19c4.600 0 8.800 1 12 3.200 3.200-2.200 7.400-3.200 12-3.200v-19c-4.600 0-8.800 1-12 3.200z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 8.500v18.800" stroke="currentColor" stroke-width="2"/></svg></span>
@@ -215,10 +219,10 @@
       <article class="q">
         <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M3 17h6l4-10 6 18 4-8h6" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></span>
         <p class="q-tag" data-i18n="tag.body">Body</p>
-        <h2><a href="/patch/app/" data-i18n="patch.q">Why do I keep crashing, and what should I change this week?</a></h2>
+        <h2><a href="/patch/" data-i18n="patch.q">Why do I keep crashing, and what should I change this week?</a></h2>
         <p class="q-what"><strong data-i18n="patch.name">The Patch.</strong> <span data-i18n="patch.what">Answer about 20 questions and get a plan for the week: what to keep, swap or add on your budget, and which blood test to ask for. Then log what you eat, your sleep and your energy crashes. After about ten days, it shows what keeps coming before your bad days.</span></p>
         <p class="q-limit" data-i18n="patch.limit">Its rules are hand-made and not yet tested on patients. What it points to is a reason to test, not an answer.</p>
-        <p class="q-go"><span class="go" aria-hidden="true" data-i18n="patch.go">Open The Patch</span><a href="/patch/" data-i18n="patch.intro">Read the introduction first</a></p>
+        <p class="q-go"><span class="go" aria-hidden="true" data-i18n="patch.go">Open The Patch</span></p>
       </article>
 
       <article class="q">
@@ -233,7 +237,7 @@
       <article class="q">
         <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3v26M3 16h26M7 7l18 18M25 7 7 25" stroke="currentColor" stroke-opacity=".5" stroke-width="1.4"/><circle cx="16" cy="16" r="4" fill="currentColor"/><circle cx="16" cy="3" r="2" fill="currentColor"/><circle cx="29" cy="16" r="2" fill="currentColor"/><circle cx="7" cy="25" r="2" fill="currentColor"/></svg></span>
         <p class="q-tag" data-i18n="tag.mind">Mind</p>
-        <h2><a href="/v3ktor/app/" data-href-en="/v3ktor/app/" data-href-fr="/v3ktor/fr/app/" data-i18n="v3ktor.q">Which words do I react to the same way, every time?</a></h2>
+        <h2><a href="/v3ktor/" data-i18n="v3ktor.q">Which words do I react to the same way, every time?</a></h2>
         <p class="q-what"><strong data-i18n="v3ktor.name">V3KTOR™ Instrument.</strong> <span data-i18n="v3ktor.what">Words like family, freedom or control appear one at a time. Tap right if the word feels positive, left if it feels negative, as fast as you can. Session after session, it shows which reactions hold steady and which ones you hesitate on. A short check-in before each session lets you mark a bad night or a hard day.</span></p>
         <p class="q-limit" data-i18n="v3ktor.limit">Its parts come from published reaction-time research; the whole hasn’t been tested yet. It doesn’t diagnose anything.</p>
         <p class="q-go"><span class="go" aria-hidden="true" data-i18n="v3ktor.go">Open the instrument</span></p>
@@ -243,6 +247,12 @@
     <div class="bob">
       <svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 0v8" stroke="currentColor" stroke-width="2"/><path d="M4 8h16l-2.5 9L12 33 6.500 17z" fill="currentColor"/></svg>
       <p data-i18n="bob">Pick one. There’s no order, and no need to use all six.</p>
+      <p class="route-lead" data-i18n="route.lead">Not sure where to start with the body?</p>
+      <ul class="route">
+        <li><span data-i18n="route.gut">Loose stools most days:</span> <a href="/gut/" data-href-en="/gut/" data-href-fr="/gut/fr/">Food Trial Log</a></li>
+        <li><span data-i18n="route.thr">Reactions that seem random:</span> <a href="/threshold/">Threshold Log</a></li>
+        <li><span data-i18n="route.patch">Tired, crashing or running on coffee:</span> <a href="/patch/" data-i18n="route.patchname">The Patch</a></li>
+      </ul>
     </div>
   </div>
 
@@ -317,7 +327,6 @@
     'patch.name': 'La Patch.',
     'patch.what': 'Répondez à une vingtaine de questions et obtenez un plan pour la semaine : quoi garder, remplacer ou ajouter selon votre budget, et quelle prise de sang demander. Notez ensuite ce que vous mangez, votre sommeil et vos coups de fatigue. Après une dizaine de jours, elle montre ce qui revient avant vos mauvais jours.',
     'patch.go': 'Ouvrir La Patch',
-    'patch.intro': 'Lire l’introduction d’abord',
     'sollum.q': 'Qu’est‑ce qui change les jours où je craque?',
     'sollum.what': 'Choisissez une habitude à arrêter ou à garder à l’œil, comme le jeu, l’alcool ou le sucre. Chaque jour prend environ deux minutes : des choix rapides entre deux mots, comme Demain ou Tout de suite, puis cinq petites questions. Après quelques jours, il vous dit quand vos réponses du jour s’écartent de vos réponses habituelles, et vous montre un message que vous vous êtes écrit un bon jour, avec un bouton pour appeler la personne que vous avez choisie.',
     'sollum.go': 'Ouvrir Sollum',
@@ -327,7 +336,7 @@
     'v3ktor.go': 'Ouvrir l’instrument',
     'pre.tag': 'L’expérience',
     'pre.1': 'On a tendance à traiter le corps et l’esprit séparément : un spécialiste pour le ventre, un autre pour l’humeur. L’expérience consiste à voir par vous-même si cette séparation tient. Quand votre corps change, parce que vous avez mal dormi, qu’il vous manque une vitamine ou un minéral, ou qu’un aliment ne vous convient pas, votre esprit change‑t‑il avec lui? Ou reste‑t‑il stable malgré tout? Et en dessous, y a‑t‑il une tendance qui vous est propre?',
-    'pre.2': 'Chaque outil regarde une partie, comme le lecteur de codes qu’on branche sur une voiture, un système à la fois. Sur le même téléphone, La Patch peut déjà transmettre votre sommeil, votre caféine, vos repas et vos coups de fatigue à Sollum, pour qu’un écart puisse être mis en parallèle avec ce que votre corps a vécu ce jour-là. V3KTOR n’est pas encore relié, mais son bilan signale les mauvaises nuits et les journées difficiles, et chaque séance est datée, vous pouvez donc la jumeler au reste. C’est une auto-expérience, pas de la médecine : les outils montrent les lectures, et c’est vous qui décidez de ce qu’elles veulent dire.',
+    'pre.2': 'Chaque outil regarde une partie, comme le lecteur de codes qu’on branche sur une voiture, un système à la fois. Sur le même téléphone, La Patch peut déjà transmettre votre sommeil, votre caféine, vos repas et vos coups de fatigue à Sollum, pour qu’un écart puisse être mis en parallèle avec ce que votre corps a vécu ce jour-là. V3KTOR peut lire le même résumé : chaque session montre alors la journée d’où elle vient, et sa baseline est séparée selon les nuits courtes, la caféine, les verres et les coups de fatigue. C’est une auto-expérience, pas de la médecine : les outils montrent les lectures, et c’est vous qui décidez de ce qu’elles veulent dire.',
     'tag.learn': 'Comprendre',
     'tag.body': 'Corps',
     'tag.bridge': 'Corps → esprit',
@@ -346,6 +355,11 @@
     'lib.what': 'Les autres outils mesurent ce qui se passe chez vous. La Bibliothèque explique ce qu’ils regardent, en images et en mots simples, pour quelqu’un qui ne connaît rien à la biologie ni à la nutrition. Ce qui peut sembler compliqué, comme le ventre, les vitamines et les minéraux, l’énergie, le sommeil, la faim, le stress et l’inflammation, est montré une idée à la fois, sur 39 cartes en images. Chaque image dit à quel point la science est sûre, et donne ses sources.',
     'lib.go': 'Ouvrir la Bibliothèque',
     'bob': 'Choisissez-en un. Il n’y a pas d’ordre, ni besoin d’utiliser les six.',
+    'route.lead': 'Vous ne savez pas par où commencer pour le corps?',
+    'route.gut': 'Selles molles la plupart des jours :',
+    'route.thr': 'Réactions qui semblent arriver au hasard :',
+    'route.patch': 'Fatigue, journées à plat ou portées par le café :',
+    'route.patchname': 'La Patch',
     'show.title': 'Un mauvais jour ne vous dit rien. Quatorze le peuvent.',
     'show.lede': 'Ces outils gardent la trace pour que vous puissiez observer sur plusieurs jours. Ils ne vous disent pas ce que cela veut dire.',
     'show.alt1': 'La Patch, Historique : un crash est survenu 5 des 6 jours où le fromage a été mangé, et 1 des 24 jours sans',

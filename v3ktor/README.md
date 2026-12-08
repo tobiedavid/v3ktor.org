@@ -3,7 +3,9 @@
 - **English:** https://v3ktor.org/v3ktor/app/ · **French:** https://v3ktor.org/v3ktor/fr/app/
 - **Its source:** [tobiedavid/V3KTOR](https://github.com/tobiedavid/V3KTOR) (method paper, file format and software on Zenodo). Since December 2026 this site is the instrument's only home: v3ktor.app redirects here.
 
-Everything in this folder except this note is **built, not written**: `tools/v3ktor/sync.js` copies the app from a checkout of tobiedavid/V3KTOR and `source.json` names the commit. To change the instrument, change it there, then rebuild here:
+- **Its introduction page:** https://v3ktor.org/v3ktor/ (`index.html` and `img/`, written here; the pictures are of a made-up person).
+
+Everything in this folder except this note, `index.html` and `img/` is **built, not written**: `tools/v3ktor/sync.js` copies the app from a checkout of tobiedavid/V3KTOR and `source.json` names the commit. To change the instrument, change it there, then rebuild here:
 
     node tools/v3ktor/sync.js ../V3KTOR            # writes v3ktor/ from that checkout, and names the offline caches
     node tools/v3ktor/sync.js ../V3KTOR --check    # only compares

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<!--
+    The V3KTOR Instrument — the website page on v3ktor.org. Written here, not built: tools/v3ktor/sync.js leaves this file and img/ alone.
+    Copyright (C) 2026  Tobie David
+    SPDX-License-Identifier: AGPL-3.0-or-later — see LICENSE at https://github.com/tobiedavid/v3ktor.org
+-->
+<html lang="en" class="l-en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>V3KTOR Instrument — the words you react to the same way, every time</title>
+<meta name="description" content="Words appear one at a time; you tap positive or negative as fast as you can. Session after session, see which reactions hold steady. Free, private, bilingual. Not a diagnosis.">
+<meta name="theme-color" content="#8a6a12">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta property="og:title" content="V3KTOR Instrument">
+<meta property="og:description" content="Free, private, bilingual. Which words do you react to the same way, every time? Everything stays on your phone.">
+<meta property="og:image" content="icons/icon-512.png">
+<style>
+:root{--bg:#f7f4ee;--card:#fff;--ink:#1c1b19;--muted:#6b665d;--line:#e6e0d4;--accent:#8a6a12;--teal:#0f6b6b;--chip:#f1ede4;--warn-soft:#fbe9e7;--warn:#b3261e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:ui-serif,Georgia,'Times New Roman',serif;line-height:1.12;margin:0 0 .45em}
+h1{font-size:clamp(2.2rem,8vw,3.4rem);font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(1.5rem,5vw,2rem);font-weight:800;margin-bottom:.7em}
+h3{font-size:1.15rem;font-weight:800}
+p{margin:0 0 .9em}
+a{color:var(--teal);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--teal);outline-offset:3px;border-radius:6px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.l-en .fr,.l-fr .en{display:none!important}
+header.top{display:flex;align-items:center;gap:10px;padding:14px 0}
+header.top .brand{display:flex;align-items:center;gap:10px;font-family:ui-serif,Georgia,serif;font-weight:800;font-size:1.15rem;text-decoration:none;color:var(--ink)}
+header.top .brand b{color:var(--accent)}
+header.top img{width:34px;height:34px;border-radius:8px}
+header.top .sp{flex:1}
+header.top .home{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:.9rem;color:var(--muted);text-decoration:none}
+.lang{display:inline-flex;background:var(--chip);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;font:600 14px system-ui,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.hero{display:grid;gap:28px;align-items:center;padding:28px 0 36px}
+@media(min-width:820px){.hero{grid-template-columns:1.15fr .85fr}}
+.lead{font-size:1.2rem;color:#2c2a26}
+.tagline{font-size:1.3rem;font-weight:700;line-height:1.35;margin:-4px 0 12px}
+.eyebrow{font:700 .78rem system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font:700 1rem system-ui,sans-serif;border-radius:14px;padding:14px 20px;border:2px solid var(--ink);color:var(--ink);background:transparent}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.small{font-size:.9rem;color:var(--muted)}
+.phone{justify-self:center;width:min(300px,78vw);border-radius:34px;border:10px solid #1c1b19;box-shadow:0 30px 60px -30px rgba(0,0,0,.45);overflow:hidden;background:#fff;aspect-ratio:1/2}
+.phone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+section{padding:44px 0;border-top:1px solid var(--line)}
+@media(min-width:820px){section{padding:58px 0}.hero{padding:44px 0 60px}}
+section>p,section>.small,section>.how-list{max-width:46em}
+.grid{display:grid;gap:14px}
+@media(min-width:720px){.grid.g2{grid-template-columns:1fr 1fr}.grid.g4{grid-template-columns:repeat(4,1fr)}.grid.g3{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px -10px rgba(0,0,0,.15)}
+.card p:last-child{margin:0}
+.door{border-left:5px solid var(--accent)}
+.door.t{border-left-color:var(--teal)}.door.w{border-left-color:var(--warn)}.door.k{border-left-color:var(--ink)}
+.shots{display:flex;gap:16px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
+.shots figure{margin:0;flex:0 0 220px;scroll-snap-align:start}
+.shots img{width:220px;height:auto;border-radius:22px;border:6px solid #1c1b19;display:block;aspect-ratio:1/2;object-fit:cover;object-position:top;background:#fff}
+.shots figcaption{font-size:.88rem;color:var(--muted);margin-top:8px;text-align:center}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 12px 40px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font:700 .9rem/28px system-ui;text-align:center}
+.grade{display:inline-block;font:700 .7rem system-ui;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin:0 6px 8px 0}
+.g-s{background:#2e6b3a;color:#fff}.g-l{background:var(--teal);color:#fff}.g-t{background:var(--chip);color:var(--muted)}.g-r{color:var(--muted);box-shadow:inset 0 0 0 1.5px var(--muted)}
+.how-list{padding-left:1.1em;margin:0}.how-list li{margin:0 0 .75em}
+.src{font-size:.85rem;color:var(--muted);margin-top:8px;line-height:1.9}
+.src a{color:var(--muted);padding:5px 0}
+.flag{background:var(--warn-soft);border:1px solid #f0c9c4;border-radius:16px;padding:14px 16px}
+.quote{font-family:ui-serif,Georgia,serif;font-size:1.25rem;line-height:1.45;border-left:4px solid var(--accent);padding:4px 0 4px 16px;margin:0 0 1em}
+footer{padding:28px 0 50px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+kbd{font:600 .85em system-ui;background:var(--chip);border-radius:6px;padding:1px 6px}
+/* dark mode: same palette as the Food Trial Log page */
+@media (prefers-color-scheme:dark){
+:root{--bg:#15161a;--card:#1e2026;--ink:#ececea;--muted:#a19d95;--line:#2d3038;--accent:#d4a017;--teal:#5fb3b3;--chip:#2a2c33;--warn-soft:#3a1f1c;--warn:#ff7b6e}
+.lead{color:var(--ink)}
+.lang button[aria-pressed="true"],.steps li::before{color:var(--bg)}
+.btn.primary{color:#171204}   /* the gold is light in dark mode: dark ink on it */
+.phone,.shots img{border-color:#3a3d47}
+.card{box-shadow:none;border:1px solid var(--line)}
+.g-l{color:#10201f}
+.flag{border-color:#6b3530}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="icons/icon-192.png" alt=""><span>V3KTOR<b>™</b></span></a>
+    <span class="sp"></span>
+    <a class="home" href="/">v3ktor.org</a>
+    <span class="lang" role="group" aria-label="Language / Langue"><button type="button" data-l="fr">FR</button><button type="button" data-l="en">EN</button></span>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow"><span class="en">The mind · free, private, bilingual</span><span class="fr">L’esprit · gratuit, privé, bilingue</span></div>
+      <h1><span class="en">Which words do you react to the same way, every time?</span><span class="fr">À quels mots réagissez-vous toujours de la même façon?</span></h1>
+      <p class="lead"><span class="en">Words like family, freedom or control appear one at a time. You tap right if the word feels positive and left if it feels negative, as fast as you can. The V3KTOR Instrument times each answer. Session after session, it shows which reactions hold steady and which ones you hesitate on.</span><span class="fr">Des mots comme famille, liberté ou contrôle apparaissent un à la fois. Vous touchez à droite si le mot vous paraît positif et à gauche s’il vous paraît négatif, le plus vite possible. L’instrument V3KTOR chronomètre chaque réponse. Session après session, il montre quelles réactions tiennent et sur lesquelles vous hésitez.</span></p>
+      <div class="cta">
+        <a class="btn primary openApp" href="app/"><span class="en">Open the instrument</span><span class="fr">Ouvrir l’instrument</span></a>
+        <a class="btn" href="#install"><span class="en">Put it on your phone</span><span class="fr">Le mettre sur votre téléphone</span></a>
+      </div>
+      <p class="small"><span class="en">For adults. No account. No ads. Nothing leaves your phone. It isn’t therapy, a personality test or a diagnosis.</span><span class="fr">Pour les adultes. Pas de compte. Pas de pub. Rien ne sort de votre téléphone. Ce n’est ni une thérapie, ni un test de personnalité, ni un diagnostic.</span></p>
+    </div>
+    <div class="phone"><img class="en" src="img/word-en.webp" alt="One word on the screen, FREEDOM, with a dark half on the left and a light half on the right" width="780" height="1560"><img class="fr" src="img/word-fr.webp" alt="Un mot à l’écran, LIBERTÉ, avec une moitié sombre à gauche et une moitié claire à droite" width="780" height="1560"></div>
+  </div>
+
+  <section>
+    <h2><span class="en">The idea</span><span class="fr">L’idée</span></h2>
+    <div class="grid g2">
+      <div>
+        <p><span class="en">Most questionnaires ask how you feel, and you have time to choose your answer. This instrument measures something you don’t have time to choose: how fast you answer, compared with your own usual speed.</span><span class="fr">La plupart des questionnaires demandent comment vous vous sentez, et vous avez le temps de choisir votre réponse. Cet instrument mesure quelque chose que vous n’avez pas le temps de choisir&nbsp;: la vitesse de votre réponse, comparée à votre propre vitesse habituelle.</span></p>
+        <p><span class="en">A fast answer is one that was already settled. A slow one is one you weighed. The instrument records which is which, and in which direction you went. It leaves the why to you.</span><span class="fr">Une réponse rapide était déjà décidée. Une réponse lente, vous l’avez pesée. L’instrument note laquelle est laquelle, et dans quelle direction vous êtes allé. Le pourquoi, il vous le laisse.</span></p>
+        <p><span class="en">One session says little: what you ate, how you slept and how the day went all leak into it, as with a single blood pressure reading. What counts is what comes back the same way over many sessions.</span><span class="fr">Une seule session dit peu&nbsp;: ce que vous avez mangé, votre sommeil et votre journée s’y mêlent, comme pour une seule mesure de pression. Ce qui compte, c’est ce qui revient de la même façon sur plusieurs sessions.</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="en">It shows words, not a score</span><span class="fr">Il montre des mots, pas une note</span></h3>
+        <p><span class="en">At the end of a session you see the words you affirmed fastest, the words you pushed away fastest, and the ones where your answer went against the word’s usual charge. That last group isn’t counted as an error. It is kept as its own category.</span><span class="fr">À la fin d’une session, vous voyez les mots que vous avez affirmés le plus vite, ceux que vous avez repoussés le plus vite, et ceux où votre réponse est allée contre la charge habituelle du mot. Ce dernier groupe ne compte pas comme une erreur. Il forme sa propre catégorie.</span></p>
+        <p class="small"><span class="en">The instrument shows what it recorded. It doesn’t say what it means, and it doesn’t tell you who you are.</span><span class="fr">L’instrument montre ce qu’il a enregistré. Il ne dit pas ce que cela veut dire, ni qui vous êtes.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="en">How a session goes</span><span class="fr">Comment se passe une session</span></h2>
+    <div class="grid g2">
+      <ol class="steps">
+        <li><span class="en"><b>A short check-in.</b> Four rows to say how you arrive, and tags for a bad night, a hard day, good news or a changed mind. You can skip it.</span><span class="fr"><b>Un court bilan.</b> Quatre rangées pour dire comment vous arrivez, et des étiquettes pour une mauvaise nuit, une journée dure, une bonne nouvelle ou un changement d’avis. Vous pouvez le passer.</span></li>
+        <li><span class="en"><b>The words.</b> 100 by default, 60 at the least, one at a time, with short breaks. It takes a few minutes. Before the first word, eight arrows time each thumb, so the speed of your thumbs isn’t mistaken for a reaction.</span><span class="fr"><b>Les mots.</b> 100 par défaut, 60 au minimum, un à la fois, avec de courtes pauses. Cela prend quelques minutes. Avant le premier mot, huit flèches chronomètrent chaque pouce, pour que la vitesse de vos pouces ne passe pas pour une réaction.</span></li>
+        <li><span class="en"><b>The results.</b> Your fastest answers in each direction, your hesitations, and the words that went against their usual charge.</span><span class="fr"><b>Les résultats.</b> Vos réponses les plus rapides dans chaque direction, vos hésitations, et les mots allés contre leur charge habituelle.</span></li>
+        <li><span class="en"><b>The baseline.</b> After three sessions it starts to appear: the words that keep coming back the same way. Ten sittings close a first calibration block, which checks whether your answers repeat.</span><span class="fr"><b>La baseline.</b> Après trois sessions, elle commence à paraître&nbsp;: les mots qui reviennent toujours de la même façon. Dix séances ferment un premier bloc de calibration, qui vérifie si vos réponses se répètent.</span></li>
+      </ol>
+      <div class="shots">
+        <figure><img class="en" src="img/baseline-en.webp" alt="The baseline screen: the four most stable words of a made-up person, from 12 sessions" loading="lazy" width="780" height="1560"><img class="fr" src="img/baseline-fr.webp" alt="L’écran de la baseline&nbsp;: les quatre mots les plus stables d’une personne inventée, sur 12 sessions" loading="lazy" width="780" height="1560"><figcaption><span class="en">The baseline (made-up data)</span><span class="fr">La baseline (données inventées)</span></figcaption></figure>
+        <figure><img class="en" src="img/body-en.webp" alt="The baseline split by the body: sessions after a short night beside the other nights, with how often answers held, for a made-up person" loading="lazy" width="780" height="1560"><img class="fr" src="img/body-fr.webp" alt="La baseline séparée selon le corps&nbsp;: les sessions après une nuit courte à côté des autres nuits, avec la part des réponses qui ont tenu, pour une personne inventée" loading="lazy" width="780" height="1560"><figcaption><span class="en">Beside the body (made-up data)</span><span class="fr">À côté du corps (données inventées)</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="en">Beside the body</span><span class="fr">À côté du corps</span></h2>
+    <div class="grid g2">
+      <div>
+        <p><span class="en">If you also use <a href="/patch/">The Patch</a> on the same phone, the instrument can read the short summary it keeps of each day: sleep, caffeine, drinks, crashes and energy. Each session then shows the day it came from, and the baseline is split by it: after a short night beside the other nights, and so on.</span><span class="fr">Si vous utilisez aussi <a href="/patch/">La Patch</a> sur le même téléphone, l’instrument peut lire le court résumé qu’elle garde de chaque journée&nbsp;: sommeil, caféine, verres, crashs et énergie. Chaque session montre alors la journée d’où elle vient, et la baseline est séparée selon elle&nbsp;: après une nuit courte à côté des autres nuits, et ainsi de suite.</span></p>
+        <p><span class="en">It is off until you turn it on in the settings. It never changes which words you get or how they are scored. A split is a pattern to check, not a cause.</span><span class="fr">C’est désactivé tant que vous ne l’activez pas dans les réglages. Cela ne change jamais les mots servis ni la façon de les noter. Une comparaison est une tendance à vérifier, pas une cause.</span></p>
+      </div>
+      <div class="card">
+        <h3><span class="en">Asking an AI</span><span class="fr">Demander à une IA</span></h3>
+        <p><span class="en">The instrument doesn’t interpret your results. If you want a reading, it can copy your data as text for you to paste into the language model you choose. The text says what has been confirmed and what hasn’t, and asks the reader not to diagnose.</span><span class="fr">L’instrument n’interprète pas vos résultats. Si vous voulez une lecture, il peut copier vos données en texte, à coller dans le modèle de langage de votre choix. Le texte dit ce qui a été confirmé et ce qui ne l’a pas été, et demande au lecteur de ne pas poser de diagnostic.</span></p>
+        <p class="small"><span class="en">Read it before you share it: it holds your answers, and your days if you turned that on.</span><span class="fr">Lisez-le avant de le partager&nbsp;: il contient vos réponses, et vos journées si vous avez activé cette option.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="en">What it stands on, and what isn’t tested</span><span class="fr">Sur quoi il repose, et ce qui n’est pas testé</span></h2>
+    <div class="grid g2">
+      <div class="card door">
+        <h3><span class="en">Borrowed from published research</span><span class="fr">Emprunté à la recherche publiée</span></h3>
+        <ul class="how-list">
+          <li><span class="en"><b>The charge of each word</b> (positive or negative, intensity, control) comes from the NRC VAD Lexicon v2.1 by Saif M. Mohammad, National Research Council Canada. It is used with attribution, under NRC’s terms for research and non-commercial use.</span><span class="fr"><b>La charge de chaque mot</b> (positive ou négative, intensité, contrôle) vient du NRC VAD Lexicon v2.1 de Saif M. Mohammad, Conseil national de recherches Canada. Il est utilisé avec mention de la source, selon les conditions du CNRC pour la recherche et l’usage non commercial.</span></li>
+          <li><span class="en"><b>How common each word is</b> comes from SUBTLEX-US (English) and Lexique 3.83 (French). Common words are read faster whatever they mean, so that is removed before an answer is called fast.</span><span class="fr"><b>La fréquence de chaque mot</b> vient de SUBTLEX-US (anglais) et de Lexique 3.83 (français). Les mots courants se lisent plus vite, quel que soit leur sens; cet effet est retiré avant qu’une réponse soit dite rapide.</span></li>
+          <li><span class="en"><b>The measures</b> are standard ones from reaction-time research. The full list, with what each one does, is on the credits screen inside the instrument.</span><span class="fr"><b>Les mesures</b> sont des mesures courantes de la recherche sur les temps de réaction. La liste complète, avec le rôle de chacune, est à l’écran des crédits dans l’instrument.</span></li>
+        </ul>
+      </div>
+      <div class="card door w">
+        <h3><span class="en">Not tested yet</span><span class="fr">Pas encore testé</span></h3>
+        <p><span class="en">The parts are published; the instrument as a whole has not been tested. There is no validation study, and so far one participant: the author. Every file the instrument produces says how much has been confirmed, and by what.</span><span class="fr">Les parties sont publiées; l’instrument dans son ensemble n’a pas été testé. Il n’y a pas d’étude de validation, et pour l’instant un seul participant&nbsp;: l’auteur. Chaque fichier que l’instrument produit dit quelle part a été confirmée, et par quoi.</span></p>
+        <p class="small"><span class="en">The method, the file format and the software are deposited on Zenodo: <a href="https://doi.org/10.5281/zenodo.20277360">method</a>, <a href="https://doi.org/10.5281/zenodo.20277659">file format</a>, <a href="https://doi.org/10.5281/zenodo.20277820">software</a>. The source is at <a href="https://github.com/tobiedavid/V3KTOR">github.com/tobiedavid/V3KTOR</a>, with the data sources and their terms in DATA-SOURCES.md.</span><span class="fr">La méthode, le format de fichier et le logiciel sont déposés sur Zenodo&nbsp;: <a href="https://doi.org/10.5281/zenodo.20277360">méthode</a>, <a href="https://doi.org/10.5281/zenodo.20277659">format de fichier</a>, <a href="https://doi.org/10.5281/zenodo.20277820">logiciel</a>. Le code source est à <a href="https://github.com/tobiedavid/V3KTOR">github.com/tobiedavid/V3KTOR</a>, avec les sources de données et leurs conditions dans DATA-SOURCES.md.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="en">Your data</span><span class="fr">Vos données</span></h2>
+    <p><span class="en">Everything is saved in this browser, on this phone. Nothing is sent anywhere, and there is no account. Clearing the browser’s data erases your sessions, so use Export in the settings to keep a backup file.</span><span class="fr">Tout est enregistré dans ce navigateur, sur ce téléphone. Rien n’est envoyé nulle part, et il n’y a pas de compte. Effacer les données du navigateur efface vos sessions&nbsp;: utilisez Exporter dans les réglages pour garder un fichier de sauvegarde.</span></p>
+    <p class="small"><span class="en">Until December 2026 the instrument lived at v3ktor.app. Sessions saved there were not carried over.</span><span class="fr">Jusqu’en décembre 2026, l’instrument se trouvait à v3ktor.app. Les sessions enregistrées là-bas n’ont pas été transférées.</span></p>
+  </section>
+
+  <section id="install">
+    <h2><span class="en">Put it on your phone</span><span class="fr">Le mettre sur votre téléphone</span></h2>
+    <p><span class="en">It installs from the browser, with no app store. It gets its own icon, opens full screen and works offline.</span><span class="fr">Il s’installe à partir du navigateur, sans magasin d’applis. Il a sa propre icône, s’ouvre en plein écran et fonctionne hors ligne.</span></p>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Android (Chrome)</h3>
+        <ol class="steps">
+          <li><span class="en">Tap <a class="openApp" href="app/">Open the instrument</a>.</span><span class="fr">Appuyez sur <a class="openApp" href="app/">Ouvrir l’instrument</a>.</span></li>
+          <li><span class="en">Open Chrome’s menu <kbd>⋮</kbd> and choose <b>Install app</b> or <b>Add to Home screen</b>.</span><span class="fr">Ouvrez le menu de Chrome <kbd>⋮</kbd> et choisissez <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.</span></li>
+          <li><span class="en">Open it from the new icon from now on.</span><span class="fr">Ouvrez-le avec la nouvelle icône à partir de maintenant.</span></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>iPhone (Safari)</h3>
+        <ol class="steps">
+          <li><span class="en">Tap <a class="openApp" href="app/">Open the instrument</a>.</span><span class="fr">Appuyez sur <a class="openApp" href="app/">Ouvrir l’instrument</a>.</span></li>
+          <li><span class="en">Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</span><span class="fr">Appuyez sur le bouton <b>Partager</b>, puis sur <b>Sur l’écran d’accueil</b>.</span></li>
+          <li><span class="en">Open it from the new icon from now on.</span><span class="fr">Ouvrez-le avec la nouvelle icône à partir de maintenant.</span></li>
+        </ol>
+      </div>
+    </div>
+    <p class="small" style="margin-top:14px"><span class="en">English and French are two separate copies of the instrument, each with its own sessions.</span><span class="fr">L’anglais et le français sont deux copies séparées de l’instrument, chacune avec ses propres sessions.</span></p>
+  </section>
+</div>
+<footer><div class="wrap"><span class="en">V3KTOR™ Instrument · free, no ads, no account · made by Tobie and Claude. Free software under the <a href="https://github.com/tobiedavid/V3KTOR/blob/main/LICENSE">GNU AGPL-3.0-or-later</a>; the word values belong to NRC and are used under its terms. V3KTOR™: trademark application pending (CIPO 2476142, Tobie David). Part of the <a href="/">V3KTOR™ Project</a>.</span><span class="fr">Instrument V3KTOR™ · gratuit, sans pub, sans compte · fait par Tobie et Claude. Logiciel libre sous licence <a href="https://github.com/tobiedavid/V3KTOR/blob/main/LICENSE">GNU AGPL-3.0 ou ultérieure</a>; les valeurs des mots appartiennent au CNRC et sont utilisées selon ses conditions. V3KTOR™&nbsp;: demande de marque de commerce en instance (OPIC 2476142, Tobie David). Fait partie du <a href="/">projet V3KTOR™</a>.</span></div></footer>
+<script>
+(function(){
+  /* this page's last language; before a first visit, the one chosen on the v3ktor.org front page; otherwise the phone's */
+  var saved=null, site=null; try{ saved=localStorage.getItem('v3ktor.site.lang'); site=localStorage.getItem('v3ktor-lang'); }catch(e){}
+  var ok=function(l){ return l==='fr'||l==='en'; };
+  var lang=ok(saved)?saved:ok(site)?site:((navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en');
+  function set(l){ document.documentElement.className='l-'+l; document.documentElement.lang=l==='fr'?'fr-CA':'en-CA';
+    document.title=l==='fr'?'Instrument V3KTOR — les mots auxquels vous réagissez toujours de la même façon':'V3KTOR Instrument — the words you react to the same way, every time';
+    document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.l===l)); });
+    /* the instrument is two copies, one per language: the buttons open the one this page is in */
+    document.querySelectorAll('a.openApp').forEach(function(a){ a.setAttribute('href', l==='fr'?'fr/app/':'app/'); });
+    try{ localStorage.setItem('v3ktor.site.lang',l); }catch(e){} }
+  /* a language picked here is a choice for the whole site */
+  document.querySelectorAll('.lang button').forEach(function(b){ b.onclick=function(){ set(b.dataset.l); try{ localStorage.setItem('v3ktor-lang',b.dataset.l); }catch(e){} }; });
+  set(lang);
+})();
+</script>
+</body>
+</html>

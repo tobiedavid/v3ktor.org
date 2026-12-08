@@ -111,10 +111,10 @@ for (const [rel, c] of files) { const p = path.join(OUT, rel);
   if (same(p, c)) continue; differ++;
   if (check) { console.log('DIFFERS v3ktor/' + rel); continue; }
   fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, c); console.log('wrote v3ktor/' + rel); }
-if (!check) {   // nothing of an older build left behind (README.md is this site's own note, not built)
-  const keep = new Set([...files.keys(), 'README.md']);
+if (!check) {   // nothing of an older build left behind (README.md, index.html and img/ are this site's own: the note, the introduction page and its pictures)
+  const keep = new Set([...files.keys(), 'README.md', 'index.html']);
   (function walk(d) { for (const n of fs.existsSync(d) ? fs.readdirSync(d, { withFileTypes: true }) : []) { const p = path.join(d, n.name), rel = path.relative(OUT, p).split(path.sep).join('/');
-    if (n.isDirectory()) walk(p); else if (!keep.has(rel)) { fs.unlinkSync(p); console.log('removed v3ktor/' + rel); } } })(OUT);
+    if (n.isDirectory()) walk(p); else if (!keep.has(rel) && !rel.startsWith('img/')) { fs.unlinkSync(p); console.log('removed v3ktor/' + rel); } } })(OUT);
 }
 console.log(`${check ? (differ ? differ + ' file(s) differ from' : 'v3ktor/ is what') : (differ ? 'built from' : 'already up to date with')} tobiedavid/V3KTOR ${short}${dirty ? ' (with uncommitted changes)' : ''}`);
 process.exit(check && differ ? 1 : 0);
