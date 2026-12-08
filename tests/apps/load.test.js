@@ -14,7 +14,7 @@ const status = url => new Promise(res => http.get(url, r => { r.resume(); res(r.
 
 (async () => {
   const srv = await serve(ROOT), base = srv.url, browser = await chromium.launch(), list = pages(ROOT, []).sort().concat(['/404.html']);
-  ok('the site has the pages it is known to have', ['/', '/gut/', '/gut/app/', '/gut/fr/', '/gut/fr/app/', '/library/', '/library/app/', '/library/fr/', '/patch/', '/patch/app/', '/sollum/', '/sollum/app/', '/threshold/', '/threshold/app/', '/threshold/how-soon/', '/v3ktor/app/', '/v3ktor/fr/app/'].every(p => list.includes(p)), list.join(' '));
+  ok('the site has the pages it is known to have', ['/', '/gut/', '/gut/app/', '/gut/fr/', '/gut/fr/app/', '/library/', '/library/app/', '/library/fr/', '/patch/', '/patch/app/', '/sollum/', '/sollum/app/', '/threshold/', '/threshold/app/', '/threshold/how-soon/', '/v3ktor/', '/v3ktor/app/', '/v3ktor/fr/app/'].every(p => list.includes(p)), list.join(' '));
   try { const links = new Map();
     for (const p of list) for (const lang of ['en-CA', 'fr-CA']) {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: lang, serviceWorkers: 'block' }), page = await ctx.newPage(), errors = [], outside = [], missing = [];
@@ -33,12 +33,13 @@ const status = url => new Promise(res => http.get(url, r => { r.resume(); res(r.
     const list = await page.locator('article.q').evaluateAll(as => as.map(a => [a.querySelector('h2 a').getAttribute('href'), a.querySelector('h2').textContent.trim().length > 8, !!a.querySelector('.q-icon svg')]));
     ok(`/ (${lang.slice(0, 2)}) lists six tools, each with its question and its icon`, list.length === 6 && list.every(r => r[1] && r[2]), JSON.stringify(list));
     ok(`/ (${lang.slice(0, 2)}) the Library is the first`, !!list[0] && list[0][0] === (lang === 'fr-CA' ? '/library/fr/' : '/library/'), JSON.stringify(list.map(r => r[0])));
+    ok(`/ (${lang.slice(0, 2)}) every tool opens its introduction page, none the app itself`, list.every(r => !/\/app\/$/.test(r[0])) && !!list[5] && list[5][0] === '/v3ktor/' && list[3][0] === '/patch/', JSON.stringify(list.map(r => r[0])));
     ok(`/ (${lang.slice(0, 2)}) the Threshold Log is the third`, !!list[2] && list[2][0] === '/threshold/', JSON.stringify(list.map(r => r[0])));
     const txt = await page.locator('main').innerText(); ok(`/ (${lang.slice(0, 2)}) says six, not five`, lang === 'fr-CA' ? /Six outils/.test(txt) && !/Cinq outils|les cinq/.test(txt) : /Six free tools/.test(txt) && !/Five free tools|all five/.test(txt));
     ok(`/ (${lang.slice(0, 2)}) nothing runs off a 320-pixel screen`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await ctx.close(); }
   // the public pages say « vous »; the apps say « tu ». The only « tu » allowed is in a label quoted from an app.
   { const LABELS = /Ton motif|Un message de ta bonne journée|Demande à une IA|Commence ici|Je le fais — rappelle-moi/g, TU = /(^|[^A-Za-zÀ-ÿ’'])(tu|ton|ta|tes|toi|te|t’[a-zà-ÿ]+)(?![A-Za-zÀ-ÿ])/i;
-    for (const u of ['/', '/threshold/', '/threshold/how-soon/', '/gut/fr/', '/patch/', '/sollum/']) { const ctx = await browser.newContext({ viewport: { width: 1000, height: 800 }, locale: 'fr-CA', serviceWorkers: 'block' }), page = await ctx.newPage();
+    for (const u of ['/', '/threshold/', '/threshold/how-soon/', '/gut/fr/', '/patch/', '/sollum/', '/v3ktor/']) { const ctx = await browser.newContext({ viewport: { width: 1000, height: 800 }, locale: 'fr-CA', serviceWorkers: 'block' }), page = await ctx.newPage();
       await page.addInitScript(() => { try { localStorage.setItem('v3ktor-lang', 'fr'); } catch (e) {} }); await page.goto(base + u, { waitUntil: 'load' }); await page.waitForTimeout(200);
       const t = (await page.evaluate(() => { const m = document.querySelector('main:not([hidden])') || document.body; return m.innerText + '\n' + document.title; })).replace(LABELS, '§'), hit = TU.exec(t);
       ok(`${u} (fr) says « vous »`, !hit, hit && t.slice(Math.max(0, hit.index - 50), hit.index + 30)); await ctx.close(); } }
