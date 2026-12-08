@@ -20,6 +20,22 @@ GNU Affero General Public License for more details.
 You should have received a copy of the GNU Affero General Public License
 along with this program. If not, see <https://www.gnu.org/licenses/>.
 
+Additional terms under section 7 of the GNU AGPL, for this file and every
+copy or changed version of it (added December 2026, the same two terms the
+other V3KTOR Project apps carry; earlier releases were published without them):
+  (b) Keep this attribution, word for word, in the credits screen and the
+      settings screen (the Appropriate Legal Notices) of every copy and
+      changed version, in English, French or both:
+        "Made by Tobie and Claude. Free version at v3ktor.org/v3ktor."
+        "Fait par Tobie et Claude. Version gratuite sur v3ktor.org/v3ktor."
+  (c) Don't present a changed version as the original V3KTOR. A changed
+      version must also show, right next to the attribution above, who
+      changed it and when, in English, French or both:
+        "Changed by [name] on [date]. Not checked by the original authors."
+        "Modifié par [nom] le [date]. Non vérifié par les auteurs d’origine."
+In plain words: the app has to say where the free version is, and a changed
+copy has to say who changed it.
+
 The AGPL covers the code, not the word data inside it. The word values in POOL
 and the frequency and reaction-time norms are published lexical norms, each
 under its own terms. The NRC VAD Lexicon values (Saif M. Mohammad, National
@@ -28,7 +44,7 @@ use needs written permission from NRC. See DATA-SOURCES.md.
 -->
 <html lang="en">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 9b8b0dd (v3ktor_eng.html); edit it there, then rebuild. VER='1.1+9b8b0dd' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 6690587 (v3ktor_eng.html); edit it there, then rebuild. VER='1.1+6690587' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
      there; anywhere else (v3ktor.org builds its copy from this file) the line does nothing. -->
@@ -509,6 +525,7 @@ body.in-briefing .hl{display:inline}
     <div class="inv-credits inv-line">
       <div class="inv-credits-title">THIS BUILD</div>
       <div class="inv-credit" id="inv-build">V3KTOR</div>
+      <div class="inv-credit" id="inv-made">Made by Tobie and Claude. Free version at v3ktor.org/v3ktor.</div>
       <div class="inv-credit"><b>Records of record</b> · method <a href="https://doi.org/10.5281/zenodo.20277360" target="_blank" rel="noopener" style="color:inherit">10.5281/zenodo.20277360</a> · session file format <a href="https://doi.org/10.5281/zenodo.20277659" target="_blank" rel="noopener" style="color:inherit">10.5281/zenodo.20277659</a> · software <a href="https://doi.org/10.5281/zenodo.20277820" target="_blank" rel="noopener" style="color:inherit">10.5281/zenodo.20277820</a> · source <a href="https://github.com/tobiedavid/V3KTOR" target="_blank" rel="noopener" style="color:inherit">github.com/tobiedavid/V3KTOR</a> · data sources and licence terms in DATA-SOURCES.md</div>
       <div class="inv-credits-title">BUILT ON</div>
       <div class="inv-credits-h">used directly, as data or formula</div>
@@ -646,6 +663,7 @@ body.in-briefing .hl{display:inline}
     <input type="file" id="import-file" accept=".json,application/json" style="display:none" onchange="handleImportFile(event)">
     <input type="file" id="import-csv-file" accept=".csv,.v3k,text/csv,text/plain" style="display:none" onchange="handleImportCSVFile(event)">
     <div id="data-msg" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.25px;color:rgba(212,160,23,0.85);margin-top:12px;line-height:1.7;display:none;text-transform:uppercase"></div>
+    <div id="made-by" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:22px;line-height:1.7">Made by Tobie and Claude. Free version at v3ktor.org/v3ktor.</div>
   </div>
 </div>
 <div class="panel" id="help-panel">
