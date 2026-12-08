@@ -23,6 +23,7 @@ const TESTS = [
   ['threshold/screens.test.js', true, 'Threshold Log: every screen, both languages, 320 pixels, keyboard, offline'],
   ['threshold/people.test.js', true, 'Threshold Log: two made-up people, six weeks each, every count recounted'],
   ['v3ktor/neighbours.test.js', true, 'The V3KTOR instrument leaves the other tools alone: their offline copies, and their entries when a backup comes in'],
+  ['v3ktor/body.test.js', true, 'The V3KTOR instrument beside the body: The Patch’s days next to each session, off until asked, read and never written'],
   ['library/screens.test.js', true, 'The Library: every picture, both languages, 320 pixels, labels inside, keyboard, swipe, addresses'],
 ];
 const only = process.argv.includes('--no-browser') ? false : process.argv.includes('--browser') ? true : null; let failed = 0;

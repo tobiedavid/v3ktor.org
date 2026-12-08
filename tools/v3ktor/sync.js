@@ -1,5 +1,5 @@
-// The V3KTOR instrument on v3ktor.org: a copy of the app from its own repository (tobiedavid/V3KTOR, served at v3ktor.app),
-// so it sits on the same site as the other tools. v3ktor.app keeps running as it is; this copy is rebuilt from it, never edited
+// The V3KTOR instrument on v3ktor.org: a copy of the app from its own repository (tobiedavid/V3KTOR, once served at v3ktor.app),
+// so it sits on the same site as the other tools. Since December 2026 v3ktor.app only redirects here; this copy is rebuilt from that repository, never edited
 // by hand, so the two can't drift apart.
 //   node tools/v3ktor/sync.js <V3KTOR checkout>            writes v3ktor/ from that checkout (and stamps the offline caches)
 //   node tools/v3ktor/sync.js <V3KTOR checkout> --check    only compares; exits 1 if v3ktor/ isn't what that checkout builds
