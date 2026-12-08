@@ -28,7 +28,7 @@ use needs written permission from NRC. See DATA-SOURCES.md.
 -->
 <html lang="en">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR fc3fbf2 (v3ktor_eng.html); edit it there, then rebuild. VER='1.1+fc3fbf2' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR ddaf762 (v3ktor_eng.html); edit it there, then rebuild. VER='1.1+ddaf762' -->
 <meta charset="UTF-8">
 <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#050508">
@@ -297,6 +297,14 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 .outro-btn-tertiary:active{color:rgba(255,255,255,0.85)}
 #session-mood-compare{display:none;flex-direction:column;width:100%;max-width:360px;margin-bottom:14px;padding:11px 13px;background:rgba(212,160,23,.04);border:1px solid rgba(212,160,23,.22);border-radius:3px;font-family:'JetBrains Mono',monospace;box-sizing:border-box}
 #session-mood-compare.show{display:flex}
+#session-body{display:none;flex-direction:column;width:100%;max-width:360px;margin-bottom:14px;padding:11px 13px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.14);border-radius:3px;font-family:'JetBrains Mono',monospace;box-sizing:border-box}
+#session-body.show{display:flex}
+.sb-line{font-size:10px;letter-spacing:.5px;line-height:1.7;color:rgba(255,255,255,0.78);margin-bottom:4px}
+.sb-line:last-child{margin-bottom:0}
+.sb-lbl{display:block;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.64)}
+.body-offer{width:100%;box-sizing:border-box;margin:0 0 16px;padding:12px 13px;border:1px solid rgba(212,160,23,.3);border-radius:3px;background:rgba(212,160,23,.04);font-family:'JetBrains Mono',monospace}
+.body-offer-txt{font-size:10px;letter-spacing:1px;line-height:1.8;color:rgba(255,255,255,0.72);margin-bottom:10px}
+.body-offer-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .smc-head{font-size:10px;letter-spacing:1.25px;color:rgba(212,160,23,0.88);text-align:center;margin-bottom:9px;padding-bottom:7px;border-bottom:1px solid rgba(212,160,23,.18);text-transform:uppercase;line-height:1.5}
 .smc-row{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:5px;font-size:10px;letter-spacing:.5px}
 .smc-row:last-child{margin-bottom:0}
@@ -623,6 +631,9 @@ body.in-briefing .hl{display:inline}
     <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">The pause before each word varies in length so the thumb can't fall into a rhythm. On, a small dim dot marks the centre during it; off, the screen is blank.</div>
     <div class="toggle-row"><span class="toggle-lbl">PRESSURE MODE</span><button class="toggle-btn" id="pressure-toggle" type="button" aria-label="PRESSURE MODE" aria-pressed="false" onclick="togglePressure()"></button></div>
     <div id="pressure-note" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(235,125,40,.85);margin-top:8px;line-height:1.8;display:none">The engine chases what you react to, with no spacing and a looser cap (its queue can hold up to 60% of the session, against 30%) — the way the first version did. Same words, same timing. Sessions are tagged PRESSURE, kept in the log, and left out of the baseline and calibration.</div>
+    <div class="toggle-row"><span class="toggle-lbl">READ MY DAYS FROM THE PATCH</span><button class="toggle-btn" id="body-toggle" type="button" aria-label="READ MY DAYS FROM THE PATCH" aria-pressed="false" onclick="toggleBody()"></button></div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">On v3ktor.org, The Patch keeps a short summary of each day on this phone: sleep, caffeine, drinks, crashes, energy. On, V3KTOR shows it beside each session, splits the baseline by it, and includes it in ASK AN AI and in the JSON backup. It never changes which words you get or how they are scored. Off, V3KTOR erases its copy.</div>
+    <div id="body-status" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8;color:rgba(212,160,23,0.82)"></div>
     <div class="cfg-section-lbl">DATA</div>
     <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-bottom:14px;line-height:1.7">Your sessions, baseline and settings live on this device. <strong style="color:rgba(212,160,23,0.85);font-weight:400">Export</strong> to keep a portable copy. <strong style="color:rgba(212,160,23,0.85);font-weight:400">Import</strong> to restore on another device — or after a wipe. The app asks your browser to keep this storage durable, so it isn't cleared when space runs low; nothing is sent anywhere. The app makes no request to any other site: its typefaces are served from this site itself.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="mbtn" onclick="exportData()">EXPORT</button><button class="mbtn" onclick="importData()">IMPORT</button></div>
@@ -656,6 +667,7 @@ body.in-briefing .hl{display:inline}
         <div class="racine-words" id="racine-words"></div>
         <div class="racine-meta" id="racine-meta"></div>
         <div class="racine-mood-section" id="racine-mood"></div>
+        <div class="racine-mood-section" id="racine-body"></div>
         <div class="racine-actions">
           <button class="outro-btn outro-btn-primary" onclick="toggleRacineData()">YOUR FULL RESULTS</button>
           <button class="outro-btn outro-btn-secondary" onclick="copyRacineForAI()">ASK AN AI</button>
@@ -692,6 +704,7 @@ body.in-briefing .hl{display:inline}
 <div id="dp-panel">
   <div class="dp-title">YOUR RESULTS</div>
   <div id="session-mood-compare"></div>
+  <div id="session-body"></div>
   <div id="dp-content"></div>
   <div class="dp-note">All data stays on your device.<br>Nothing is transmitted anywhere.</div>
   <div class="dp-actions">
@@ -1096,7 +1109,7 @@ function applyResearchConstraints(){
   try{updateEstTime();}catch(e){}
 }
 function initSettings(){try{const b=document.getElementById('inv-build');if(b)b.textContent=buildStamp();}catch(e){}
-loadCFG();document.getElementById('wc-range').value=CFG.wc;document.getElementById('wc-val').innerText=CFG.wc;document.getElementById('bs-range').value=CFG.bs;document.getElementById('bs-val').innerText=CFG.bs;document.getElementById('bd-range').value=CFG.bd;document.getElementById('bd-val').innerText=CFG.bd+'s';document.getElementById('ct-range').value=CFG.ct;document.getElementById('ct-val').innerText=CFG.ct;document.getElementById('rt-range').value=CFG.maxRt;document.getElementById('rt-val').innerText=CFG.maxRt+'ms';document.getElementById('privacy-toggle').classList.toggle('on',CFG.privacy);document.getElementById('privacy-note').style.display=CFG.privacy?'none':'block';document.getElementById('intro-toggle').classList.toggle('on',CFG.showIntro);document.getElementById('intro-note').style.display=CFG.showIntro?'none':'block';document.getElementById('pressure-toggle').classList.toggle('on',!!CFG.pressure);document.getElementById('pressure-note').style.display=CFG.pressure?'block':'none';document.getElementById('motor-toggle').classList.toggle('on',CFG.motor!==false);document.getElementById('motor-note').style.display=CFG.motor===false?'block':'none';document.getElementById('fixation-toggle').classList.toggle('on',!!CFG.fixation);applyContrast(CFG.ct);['wc-range','bs-range','bd-range','ct-range','rt-range'].forEach(id=>updateSliderBrightness(document.getElementById(id)));updateEstTime();applyResearchConstraints();}
+loadCFG();document.getElementById('wc-range').value=CFG.wc;document.getElementById('wc-val').innerText=CFG.wc;document.getElementById('bs-range').value=CFG.bs;document.getElementById('bs-val').innerText=CFG.bs;document.getElementById('bd-range').value=CFG.bd;document.getElementById('bd-val').innerText=CFG.bd+'s';document.getElementById('ct-range').value=CFG.ct;document.getElementById('ct-val').innerText=CFG.ct;document.getElementById('rt-range').value=CFG.maxRt;document.getElementById('rt-val').innerText=CFG.maxRt+'ms';document.getElementById('privacy-toggle').classList.toggle('on',CFG.privacy);document.getElementById('privacy-note').style.display=CFG.privacy?'none':'block';document.getElementById('intro-toggle').classList.toggle('on',CFG.showIntro);document.getElementById('intro-note').style.display=CFG.showIntro?'none':'block';document.getElementById('pressure-toggle').classList.toggle('on',!!CFG.pressure);document.getElementById('pressure-note').style.display=CFG.pressure?'block':'none';document.getElementById('motor-toggle').classList.toggle('on',CFG.motor!==false);document.getElementById('motor-note').style.display=CFG.motor===false?'block':'none';document.getElementById('fixation-toggle').classList.toggle('on',!!CFG.fixation);applyContrast(CFG.ct);['wc-range','bs-range','bd-range','ct-range','rt-range'].forEach(id=>updateSliderBrightness(document.getElementById(id)));updateEstTime();applyResearchConstraints();try{_bodySettingsUI();}catch(e){}}
 const LS_KEY='tc_en_v3';
 // Sessions that feed the baseline and calibration: everything except pressure-mode runs.
 function baselineSessions(){return loadSessions().filter(s=>s.mode!=='pressure');}
@@ -1330,6 +1343,199 @@ function finishBriefing(){
   pb.style.display='none';
   launchCalibration();
 }
+// ───────── THE BODY SIDE: each session beside the day The Patch logged (v3ktor.org only) ─────────
+// The Patch keeps a short summary of each day in this browser's storage under one shared key (v3k.days.v1): sleep, caffeine,
+// drinks, crashes, the energy rating. Where the instrument is served from the same site (v3ktor.org), it can read that, so a
+// session can be seen beside the day it came from. Read-only and beside the instrument, never in it: nothing here writes to that
+// key, changes which words are served, or enters any score, load class or baseline figure. Off until the person turns it on.
+// On, the few fields used are copied under tc_body_v1 (The Patch drops days after 90), and that copy travels in the JSON backup.
+// Which day: The Patch's own day (it rolls over at 4 a.m. unless changed there). "Sleep" is the night before that day; drinks
+// are read from the day before the session; caffeine and crashes are that day's and can fall after the session.
+// Cutoffs are Sollum's, so the tools agree: short night under 6 h, heavy caffeine 3+ servings or an energy drink, 3+ drinks.
+const BODY_SHARED='v3k.days.v1', BODY_KEY='tc_body_v1', BODY_PATCH='thepatch.v1', BODY_SIDE_MIN=4;
+const BT={c:': ',
+  head:'BODY · FROM THE PATCH',thatDay:'That day',dayBefore:'The day before',held:'held',
+  sleep:s=>s<5?'under 5 h sleep':s<6?'5–6 h sleep':s<7?'6–7 h sleep':'7 h or more sleep',
+  caf:(c,ed,cl)=>(c===0&&!ed)?'no caffeine':[c>0?`${c} caffeine serving${c===1?'':'s'}`:null,ed?`${ed} energy drink${ed===1?'':'s'}`:null].filter(Boolean).join(', ')+(cl?`, last at ${cl}`:''),
+  alc:(lv,n,late)=>(lv==='0'?'no drinks':lv==='low'?'1–2 drinks':lv==='mid'?'3–5 drinks':lv==='six'?'6 or more drinks':lv==='high'?'3 or more drinks':n===0?'no drinks':`${n} drink${n===1?'':'s'}`)+(late?', late':''),
+  crash:t=>t?`crash at ${t}`:'crash',energy:e=>`energy ${e}/5`,aside:'set aside in The Patch (something was different)',
+  ctx:'Body, as logged in The Patch',
+  note:'Sleep is the night before the session. Caffeine and drinks logged for that day can fall after it.',
+  found:n=>`The Patch: ${n} day${n===1?'':'s'} found on this phone.`,
+  none:'No days from The Patch on this phone. This works at v3ktor.org, where the tools share the phone’s storage, with sharing left on in The Patch.',
+  oHead:'THE PATCH IS ON THIS PHONE',
+  oText:n=>`It logged ${n} day${n===1?'':'s'}: sleep, caffeine, drinks, crashes. V3KTOR can show each session beside its day and split your baseline by it. Nothing leaves the phone, and no word or score changes. You can turn it off in settings.`,
+  oYes:'SHOW MY DAYS',oNo:'NOT NOW',
+  bHead:'WHAT THE BODY CARRIED IN',
+  bExpl:'Your sessions, split by what The Patch logged for the same day. Where a short night or the drinks before show in the reflex, and where they don’t.',
+  bKey:`held = share of answers that went the word’s usual way. Each split needs ${BODY_SIDE_MIN} sessions on each side. A split is a pattern to check, not a cause, and with several splits one can stand out by chance.`,
+  cond:{short:['After a short night (under 6 h)','Other nights'],caf:['Heavy caffeine that day (3+ or an energy drink)','Less caffeine'],alc:['3 or more drinks the day before','Fewer or none the day before'],crash:['A crash that day','No crash that day']},
+  wait:(name,a,b)=>`${name}: ${a} session${a===1?'':'s'} with, ${b} without. Needs ${BODY_SIDE_MIN} on each side.`,
+  turned:'Turned on those days',
+  xHead:'BODY (the day of each session, as the person logged it in The Patch on the same phone)',
+  xRules:'Sleep is the night before the session; drinks are the day before; caffeine and crashes are that day’s and can fall after the session. Cutoffs: short night under 6 h; heavy caffeine 3+ servings or an energy drink; 3+ drinks. Days set aside in The Patch (sick, travel, something different) are left out of the splits. held = share of answers that went with the word’s usual direction (words shown 3+ times; answers flagged misread excluded). This is a reading laid beside the instrument: it enters no score, load class or baseline figure above.',
+  xSess:'sessions',xTurned:'turned on those days (against its usual direction on half or more of 2+ meetings there, while holding on the other days)',
+  xChance:k=>`Chance: ${k} split${k===1?'':'s'} tested, each across many words, so a few words will turn by chance alone. Read a split as a pattern to check against more sessions, not as a cause.`,
+  xList:(n,m)=>`SESSIONS WITH A LOGGED DAY (${n} of ${m}, newest first${n>40?', the latest 40 shown':''})`
+};
+function bodyOn(){return CFG.body===true&&CFG.privacy!==false;}
+let _bodyCache=null,_bodyRollV=null;
+function _bodyRoll(){if(_bodyRollV!=null)return _bodyRollV;let r=4;try{const P=JSON.parse(localStorage.getItem(BODY_PATCH)||'null');if(P&&P.tank&&typeof P.tank.roll==='number'&&Math.abs(P.tank.roll)<12)r=P.tank.roll;}catch(e){}return _bodyRollV=r;}
+function bodyDayKey(ts,back){const t=new Date(ts),r=_bodyRoll(),h=t.getHours();if(r>0&&h<r)t.setDate(t.getDate()-1);else if(r<0&&h>=24+r)t.setDate(t.getDate()+1);if(back)t.setDate(t.getDate()-back);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
+const _bodyHM=x=>(typeof x==='string'&&/^\d{1,2}:\d{2}$/.test(x.slice(0,5)))?x.slice(0,5):null;
+// The few fields used, from one day summary of The Patch.
+function _bodyPick(p){
+  if(!p||typeof p!=='object')return null;const o={};
+  if(typeof p.sleep==='number'&&p.sleep>0&&p.sleep<24)o.s=p.sleep;
+  if(typeof p.energy==='number'&&p.energy>=1&&p.energy<=5)o.e=p.energy;
+  const c=p.caffeine&&typeof p.caffeine==='object'?p.caffeine:{},sv=+c.servings||0,ed=+c.energyDrinks||0;
+  if(sv>0||ed>0){o.c=Math.round(sv*10)/10;if(ed>0)o.ed=ed;const t=_bodyHM(c.last);if(t)o.cl=t;}
+  else if(p.meals&&p.meals.complete)o.c=0; // nothing with caffeine on a day whose meals were closed: none, not unknown
+  const a=p.alcohol&&typeof p.alcohol==='object'?p.alcohol:{};
+  if(typeof a.drinks==='number'&&a.drinks>=0)o.a=a.drinks;
+  if(typeof a.level==='string'&&/^(0|low|mid|six|high)$/.test(a.level))o.al=a.level;
+  if(a.late===true&&o.a>0)o.at=1;
+  if(p.crash===true){o.x=1;const t=Array.isArray(p.crashAt)?_bodyHM(p.crashAt[0]):null;if(t)o.xa=t;}else if(p.crash===false)o.x=0;
+  if(p.aside)o.as=1;
+  return Object.keys(o).length?o:null;
+}
+// The kept copy is read back through the same narrow door (it can come from an imported backup).
+function _bodyClean(o){
+  if(!o||typeof o!=='object')return null;const d={};
+  if(typeof o.s==='number'&&o.s>0&&o.s<24)d.s=o.s;
+  if(typeof o.e==='number'&&o.e>=1&&o.e<=5)d.e=o.e;
+  if(typeof o.c==='number'&&o.c>=0)d.c=o.c;
+  if(typeof o.ed==='number'&&o.ed>0)d.ed=o.ed;
+  if(_bodyHM(o.cl))d.cl=_bodyHM(o.cl);
+  if(typeof o.a==='number'&&o.a>=0)d.a=o.a;
+  if(typeof o.al==='string'&&/^(0|low|mid|six|high)$/.test(o.al))d.al=o.al;
+  if(o.at===1)d.at=1;
+  if(o.x===1||o.x===0)d.x=o.x;
+  if(_bodyHM(o.xa))d.xa=_bodyHM(o.xa);
+  if(o.as===1)d.as=1;
+  return Object.keys(d).length?d:null;
+}
+const _bodyIsDay=k=>/^\d{4}-\d{2}-\d{2}$/.test(k);
+function _bodyShared(){const out={};try{const T=JSON.parse(localStorage.getItem(BODY_SHARED)||'{}');if(T&&typeof T==='object')for(const k in T){if(_bodyIsDay(k)&&T[k]&&T[k].patch){const o=_bodyPick(T[k].patch);if(o)out[k]=o;}}}catch(e){}return out;}
+function bodyPatchDays(){return Object.keys(_bodyShared()).length;}
+function bodyDays(){
+  if(!bodyOn())return{};
+  if(_bodyCache)return _bodyCache;
+  let raw=null;const kept={};
+  try{raw=localStorage.getItem(BODY_KEY);const k=JSON.parse(raw||'{}');if(k&&typeof k==='object'&&!Array.isArray(k))for(const d in k){if(_bodyIsDay(d)){const o=_bodyClean(k[d]);if(o)kept[d]=o;}}}catch(e){}
+  Object.assign(kept,_bodyShared()); // a day The Patch still holds is read fresh: the day's rating is often filled in after the session
+  const ks=Object.keys(kept).sort();while(ks.length>730)delete kept[ks.shift()];
+  const sorted={};Object.keys(kept).sort().forEach(d=>{sorted[d]=kept[d];});
+  const now=JSON.stringify(sorted);
+  if(now!==raw&&(Object.keys(sorted).length||raw)){try{localStorage.setItem(BODY_KEY,now);}catch(e){}}
+  return _bodyCache=sorted;
+}
+window.addEventListener('storage',e=>{if(!e.key||e.key===BODY_SHARED||e.key===BODY_KEY||e.key===BODY_PATCH){_bodyCache=null;_bodyRollV=null;}});
+function bodyFacts(ts){const D=bodyDays(),d0=D[bodyDayKey(ts,0)]||null,d1=D[bodyDayKey(ts,1)]||null;return(d0||d1)?{d0,d1}:null;}
+// true / false / null (not logged). A day set aside in The Patch (sick, travel, something different) is left out of every split.
+function bodyConds(ts){
+  const f=bodyFacts(ts),d0=f&&f.d0,d1=f&&f.d1;
+  if(d0&&d0.as)return{short:null,caf:null,alc:null,crash:null};
+  return{
+    short:d0&&typeof d0.s==='number'?d0.s<6:null,
+    caf:d0&&((d0.ed||0)>=1||(d0.c||0)>=3)?true:(d0&&typeof d0.c==='number'?false:null),
+    alc:d1&&!d1.as&&typeof d1.a==='number'?d1.a>=3:null,
+    crash:d0&&d0.x===1?true:(d0&&d0.x===0?false:null)
+  };
+}
+function bodyLines(ts){
+  const f=bodyFacts(ts);if(!f)return[];
+  const one=(d,today)=>{if(!d)return null;const p=[];
+    if(today&&typeof d.s==='number')p.push(BT.sleep(d.s));
+    if(today&&typeof d.c==='number')p.push(BT.caf(d.c,d.ed||0,d.cl||''));
+    if(d.al||typeof d.a==='number')p.push(BT.alc(d.al||null,d.a,!!d.at));
+    if(d.x===1)p.push(BT.crash(d.xa||''));
+    if(today&&d.e)p.push(BT.energy(d.e));
+    if(d.as)p.push(BT.aside);
+    return p.length?p.join(' · '):null;};
+  const out=[],a=one(f.d0,true),b=one(f.d1,false);
+  if(a)out.push([BT.thatDay,a]);if(b)out.push([BT.dayBefore,b]);
+  return out;
+}
+function bodyRowHTML(ts){const ls=bodyLines(ts);if(!ls.length)return'';return`<div class="hi-detail-section">${BT.head}</div><div class="hi-detail-words">${ls.map(l=>`${esc(l[0])} · ${esc(l[1])}`).join('<br>')}</div>`;}
+function bodyContextLine(ts){const ls=bodyLines(ts);if(!ls.length)return null;return`[CONTEXT] ${BT.ctx}${BT.c}${ls.map(l=>`${l[0].toLowerCase()}${BT.c}${l[1]}`).join('; ')}. ${BT.note}`;}
+function renderSessionBody(){
+  const el=document.getElementById('session-body');if(!el)return;el.classList.remove('show');el.innerHTML='';
+  const cur=_lastSessionData;if(!cur||!cur.ts)return;const ls=bodyLines(cur.ts);if(!ls.length)return;
+  el.innerHTML=`<div class="smc-head">${BT.head}</div>`+ls.map(l=>`<div class="sb-line"><span class="sb-lbl">${esc(l[0])}</span>${esc(l[1])}</div>`).join('');
+  el.classList.add('show');
+}
+// The baseline's sessions split by each logged condition. "held" = an answer that went the word's usual way, the word's usual
+// way being its majority over every session (shown 3+ times, no tie, misread answers left out): the same idea as the load
+// section, but the day's kind comes from a log, not from the check-in. Needs BODY_SIDE_MIN sessions on each side.
+function bodySplit(sessions){
+  if(!bodyOn())return null;
+  const ss=(sessions||[]).filter(s=>s&&Array.isArray(s.resp)&&s.resp.length);
+  const tot={};ss.forEach(s=>{const mr=misreadSet(s.ts);s.resp.forEach(r=>{if(mr.has(r[0]))return;const t=tot[r[0]]||(tot[r[0]]={n:0,y:0});t.n++;if(r[1])t.y++;});});
+  const maj={};Object.keys(tot).forEach(w=>{const t=tot[w];if(t.n>=3&&t.y*2!==t.n)maj[w]=t.y*2>t.n?1:0;});
+  const med=a=>{const x=a.slice().sort((p,q)=>p-q);return x.length?x[Math.floor(x.length/2)]:null;};
+  const side=list=>{let n=0,held=0;const by={};
+    list.forEach(s=>{const mr=misreadSet(s.ts);s.resp.forEach(r=>{const w=r[0];if(!Object.prototype.hasOwnProperty.call(maj,w)||mr.has(w))return;n++;const h=(r[1]?1:0)===maj[w];if(h)held++;const b=by[w]||(by[w]={n:0,held:0});b.n++;if(h)b.held++;});});
+    const v=list.filter(s=>Array.isArray(s.vad)&&s.vad.length===3),mean=i=>Math.round(v.reduce((t,s)=>t+s.vad[i],0)/v.length);
+    return{sessions:list.length,n,held,pct:n?Math.round(100*held/n):null,vad:v.length?[mean(0),mean(1),mean(2)]:null,rt:med(list.filter(s=>typeof s.rt==='number').map(s=>s.rt)),by};};
+  const out=[];
+  ['short','caf','alc','crash'].forEach(id=>{
+    const A=[],B=[];ss.forEach(s=>{const c=bodyConds(s.ts)[id];if(c===true)A.push(s);else if(c===false)B.push(s);});
+    if(!A.length&&!B.length)return;
+    if(A.length<BODY_SIDE_MIN||B.length<BODY_SIDE_MIN){out.push({id,ready:false,a:A.length,b:B.length});return;}
+    const sa=side(A),sb=side(B);
+    const turned=Object.keys(sa.by).map(w=>({word:w,n:sa.by[w].n,against:sa.by[w].n-sa.by[w].held,o:sb.by[w]||null}))
+      .filter(x=>x.n>=2&&x.against*2>=x.n&&x.o&&x.o.n>=2&&x.o.held*2>x.o.n).sort((p,q)=>q.against-p.against||q.n-p.n).slice(0,12).map(x=>({word:x.word,n:x.n,against:x.against}));
+    delete sa.by;delete sb.by;out.push({id,ready:true,a:sa,b:sb,turned});});
+  return out.length?out:null;
+}
+function buildBodySection(sessions){
+  const el=document.getElementById('racine-body');if(!el)return;el.classList.remove('show');el.innerHTML='';
+  const sp=bodySplit(sessions);if(!sp)return;
+  const cells=x=>`<span class="rm-cell">${BT.held} ${x.pct!=null?x.pct+'%':'—'}</span>${x.vad?`<span class="rm-cell">V ${x.vad[0]} · A ${x.vad[1]} · D ${x.vad[2]}</span>`:''}${x.rt!=null?`<span class="rm-cell">${x.rt} ms</span>`:''}`;
+  const row=(name,x,base)=>`<div class="racine-mood-row${base?' racine-mood-row-baseline':''}"><div class="rm-head"><span class="rm-mood">${esc(name)}</span><span class="rm-n">${x.sessions}×</span></div><div class="rm-data">${cells(x)}</div></div>`;
+  const rows=sp.map(c=>{const nm=BT.cond[c.id];
+    if(!c.ready)return`<div class="racine-mood-key">${esc(BT.wait(nm[0],c.a,c.b))}</div>`;
+    return row(nm[0],c.a,false)+row(nm[1],c.b,true)+(c.turned.length?`<div class="racine-mood-key">${esc(BT.turned)}${BT.c}${c.turned.map(t=>`${esc(t.word)} (${t.against}/${t.n})`).join(' · ')}</div>`:'');}).join('');
+  el.innerHTML=`<div class="racine-mood-heading">${BT.bHead}</div><div class="racine-mood-explainer">${BT.bExpl}</div><div class="racine-mood-key">${BT.bKey}</div>`+rows;
+  el.classList.add('show');
+}
+function bodyExport(sessions){
+  if(!bodyOn())return null;
+  const ss=(sessions||[]).filter(s=>s&&s.ts).slice().sort((a,b)=>b.ts-a.ts);
+  const logged=ss.map(s=>({s,ls:bodyLines(s.ts)})).filter(x=>x.ls.length);
+  if(!logged.length)return null;
+  const out=[BT.xHead,BT.xRules];
+  const sp=bodySplit(sessions);let tested=0;
+  if(sp)sp.forEach(c=>{const nm=BT.cond[c.id];
+    if(!c.ready){out.push(BT.wait(nm[0],c.a,c.b));return;}
+    tested++;
+    const f=(n,x)=>`${n}${BT.c}${x.sessions} ${BT.xSess} · ${BT.held} ${x.pct!=null?x.pct+'%':'—'} (${x.held}/${x.n})${x.vad?` · V ${x.vad[0]} · A ${x.vad[1]} · D ${x.vad[2]}`:''}${x.rt!=null?` · ${x.rt} ms`:''}`;
+    out.push(f(nm[0],c.a));out.push(f(nm[1],c.b));
+    out.push(`  ${BT.xTurned}${BT.c}${c.turned.length?c.turned.map(t=>`${t.word} (${t.against}/${t.n})`).join(' · '):'—'}`);});
+  if(tested)out.push(BT.xChance(tested));
+  out.push(BT.xList(logged.length,ss.length));
+  logged.slice(0,40).forEach(x=>out.push(`${fmtLocal(x.s.ts)} — ${x.ls.map(l=>`${l[0].toLowerCase()}${BT.c}${l[1]}`).join('; ')}`));
+  return out.join('\n');
+}
+function _bodySettingsUI(){
+  const b=document.getElementById('body-toggle');if(!b)return;const on=CFG.body===true;
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+  const st=document.getElementById('body-status');if(st){const n=bodyPatchDays();st.textContent=n?BT.found(n):BT.none;}
+}
+function setBody(on){
+  CFG.body=!!on;saveCFG();_bodyCache=null;_bodyRollV=null;
+  if(!CFG.body){try{localStorage.removeItem(BODY_KEY);}catch(e){}}else bodyDays();
+  _bodySettingsUI();
+}
+function toggleBody(){setBody(CFG.body!==true);}
+// Offered once, in the session log, when The Patch's days are on this phone and the person hasn't chosen yet.
+function bodyOfferHTML(){
+  if(!CFG.privacy||CFG.body===true||CFG.body===false)return'';const n=bodyPatchDays();if(!n)return'';
+  return`<div class="body-offer"><div class="smc-head">${BT.oHead}</div><div class="body-offer-txt">${BT.oText(n)}</div><div class="body-offer-btns"><button class="mbtn" type="button" onclick="bodyOffer(true)">${BT.oYes}</button><button class="mbtn" type="button" onclick="bodyOffer(false)">${BT.oNo}</button></div></div>`;
+}
+function bodyOffer(on){setBody(on);try{populateLogView();}catch(e){}}
+
 function buildExport(session){
   const L='───────────────────────────────';
   const D='═══════════════════════════════';
@@ -1435,6 +1641,7 @@ function buildExport(session){
     session.state?`Declared state (four-row check-in): V ${session.state.v} · A ${session.state.a} · D ${session.state.d}${session.state.e!=null?` · energy ${session.state.e}`:''}`:null,
     session.note?`[CONTEXT] Note before the test: "${String(session.note).replace(/[\r\n]+/g,' ')}" — what the four rows can't hold; read the session in its light.`:null,
     (session.events&&session.events.length)?`[CONTEXT] Tagged before the test: ${session.events.map(e=>EVENT_LABELS[e]||e).join(' · ')}.`:null,
+    (function(){try{return bodyContextLine(session.ts);}catch(e){return null;}})(),
     (function(){try{const all=baselineSessions();const i=all.findIndex(x=>x.ts===session.ts);const ss=i>=0?all:[session,...all];const lo=loadOf(ss)[i>=0?i:0]; /* same session set as the baseline's own verdict; a pressure session, which sits outside it, is judged against that set */if(!lo)return null;if(lo.unknown)return 'UNDER LOAD: unknown (no check-in and no tag). Counted in the baseline, left out of every calm-versus-strain comparison.';if(lo.strain)return `UNDER LOAD: yes, strain (${lo.reasons.join(', ')}). Not a median day: what held today has earned more than usual, and what moved is the finding.`;if(lo.off)return `OFF-MEDIAN, ELEVATED (${lo.reasons.join(', ')}). Kept apart from strain: what moved today moved on a good day, not under pressure.`;return `UNDER LOAD: no (a median day${lo.dist!=null?`, declared ${lo.dist} tiles from usual`:''}).`;}catch(e){return null;}})(),
     (session.catZ&&Object.keys(session.catZ).length>=4)?(function(){const ks=Object.keys(session.catZ).sort((a,b)=>session.catZ[b]-session.catZ[a]);const f=k=>`${k} ${session.catZ[k]>=0?'+':''}${session.catZ[k]}`;return `HESITATION BY CLUSTER (median SD against my usual speed this session, 3+ words each): slowest ${ks.slice(0,3).map(f).join(' · ')} · fastest ${ks.slice(-3).reverse().map(f).join(' · ')}`;})():null,
     (session.state&&session.vad&&session.vad.length===3)?(function(){const f=x=>(x>0?'+':'')+x;return `STORY vs REFLEX (declared minus measured composite): V ${f(session.state.v-session.vad[0])} · A ${f(session.state.a-session.vad[1])} · D ${f(session.state.d-session.vad[2])}`;})():null,
@@ -1522,7 +1729,7 @@ function buildExport(session){
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 let expandedIdx=-1;
-function populateLogView(){const sessions=loadSessions();const list=document.getElementById('saved-list');const clr=document.getElementById('saved-clear');if(!CFG.privacy){list.innerHTML='<div class="no-sessions">Local storage is disabled.<br>Enable it in settings to save your sessions.</div>';clr.style.display='none';}else if(!sessions.length){list.innerHTML='<div class="no-sessions">No saved sessions</div>';clr.style.display='none';}else{list.innerHTML=sessions.map((x,i)=>buildRow(x,i)).join('');clr.style.display='block';}const rs=document.getElementById('saved-restore');if(rs){let hasBak=false;try{hasBak=CFG.privacy&&JSON.parse(localStorage.getItem(LS_BAK)||'[]').length>0;}catch(e){}rs.style.display=hasBak?'block':'none';}}
+function populateLogView(){const sessions=loadSessions();const list=document.getElementById('saved-list');const clr=document.getElementById('saved-clear');if(!CFG.privacy){list.innerHTML='<div class="no-sessions">Local storage is disabled.<br>Enable it in settings to save your sessions.</div>';clr.style.display='none';}else if(!sessions.length){list.innerHTML='<div class="no-sessions">No saved sessions</div>';clr.style.display='none';}else{list.innerHTML=bodyOfferHTML()+sessions.map((x,i)=>buildRow(x,i)).join('');clr.style.display='block';}const rs=document.getElementById('saved-restore');if(rs){let hasBak=false;try{hasBak=CFG.privacy&&JSON.parse(localStorage.getItem(LS_BAK)||'[]').length>0;}catch(e){}rs.style.display=hasBak?'block':'none';}}
 function buildRow(x,i){
   if(!Array.isArray(x.vad)||x.vad.length!==3)x={...x,vad:[0,0,0]};
   const tap=(w)=>`<span class="wtap" onclick="openWordSheet('${esc(w)}',event)">${esc(w)}</span>`;
@@ -1531,7 +1738,7 @@ function buildRow(x,i){
   const cw=x.cflWords?x.cflWords.map(w=>`${esc(w.word)}(${w.dir==='pos'?'▶':'◄'})`).join(' · '):'';
   const fw=x.fastWords?x.fastWords.map(w=>`${esc(w.word)}(${w.rt}ms)`).join(' · '):'';
   const pre=x.preTap&&x.preTap.length?x.preTap.map(w=>`${esc(w.word)}(${w.rt}ms)`).join(' · '):'';
-  return`<div class="hi" role="button" tabindex="0" onclick="toggleRow(${i})"><div class="hi-l"><div class="hi-date">${fmtDate(x.ts)} · ${fmtLocal(x.ts).slice(11)}${x.mood?` · ${esc(x.mood.toUpperCase())}`:''}${x.mode==='pressure'?'<span class="hi-tag">PRESSURE</span>':''}</div><div class="hi-vad">V${x.vad[0]}% · A${x.vad[1]}% · D${x.vad[2]}%</div></div><div style="display:flex;align-items:center;gap:12px"><div class="hi-stats">${x.n} words · ${x.rt}ms</div><div class="hi-expand" id="hi-arrow-${i}">›</div></div></div><div class="hi-detail" id="hi-detail-${i}">${pw?`<div class="hi-detail-section">POSITIVE WORDS</div><div class="hi-detail-words">${pw}</div>`:''}${nw?`<div class="hi-detail-section">NEGATIVE WORDS</div><div class="hi-detail-words">${nw}</div>`:''}${cw?`<div class="hi-detail-section">CONFLICTS</div><div class="hi-detail-cfl">${cw}</div>`:''}${fw?`<div class="hi-detail-section">FASTEST</div><div class="hi-detail-words">${fw}</div>`:''}${pre?`<div class="hi-detail-section">PRE-TAP (excluded)</div><div class="hi-detail-words">${pre}</div>`:''}${x.note?`<div class="hi-detail-section">NOTE</div><div class="hi-detail-words">${esc(x.note)}</div>`:''}${x.pivot?`<div class="hi-detail-section">PIVOT</div><div class="hi-detail-cfl">${esc(x.pivot)} → ${x.pivotRes==='pos'?'accepted':'held at distance'}</div>`:''}<button class="copy-btn" onclick="copyRow(${i},event)">COPY FOR AI</button><div class="copy-confirm" id="copy-ok-${i}">Copied to clipboard ✓</div><button class="del-btn" onclick="deleteRow(${i},event)">DELETE THIS SESSION</button></div>`;}
+  return`<div class="hi" role="button" tabindex="0" onclick="toggleRow(${i})"><div class="hi-l"><div class="hi-date">${fmtDate(x.ts)} · ${fmtLocal(x.ts).slice(11)}${x.mood?` · ${esc(x.mood.toUpperCase())}`:''}${x.mode==='pressure'?'<span class="hi-tag">PRESSURE</span>':''}</div><div class="hi-vad">V${x.vad[0]}% · A${x.vad[1]}% · D${x.vad[2]}%</div></div><div style="display:flex;align-items:center;gap:12px"><div class="hi-stats">${x.n} words · ${x.rt}ms</div><div class="hi-expand" id="hi-arrow-${i}">›</div></div></div><div class="hi-detail" id="hi-detail-${i}">${pw?`<div class="hi-detail-section">POSITIVE WORDS</div><div class="hi-detail-words">${pw}</div>`:''}${nw?`<div class="hi-detail-section">NEGATIVE WORDS</div><div class="hi-detail-words">${nw}</div>`:''}${cw?`<div class="hi-detail-section">CONFLICTS</div><div class="hi-detail-cfl">${cw}</div>`:''}${fw?`<div class="hi-detail-section">FASTEST</div><div class="hi-detail-words">${fw}</div>`:''}${pre?`<div class="hi-detail-section">PRE-TAP (excluded)</div><div class="hi-detail-words">${pre}</div>`:''}${x.note?`<div class="hi-detail-section">NOTE</div><div class="hi-detail-words">${esc(x.note)}</div>`:''}${x.pivot?`<div class="hi-detail-section">PIVOT</div><div class="hi-detail-cfl">${esc(x.pivot)} → ${x.pivotRes==='pos'?'accepted':'held at distance'}</div>`:''}${bodyRowHTML(x.ts)}<button class="copy-btn" onclick="copyRow(${i},event)">COPY FOR AI</button><div class="copy-confirm" id="copy-ok-${i}">Copied to clipboard ✓</div><button class="del-btn" onclick="deleteRow(${i},event)">DELETE THIS SESSION</button></div>`;}
 async function deleteRow(i,e){
   if(e&&e.stopPropagation)e.stopPropagation();
   const sessions=loadSessions();
@@ -1616,7 +1823,7 @@ function _launchCalibrationCore(){setZoomLock(true);
   const _pbEl=document.getElementById('pb');if(_pbEl)_pbEl.style.width='0%';
   const _wEl=document.getElementById('w');if(_wEl){_wEl.innerText='';_wEl.removeAttribute('data-word');}
   show('field',true);show('pw',true);show('ct',true);show('ww',false);show('rtw',false);show('pause-btn',false);applyContrast(CFG.ct);_testActive=true;_paused=false;_renderPending=false;doCalibration(()=>{if(!_testActive)return;show('ww',true);show('rtw',true);show('pause-btn',true);runMotorCheck(()=>{_fixationNext=true;_fixationShown=false;renderWord();});});}
-function openSettings(){document.getElementById('settings-panel').style.display='flex';}
+function openSettings(){document.getElementById('settings-panel').style.display='flex';try{_bodySettingsUI();}catch(e){}}
 function closeSettings(){document.getElementById('settings-panel').style.display='none';updateEstTime();}
 const FAQ_ITEMS=[
 {h:"START HERE"},
@@ -1644,6 +1851,7 @@ const FAQ_ITEMS=[
 {h:"THE DATA"},
 {q:"What do I do with the data, and where does it live?",a:`<p>Each session ends with its results on screen: the split VAD first, then how clearly you decided against the crowd and against your own map, then the words, partitioned into reflexes, hesitations, conflicts and dark-charge affirmations. COPY DATA copies the full session as a prompt for an AI; the log keeps every session with the same option. The BASELINE tab has ASK AN AI for the aggregated map, and the CALIBRATION tab has COPY CALIBRATION FILE for the short form: what holds, in rule form, with its own confidence attached.</p><p>Everything stays on your device. EXPORT and IMPORT move a full backup as a file; EXPORT CSV opens in Excel, R or pandas; COPY and PASTE do the same through the clipboard for when downloads are awkward. Pasting never duplicates a session. Notes you write on words and misread flags are kept in the full backup; misread flags also travel in the CSV. CLEAR HISTORY asks first and parks the log in a backup slot that RESTORE CLEARED LOG brings back, until the next clear. Export before you clear if you want a copy you control.</p>`},
 {q:"Can an AI use this file?",a:`<p>It can read it. That is the limit, and it is on purpose.</p><p>Language models default to a generic persona and know who they are talking to only from what you tell them, which is usually narrative: the self-description this instrument was built not to trust. Shown the calibration file, a model has something else to go on: what your reflexes consistently affirm and refuse, in rule form, with a status line that says how much of it has been confirmed. The point is to stop it guessing, or flattening you to the crowd. It is not a set of instructions for choosing on your behalf, and the file says so in its first lines.</p><p>Why the limit. A map of what a person refuses is also a map of where they can be moved, and a system that never tires, holding that map, is not something to build toward. So the file is written for a reader, not a pilot: use it to avoid misreading, never to steer; the person's current words always override it. Below STABLE it says to treat itself as a sketch; UNSTABLE, to apply nothing as a rule and to ask.</p><p>This is calibration, not alignment. And the file is built slowly on purpose: it cannot be produced on someone without their sustained participation, and the person it describes is the one who has watched it form, and the one who decides whether anything else ever sees it.</p>`},
+{q:"Can V3KTOR see what my body was doing that day?",a:`<p>Only if you turn it on, and only on v3ktor.org. There, The Patch keeps a short summary of each day on this phone: sleep, caffeine, drinks, crashes, energy. With <em>READ MY DAYS FROM THE PATCH</em> on in settings, each session in the log shows the day it came from, the baseline is split by it (after a short night against the other nights, and so on), and ASK AN AI carries it.</p><p>It is a reading laid beside the instrument, not part of it: it never changes which words you get or how anything is scored. Sleep is the night before the session; drinks are the day before; caffeine and crashes are that day’s and can fall after the session. A split is a pattern to check, not a cause.</p><p>Nothing leaves the phone unless you export it. The JSON backup and ASK AN AI then include those day facts, so read before you share. Off, V3KTOR erases its copy.</p>`},
 {q:"Where is this going?",a:`<p><em>Forward-looking. None of this is built, and the baseline is not yet dense or validated enough to carry it.</em></p><p>A map in three layers: a floor (what you affirm and refuse with nothing pushing), the exceptions that have earned their place by holding across blocks (the contexts that open or close a word for you), and a state term (how pressure moves the floor). Grammar, rules, weather.</p><p>From there: a reader, human or machine, that knows your lines before you have to state them and stops guessing, with a file that carries its own confidence and expiry and stays yours to withdraw; two people who exchange maps and see each other's actual hierarchy of values instead of the described one; a record that outlives you, narrower than the person but closer to their reflex than a photograph or a letter.</p><p>The map is the prerequisite. Everything else follows from having one, and from it being honest about how much of it is there.</p>`}
 ];
 let _faqOpen=new Set();
@@ -2319,6 +2527,7 @@ function runOutroSequence(R){
       if(dp){dp.style.display='flex';try{dp.scrollTop=0;}catch(e){}}
       try{maybeShowDriftWarning();}catch(e){}
       try{buildSessionMoodCompare();}catch(e){}
+      try{renderSessionBody();}catch(e){}
     },600);
   },1400);
 }
@@ -2569,6 +2778,7 @@ function renderRacine(){
     `based on ${racine.sessionCount} session${racine.sessionCount>1?'s':''} · ${racine.sittings} sitting${racine.sittings>1?'s':''}<br>from ${fmtD(racine.firstDate)} to ${fmtD(racine.lastDate)}${methodNote}`;
   buildRacineDataView(racine);
   buildMoodSection(sessions,racine);
+  try{buildBodySection(sessions);}catch(e){}
   buildExplainSection(racine);
   _lastRacine=racine;
 }
@@ -3795,6 +4005,7 @@ ENGINE DISCLOSURE: the adaptive queue re-serves words from clusters the user rea
         return header+'\n'+lines;
       }catch(e){return null;}
     })(),
+    (function(){try{const b=bodyExport(baselineSessions());return b?L+'\n'+b:null;}catch(e){return null;}})(),
     L,
     'V3KTOR // Mapping the Self',
     D
