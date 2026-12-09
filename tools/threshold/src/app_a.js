@@ -1,7 +1,7 @@
 /* ==== shared/nutrition.js */
 /* ==== end of shared/nutrition.js ==== */
 /* ===================== APP: the screens. Data in, data out: the app reports what was entered and never interprets it. ===================== */
-const VER='0.5.4', CONSENT=1, KEY='v3k.threshold.v1', GUTKEYS=['v3k.gut.v1','v3k.gut.fr.v1'];   /* the Food Trial Log keeps its English and its French copy apart */
+const VER='0.5.5', CONSENT=1, KEY='v3k.threshold.v1', GUTKEYS=['v3k.gut.v1','v3k.gut.fr.v1'];   /* the Food Trial Log keeps its English and its French copy apart */
 const E=TLE, H=36e5;
 const FRAMED=(()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
 const STANDALONE=(()=>{ try{ return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; } })();
@@ -25,7 +25,10 @@ function clean(o){ const n=Object.assign(S0(),o), arr=x=>Array.isArray(x)?x:[], 
 if(!S.lang){ let fp=null; try{ fp=localStorage.getItem('v3ktor-lang'); }catch(e){}   /* the language picked on the v3ktor.org front page, if there is one */
   S.lang=(fp==='fr'||fp==='en')?fp:(navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en'; }
 const L=(en,fr)=>S.lang==='fr'?fr:en;
-function save(){ IXM=null; if(STORE==='bad') return; try{ pushProf(); }catch(e){} try{ localStorage.setItem(KEY,JSON.stringify(S)); if(STORE==='none') STORE='ok'; }catch(e){ STORE='none'; } }
+/* v0.5.5: on the first save, the browser is asked to keep this site's data. Without that, some browsers (Safari) may clear a site left unopened for a week. */
+let persistAsked=false;
+function save(){ IXM=null; if(STORE==='bad') return; try{ pushProf(); }catch(e){} try{ localStorage.setItem(KEY,JSON.stringify(S)); if(STORE==='none') STORE='ok'; }catch(e){ STORE='none'; }
+  if(!persistAsked){ persistAsked=true; try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){} } }
 
 /* ---------- foods ---------- */
 const FOODS=DATA.map(a=>({id:a[0],key:'f'+a[0],n:[a[1],a[2]],s:[a[3],a[4]],grp:a[5],b:a[6]?a[6].split(' '):[],g:a[7],kcal:a[8],prot:a[9],fat:a[10],carb:a[11],sug:a[12]<0?null:a[12],fib:a[13],lact:a[14],alc:a[15],h:a[16]!==-2,hist:a[16]<0?null:a[16],m:a[17],x:a[18]?a[18].split(' '):[],c:a[19]||null}));

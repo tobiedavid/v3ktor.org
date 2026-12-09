@@ -16,7 +16,10 @@
 <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
 <meta property="og:title" content="The Patch — La Patch">
 <meta property="og:description" content="Free, private, bilingual. A one-week patch, why you crashed, and what’s in the tank. Everything stays on your phone.">
-<meta property="og:image" content="app/icons/icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://v3ktor.org/patch/">
+<meta property="og:image" content="https://v3ktor.org/patch/app/icons/icon-512.png">
+<link rel="canonical" href="https://v3ktor.org/patch/">
 <style>
 :root{--bg:#f7f4ee;--card:#fff;--ink:#1c1b19;--muted:#6b665d;--line:#e6e0d4;--accent:#c8481f;--teal:#0f6b6b;--chip:#f1ede4;--warn-soft:#fbe9e7;--warn:#b3261e}
 *{box-sizing:border-box}
@@ -224,19 +227,19 @@ kbd{font:600 .85em system-ui;background:var(--chip);border-radius:6px;padding:1p
     <div class="flag"><b><span class="en">Not a doctor.</span><span class="fr">Pas un médecin.</span></b> <span class="en">Education, not medical, pharmacist or dietitian advice. Chest pain, fainting or black, tar-like stool: 911. Thinking about ending your life: call or text 9-8-8 (988 in the US).</span><span class="fr">De l’éducation, pas un avis médical, pharmaceutique ou diététique. Douleur à la poitrine, évanouissement ou selles noires comme du goudron : 911. Vous pensez à mettre fin à vos jours : appelez ou textez le 9-8-8 (988 aux É.-U.).</span></div>
   </section>
 </div>
-<footer><div class="wrap"><span class="en">The Patch · free, no ads, no account · reviewed by AI and real users, not yet by a pharmacist. Part of the <a href="/">V3KTOR™ Project</a>.</span><span class="fr">La Patch · gratuite, sans pub, sans compte · révisée par des IA et de vrais utilisateurs, pas encore par un pharmacien. Fait partie du <a href="/">projet V3KTOR™</a>.</span></div><div class="wrap" style="margin-top:8px"><span class="en">Free software under the <a href="https://github.com/tobiedavid/v3ktor.org/blob/main/LICENSE">GNU AGPL-3.0-or-later</a> — <a href="https://github.com/tobiedavid/v3ktor.org">source code</a>. Food values: Canadian Nutrient File, Health Canada — contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>.</span><span class="fr">Logiciel libre sous licence <a href="https://github.com/tobiedavid/v3ktor.org/blob/main/LICENSE">GNU AGPL-3.0 ou ultérieure</a> — <a href="https://github.com/tobiedavid/v3ktor.org">code source</a>. Valeurs des aliments : Fichier canadien sur les éléments nutritifs, Santé Canada — contient de l’information visée par la <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada">Licence du gouvernement ouvert – Canada</a>.</span></div></footer>
+<footer><div class="wrap"><span class="en">The Patch · free, no ads, no account · reviewed by AI and real users, not yet by a pharmacist. Part of the <a href="/">V3KTOR™ Project</a>.</span><span class="fr">La Patch · gratuite, sans pub, sans compte · révisée par des IA et de vrais utilisateurs, pas encore par un pharmacien. Fait partie du <a href="/">projet V3KTOR™</a>.</span></div><div class="wrap" style="margin-top:8px"><span class="en">Free software under the <a href="https://github.com/tobiedavid/v3ktor.org/blob/main/LICENSE">GNU AGPL-3.0-or-later</a> — <a href="https://github.com/tobiedavid/v3ktor.org">source code</a>. Food values: Canadian Nutrient File, Health Canada — contains information licensed under the <a href="https://open.canada.ca/en/open-government-licence-canada">Open Government Licence – Canada</a>. Questions, or something that looks wrong: <a href="mailto:hello@v3ktor.app">hello@v3ktor.app</a>.</span><span class="fr">Logiciel libre sous licence <a href="https://github.com/tobiedavid/v3ktor.org/blob/main/LICENSE">GNU AGPL-3.0 ou ultérieure</a> — <a href="https://github.com/tobiedavid/v3ktor.org">code source</a>. Valeurs des aliments : Fichier canadien sur les éléments nutritifs, Santé Canada — contient de l’information visée par la <a href="https://ouvert.canada.ca/fr/licence-du-gouvernement-ouvert-canada">Licence du gouvernement ouvert – Canada</a>. Une question, ou quelque chose qui semble faux&nbsp;: <a href="mailto:hello@v3ktor.app">hello@v3ktor.app</a>.</span></div></footer>
 <script>
 (function(){
-  /* this page's last language; before a first visit, the one chosen on the v3ktor.org front page; otherwise the phone's */
-  var saved=null, site=null; try{ saved=localStorage.getItem('thepatch.site.lang'); site=localStorage.getItem('v3ktor-lang'); }catch(e){}
+  /* one language for the whole site, kept under one key ('v3ktor-lang'): the last one chosen on any page; before that, the phone's */
+  var site=null; try{ site=localStorage.getItem('v3ktor-lang'); }catch(e){}
   var ok=function(l){ return l==='fr'||l==='en'; };
-  var lang=ok(saved)?saved:ok(site)?site:((navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en');
+  var lang=ok(site)?site:((navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en');
   function set(l){ document.documentElement.className='l-'+l; document.documentElement.lang=l==='fr'?'fr-CA':'en-CA';
     document.title=l==='fr'?'La Patch — The Patch':'The Patch — La Patch';
     document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.l===l)); });
-    try{ localStorage.setItem('thepatch.site.lang',l); }catch(e){} }
-  /* a language picked here is a choice for the whole site: the front page and Sollum's page follow */
-  document.querySelectorAll('.lang button').forEach(function(b){ b.onclick=function(){ set(b.dataset.l); try{ localStorage.setItem('v3ktor-lang',b.dataset.l); localStorage.setItem('sollum.site.lang',b.dataset.l); }catch(e){} }; });
+  }
+  /* a language picked here is a choice for the whole site */
+  document.querySelectorAll('.lang button').forEach(function(b){ b.onclick=function(){ set(b.dataset.l); try{ localStorage.setItem('v3ktor-lang',b.dataset.l); }catch(e){} }; });
   set(lang);
   document.querySelectorAll('a[href="app/"]').forEach(function(a){ a.addEventListener('click',function(){ try{ if(!localStorage.getItem('thepatch.v1')) localStorage.setItem('thepatch.v1',JSON.stringify({lang:document.documentElement.className==='l-fr'?'fr':'en'})); }catch(e){} }); });
 })();

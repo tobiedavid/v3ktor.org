@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://v3ktor.org/sitemap.xml

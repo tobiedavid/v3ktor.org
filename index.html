@@ -15,6 +15,11 @@
   <meta property="og:title" content="V3KTOR — Mapping the Self">
   <meta property="og:description" content="Does what happens in your body change how your mind reacts? Six free tools to test it on yourself.">
   <meta property="og:url" content="https://v3ktor.org/">
+  <meta property="og:image" content="https://v3ktor.org/img/preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="V3KTOR: does what happens in your body change how your mind reacts? Six free tools to test it on yourself.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://v3ktor.org/" id="canonical">
   <link rel="alternate" hreflang="en" href="https://v3ktor.org/">
   <link rel="alternate" hreflang="fr" href="https://v3ktor.org/?lang=fr">
@@ -259,7 +264,7 @@
   <section class="show" aria-labelledby="show-title">
     <div class="shell">
       <h2 id="show-title" data-i18n="show.title">One bad day tells you nothing. Fourteen might.</h2>
-      <p class="show-lede" data-i18n="show.lede">These tools keep the record so you can look across days. They don’t tell you what it means.</p>
+      <p class="show-lede" data-i18n="show.lede">These tools keep the record so you can look across days. What they show is a pattern to check, not a diagnosis.</p>
 
       <div class="shots">
         <figure>
@@ -298,6 +303,7 @@
     <div>
       <p data-i18n="foot.by">Created by Tobie David for the V3KTOR™ Project</p>
       <p data-i18n="foot.tm">V3KTOR™ trademark application pending (CIPO 2476142, Tobie David).</p>
+      <p><span data-i18n="foot.contact">Questions, or something that looks wrong:</span> <a href="mailto:hello@v3ktor.app">hello@v3ktor.app</a></p>
     </div>
     <nav aria-label="Project links" data-i18n-label="foot.label">
       <a href="https://github.com/tobiedavid/v3ktor.org" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.source">Source code</span><span class="sr-only" data-i18n="newtab"> (opens in a new tab)</span></a>
@@ -361,7 +367,7 @@
     'route.patch': 'Fatigue, journées à plat ou portées par le café :',
     'route.patchname': 'La Patch',
     'show.title': 'Un mauvais jour ne vous dit rien. Quatorze le peuvent.',
-    'show.lede': 'Ces outils gardent la trace pour que vous puissiez observer sur plusieurs jours. Ils ne vous disent pas ce que cela veut dire.',
+    'show.lede': 'Ces outils gardent la trace pour que vous puissiez observer sur plusieurs jours. Ce qu’ils montrent est une tendance à vérifier, pas un diagnostic.',
     'show.alt1': 'La Patch, Historique : un crash est survenu 5 des 6 jours où le fromage a été mangé, et 1 des 24 jours sans',
     'show.alt2': 'Sollum, le cercle : quatre heures de sommeil, caféine, sucre sans repas, alcool, jeu, crash',
     'show.cap1': 'La Patch : ce qui vient avant vos mauvais jours.',
@@ -374,6 +380,7 @@
     'privacy': 'Food Trial Log, Threshold Log, La Patch, Sollum et l’instrument V3KTOR gardent vos entrées dans la mémoire de votre navigateur, sur votre propre appareil. Il n’y a pas de compte, et rien de ce que vous entrez n’est envoyé où que ce soit. Effacer les données du navigateur ou changer d’appareil les efface; gardez donc une sauvegarde là où l’outil en offre une.',
     'foot.by': 'Créé par Tobie David pour le projet V3KTOR™',
     'foot.tm': 'Demande de marque de commerce V3KTOR™ en instance (OPIC 2476142, Tobie David).',
+    'foot.contact': 'Une question, ou quelque chose qui semble faux :',
     'foot.label': 'Liens du projet',
     'foot.source': 'Code source', 'foot.license': 'Licence GNU AGPL-3.0 ou ultérieure'
   };
@@ -407,11 +414,9 @@
       : metaEn);
   }
 
-  // A language chosen here is a choice for the whole site: The Patch's page and Sollum's page keep their own key, so they are told too.
-  // The two apps read KEY on their first run only; an app already in use keeps its own language.
-  function remember(lang) {
-    [KEY, 'thepatch.site.lang', 'sollum.site.lang'].forEach(function (k) { try { localStorage.setItem(k, lang); } catch (e) {} });
-  }
+  // A language chosen here is a choice for the whole site: every page reads this one key.
+  // The apps read KEY on their first run only; an app already in use keeps its own language.
+  function remember(lang) { try { localStorage.setItem(KEY, lang); } catch (e) {} }
 
   var fromUrl = null, saved = null;
   try { fromUrl = new URLSearchParams(window.location.search).get('lang'); } catch (e) {}

@@ -117,7 +117,7 @@ h3{font-size:1.1rem;font-weight:700;margin:0 0 6px}
 .q{margin:18px 0 4px}
 .q .lb{font-size:.95rem;color:var(--mute);font-weight:600}
 .foot{margin-top:auto;padding-top:22px;color:var(--mute);font-size:.82rem;text-align:center;line-height:1.5}
-textarea,input[type=text],input[type=tel],input[type=number],input[type=time],input[type=date],select{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--card);color:var(--ink)}
+textarea,input[type=text],input[type=tel],input[type=number],input[type=time],input[type=date],input[type=password],select{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:var(--card);color:var(--ink)}
 textarea{min-height:110px;line-height:1.4}
 textarea.mono{font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;min-height:120px;background:var(--bg)}
 .msg{background:var(--teal-soft);border-radius:12px;padding:10px 14px;margin:8px 0;font-size:.95rem}
@@ -172,7 +172,7 @@ html.locked,html.locked body{overflow:hidden}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" aria-hidden="true"></div>
 <script>
 'use strict';
-const VER='0.6.13';
+const VER='0.7.0';
 /* ---------- the pool: ten twin duels, two per level; replaced by ./words.json when the site serves one ---------- */
 let POOL_VERSION='2026-11-08b';
 let POOL=[
@@ -466,7 +466,10 @@ function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=Object.a
  o.sollum_version=VER;return o}}catch(e){}return defaults()}
 /* 0.6.4: a failed save shows a warning on every screen until saving works again (code review, 8 Nov) */
 let saveFail=false;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(store));saveFail=false}catch(e){saveFail=true}}
+/* v0.7.0: on the first save, the browser is asked to keep this site's data. Without that, some browsers (Safari) may clear a site left unopened for a week. */
+let persistAsked=false;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));saveFail=false}catch(e){saveFail=true}
+  if(!persistAsked){persistAsked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}}
 function t(k,...a){const d=I18N[store.lang]||I18N.en;const s=d[k]!==undefined?d[k]:I18N.en[k];return typeof s==='function'?s(...a):(s===undefined?k:s)}
 function L(en,fr){return store.lang==='fr'?fr:en}
 function P2(a){return store.lang==='fr'?a[1]:a[0]}
@@ -788,7 +791,7 @@ function noteCardHTML(){
 }
 
 /* ---------- import / export ---------- */
-function exportJSON(){return JSON.stringify(store,null,1)}
+function exportJSON(){const o=Object.assign({},store);delete o.lock;return JSON.stringify(o,null,1)}   /* the PIN stays on this phone: a backup opens without one */
 function tryDownload(text,name){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){}}
 function copyText(text,okKey,failKey){const done=ok=>{ui.msg=t(ok?okKey:failKey);render()};try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>done(true),()=>done(false));return}}catch(e){}try{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();done(ok)}catch(e){done(false)}}
 function cleanBackup(o){if(!o||typeof o!=='object'||!o.sollum_version||!Array.isArray(o.sessions))return null;
@@ -796,9 +799,9 @@ function cleanBackup(o){if(!o||typeof o!=='object'||!o.sollum_version||!Array.is
  const okS=x=>isObj(x)&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date)&&typeof x.t_start==='number'&&isObj(x.rank)&&isObj(x.strength);
  const okL=x=>isObj(x)&&typeof x.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x.date);
  const out=Object.assign({},o);out.sessions=o.sessions.filter(okS);out.slips=Array.isArray(o.slips)?o.slips.filter(okL):[];
- if(!isObj(o.setup))delete out.setup;if(!isObj(o.connect))delete out.connect;
+ if(!isObj(o.setup))delete out.setup;if(!isObj(o.connect))delete out.connect;delete out.lock;
  out._dropped=(o.sessions.length-out.sessions.length)+((Array.isArray(o.slips)?o.slips.length:0)-out.slips.length);return out}
-function handleRestore(file){const rd=new FileReader();rd.onload=()=>{try{const o=cleanBackup(JSON.parse(rd.result));if(o&&!(o.sessions.length===0&&o._dropped>0)){const dropped=o._dropped;delete o._dropped;if(o.setup)o.setup=Object.assign(defaults().setup,o.setup);localStorage.setItem(KEY,JSON.stringify(o));store=load();patchCache=null;ui.msg=t('restored')+(dropped?' '+t('restoredSkip',dropped):'');render();return}ui.msg=t('importBad');render()}catch(e){ui.msg=t('importBad');render()}};rd.readAsText(file)}
+function handleRestore(file){const rd=new FileReader();rd.onload=()=>{try{const o=cleanBackup(JSON.parse(rd.result));if(o&&!(o.sessions.length===0&&o._dropped>0)){const dropped=o._dropped;delete o._dropped;if(o.setup)o.setup=Object.assign(defaults().setup,o.setup);if(store.lock)o.lock=store.lock;localStorage.setItem(KEY,JSON.stringify(o));store=load();patchCache=null;ui.msg=t('restored')+(dropped?' '+t('restoredSkip',dropped):'');render();return}ui.msg=t('importBad');render()}catch(e){ui.msg=t('importBad');render()}};rd.readAsText(file)}
 function usePaste(text){try{const x=patchExtract(JSON.parse(text));if(!x||!Object.keys(x.days).length){ui.msg=t('pasteBad');render();return}store.patch_paste={days:x.days,roll:x.roll,saved:Date.now()};store.connect.patch=true;patchCache=null;save();ui.pasteText='';ui.msg=t('pasteOk',Object.keys(x.days).length);render()}catch(e){ui.msg=t('pasteBad');render()}}
 function aiText(){
  const r=S.result,sess=r.sess,R=r.R,Lx=[];
@@ -820,6 +823,7 @@ function aiText(){
 /* ---------- views ---------- */
 const app=document.getElementById('app');
 function render(){
+ if(isLocked()){window.scrollTo(0,0);app.innerHTML=vLock();bindLock();return}
  let h='';
  switch(view){
   case 'home':h=vHome();break;case 'setup':h=vSetup();break;case 'pair':h=vPair();break;case 'chips':h=vChips();break;case 'result':h=vResult();break;
@@ -1050,10 +1054,35 @@ function vSettings(){
  <div class="sect">${t('exportData')}</div><button class="btn sec" data-act="export">${t('exportData')}</button>
  ${ui.exportText?`<p class="small">${t('exportHint')}</p><textarea class="mono" readonly id="exp" aria-label="${esc(t('exportData'))}">${esc(ui.exportText)}</textarea><div class="row"><button class="btn sec" data-act="copyExport">${t('copy')}</button><button class="btn sec" data-act="download">${t('download')}</button></div>`:''}
  <label class="btn sec" for="fRestore">${t('restore')}</label><input type="file" id="fRestore" accept=".json,application/json" style="display:none">
+ <div class="sect">${L('Lock','Verrou')}</div><p class="small">${store.lock?L('A PIN is asked each time Sollum opens.','Un NIP est demandé chaque fois que Sollum s’ouvre.'):L('On a shared phone, a PIN keeps someone else out of your entries.','Sur un téléphone partagé, un NIP garde quelqu’un d’autre hors de tes entrées.')}</p><button class="btn sec" data-act="pin">${store.lock?L('Change or remove the PIN','Changer ou enlever le NIP'):L('Lock with a PIN','Verrouiller avec un NIP')}</button>
  <button class="btn danger" data-act="reset">${ui.resetArmed?t('resetAgain'):t('reset')}</button>
  ${ui.msg?`<div class="msg">${esc(ui.msg)}</div>`:''}
  <div class="foot">${t('privacy')} ${t('storage')}<br>${t('about')}<br>Sollum v${VER} · ${L('words','mots')} ${POOL_VERSION} · ${L('help lines','lignes d’aide')} ${t('helpChecked',HELP_CHECKED)}</div>`;
 }
+
+/* ---------- v0.7.0: an optional PIN for a shared phone (as in The Patch) ----------
+   It keeps a glance out; it does not encrypt. Forgotten = erase this app's data (a backup file brings it back).
+   The PIN is kept in this phone's copy only: a backup file never carries it, and restoring a backup keeps this phone's PIN. */
+let unlocked=false, lockHidAt=0;
+async function pinHash(pin,salt){const x=salt+':'+pin;
+ try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(x));return Array.from(new Uint8Array(b)).map(v=>v.toString(16).padStart(2,'0')).join('')}}catch(e){}
+ let h=2166136261>>>0;for(let r=0;r<5000;r++)for(let i=0;i<x.length;i++){h^=x.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return 'f'+h.toString(16)}
+async function setPin(pin){const salt=Math.random().toString(36).slice(2,10);const h=await pinHash(String(pin),salt);store.lock={s:salt,h};unlocked=true;save()}
+function clearPin(){delete store.lock;unlocked=true;save()}
+function isLocked(){return !!(store.lock&&store.lock.h)&&!unlocked}
+function eraseAll(){clearShared();store=defaults();save();patchCache=null;S=null;view='home';ui.resetArmed=false;ui.exportText='';ui.pasteText='';ui.chips=null;ui.pre=null;fbDraft='';pat={step:0,extra:0};ui.msg=t('resetDone');render()}
+function vLock(){return `<div class="box" style="margin-top:24px"><h2>${L('Sollum is locked','Sollum est verrouillé')}</h2><label class="small" for="pinIn" style="display:block;margin:10px 0 4px">${L('Your PIN','Ton NIP')}</label><input type="password" inputmode="numeric" autocomplete="off" id="pinIn" maxlength="8" style="max-width:240px"><p class="small" id="pinMsg" role="status" style="color:var(--warn);margin:6px 0"></p><div class="row"><button type="button" class="btn sm" id="pinGo">${L('Open','Ouvrir')}</button><button type="button" class="btn sm sec" id="pinForgot">${L('Forgot the PIN?','NIP oublié?')}</button></div></div>`}
+function bindLock(){const $=id=>document.getElementById(id);
+ const go=async()=>{const v=($('pinIn').value||'').trim();const h=await pinHash(v,store.lock.s);if(h===store.lock.h){unlocked=true;render()}else{$('pinMsg').textContent=L('Wrong PIN.','Mauvais NIP.');$('pinIn').value='';$('pinIn').focus()}};
+ $('pinGo').onclick=go;$('pinIn').onkeydown=e=>{if(e.key==='Enter')go()};
+ $('pinForgot').onclick=function(){if(!this.dataset.sure){this.dataset.sure='1';$('pinMsg').textContent=L('Without the PIN, the only way in is to erase Sollum’s data on this phone. A backup file brings it back. Tap again to erase.','Sans le NIP, la seule façon d’entrer, c’est d’effacer les données de Sollum sur ce téléphone. Un fichier de sauvegarde les ramène. Appuie encore pour effacer.');this.textContent=L('Erase and start over','Effacer et recommencer');return}unlocked=true;eraseAll()}}
+function openPinSheet(opener){const $=id=>document.getElementById(id);
+ showSheet(`<div class="handle"></div><h3 id="sheetTitle">${store.lock?L('Change or remove the PIN','Changer ou enlever le NIP'):L('Lock with a PIN','Verrouiller avec un NIP')}</h3><p class="small">${L('A PIN keeps someone who picks up your phone out of your entries. It doesn’t encrypt anything: someone with the phone and the know-how could still read the data. Forget it, and the only way back in is to erase Sollum’s data (a backup file brings it back).','Un NIP empêche quelqu’un qui prend ton téléphone de voir tes entrées. Ça ne chiffre rien : quelqu’un qui a le téléphone et qui s’y connaît pourrait quand même lire les données. Si tu l’oublies, la seule façon de revenir, c’est d’effacer les données de Sollum (un fichier de sauvegarde les ramène).')}</p>
+ <label class="small" for="pinA" style="display:block;margin:10px 0 4px">${L('New PIN, 4 to 8 digits','Nouveau NIP, 4 à 8 chiffres')}</label><input type="password" inputmode="numeric" autocomplete="off" id="pinA" maxlength="8" style="max-width:240px"><label class="small" for="pinB" style="display:block;margin:10px 0 4px">${L('Same PIN again','Le même NIP encore')}</label><input type="password" inputmode="numeric" autocomplete="off" id="pinB" maxlength="8" style="max-width:240px">
+ <p class="small" id="pinSMsg" role="status" style="color:var(--warn);margin:6px 0"></p><div class="row"><button type="button" class="btn sm" id="pinSave">${L('Save','Enregistrer')}</button>${store.lock?`<button type="button" class="btn sm sec" id="pinDel">${L('Remove the PIN','Enlever le NIP')}</button>`:''}<button type="button" class="btn sm sec" id="closeSheet">${t('close')}</button></div>`,opener);
+ $('pinSave').onclick=async()=>{const a=($('pinA').value||'').trim(),b=($('pinB').value||'').trim();if(!/^\d{4,8}$/.test(a)){$('pinSMsg').textContent=L('4 to 8 digits.','4 à 8 chiffres.');return}if(a!==b){$('pinSMsg').textContent=L('The two don’t match.','Les deux ne sont pas pareils.');return}await setPin(a);closeSheet(true);ui.msg=L('PIN set. It is asked each time Sollum opens.','NIP enregistré. Il est demandé chaque fois que Sollum s’ouvre.');render()};
+ const d=$('pinDel');if(d)d.onclick=()=>{clearPin();closeSheet(true);ui.msg=L('PIN removed.','NIP enlevé.');render()}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)lockHidAt=Date.now();else if(store.lock&&store.lock.h&&lockHidAt&&Date.now()-lockHidAt>120000){unlocked=false;try{closeSheet(true)}catch(e){}render()}});
 
 /* ---------- the sheet and the menu (as in The Patch) ---------- */
 const sheet=document.getElementById('sheet'), sheetBg=document.getElementById('sheetBg');
@@ -1071,6 +1100,7 @@ sheetBg.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});shee
    accident — "‹ Home" still leaves it). A finished test waiting for the day's answers stays where it is. Setup goes back a step. Any other screen goes
    back the way its own ‹ button does, or Home. On Home, Back leaves the app, as before. */
 function navBack(){
+ if(isLocked())return false;
  if(sheet.classList.contains('on')){closeSheet();return true}
  if(view==='home')return false;
  if(view==='pair'){if(S&&S.current&&!S.paused){const k=S.taps[S.taps.length-1],can=k==='goal'?S.round===1:!!(S.choices.length&&S.choices[S.choices.length-1].round===S.round);
@@ -1168,6 +1198,7 @@ function act(a,arg){
   case 'export':ui.exportText=exportJSON();ui.msg='';render();break;
   case 'copyExport':copyText(ui.exportText,'copied','copyFail');break;
   case 'download':tryDownload(ui.exportText,`sollum-${fmtDate(new Date())}.json`);break;
+  case 'pin':openPinSheet(null);break;
   case 'reset':if(!ui.resetArmed){ui.resetArmed=true;render()}else{clearShared();store=defaults();save();patchCache=null;ui.resetArmed=false;ui.exportText='';ui.pasteText='';ui.chips=null;ui.pre=null;fbDraft='';pat={step:0,extra:0};ui.msg=t('resetDone');render()}break;
  }
 }

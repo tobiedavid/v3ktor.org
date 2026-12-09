@@ -16,7 +16,10 @@
 <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
 <meta property="og:title" content="Sollum">
 <meta property="og:description" content="Free, private, bilingual. See your priorities move before the scale tips. Everything stays on your phone.">
-<meta property="og:image" content="app/icons/icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://v3ktor.org/sollum/">
+<meta property="og:image" content="https://v3ktor.org/sollum/app/icons/icon-512.png">
+<link rel="canonical" href="https://v3ktor.org/sollum/">
 <style>
 :root{--bg:#f7f4ee;--card:#fff;--ink:#1c1b19;--muted:#6b665d;--line:#e6e0d4;--accent:#c8481f;--teal:#0f6b6b;--chip:#f1ede4;--warn-soft:#fbe9e7;--warn:#b3261e}
 *{box-sizing:border-box}
@@ -36,6 +39,7 @@ header.top .brand b{color:var(--accent)}
 header.top img{width:34px;height:34px;border-radius:8px}
 header.top .sp{flex:1}
 header.top .home{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:.9rem;color:var(--muted);text-decoration:none}
+@media (max-width:339px){header.top .home{display:none}}   /* no room beside the name on the narrowest phones: the link is also in the footer */
 .lang{display:inline-flex;background:var(--chip);border-radius:999px;padding:3px}
 .lang button{border:0;background:transparent;font:600 14px system-ui,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;color:var(--muted)}
 .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
@@ -234,7 +238,8 @@ kbd{font:600 .85em system-ui;background:var(--chip);border-radius:6px;padding:1p
       <div>
         <h2><span class="en">Private by design</span><span class="fr">Privé, par conception</span></h2>
         <p><span class="en">There’s no account, and Sollum has no server of its own. Your taps, your incidents and your message live only in this phone’s browser storage. Nothing is sent anywhere unless you write something in “Improve the app” and send it yourself. Once installed, it works offline.</span><span class="fr">Il n’y a pas de compte, et Sollum n’a pas de serveur à lui. Vos choix, vos incidents et votre message vivent seulement dans la mémoire du navigateur de ce téléphone. Rien n’est envoyé nulle part, sauf si vous écrivez quelque chose dans «&nbsp;Améliorer l’app&nbsp;» et que vous l’envoyez vous-même. Une fois installé, il marche hors ligne.</span></p>
-        <p><span class="en">That storage isn’t encrypted: anyone who can unlock the phone can read it. Erase everything in Settings.</span><span class="fr">Cette mémoire n’est pas chiffrée&nbsp;: quiconque peut déverrouiller le téléphone peut la lire. Tout effacer, c’est dans les Réglages.</span></p>
+        <p><span class="en">That storage isn’t encrypted: anyone who can unlock the phone can read it. On a shared phone, Settings can lock Sollum with a PIN; it keeps a glance out and encrypts nothing. Erase everything in Settings.</span><span class="fr">Cette mémoire n’est pas chiffrée&nbsp;: quiconque peut déverrouiller le téléphone peut la lire. Sur un téléphone partagé, les Réglages peuvent verrouiller Sollum avec un NIP; il empêche un coup d’œil et ne chiffre rien. Tout effacer, c’est dans les Réglages.</span></p>
+        <p><span class="en">The flip side: if you clear your browser data, it’s gone, and on iPhone, Safari can also erase it if a week goes by without you opening the app, unless it’s on your Home Screen. Settings has a backup: export your data to a file you keep, and restore from that file on this phone or another. Make one after your first week.</span><span class="fr">Le revers&nbsp;: si vous effacez les données de votre navigateur, tout disparaît, et sur iPhone, Safari peut aussi les effacer si une semaine passe sans que vous ouvriez l’app, sauf si elle est sur votre écran d’accueil. Les Réglages ont une sauvegarde&nbsp;: exportez vos données dans un fichier que vous gardez, et restaurez-les à partir de ce fichier sur ce téléphone ou sur un autre. Faites-en une après votre première semaine.</span></p>
       </div>
       <div>
         <h2><span class="en">Works with The Patch</span><span class="fr">Marche avec La Patch</span></h2>
@@ -272,19 +277,19 @@ kbd{font:600 .85em system-ui;background:var(--chip);border-radius:6px;padding:1p
     <div class="flag"><b><span class="en">Not a doctor.</span><span class="fr">Pas un médecin.</span></b> <span class="en">Sollum shows a pattern in your own choices; it doesn’t diagnose anything. Emergency: 911. Thinking about ending your life: call or text 9-8-8. Using alone: the National Overdose Response Service, 1-888-688-6677, stays on the line with you. Every province’s addiction and gambling lines are in the app.</span><span class="fr">Sollum montre un motif dans vos propres choix; il ne diagnostique rien. Urgence&nbsp;: 911. Vous pensez à mettre fin à vos jours&nbsp;: appelez ou textez le 9-8-8. Vous consommez seul&nbsp;: le Service national de réponse aux surdoses, 1-888-688-6677, reste en ligne avec vous. Les lignes en dépendance et pour le jeu de chaque province sont dans l’app.</span></div>
   </section>
 </div>
-<footer><div class="wrap"><span class="en">Sollum · free, no ads, no account · made by Tobie and Claude. Free software under the <a href="https://github.com/tobiedavid/v3ktor.org/blob/main/LICENSE">GNU AGPL-3.0-or-later</a> — <a href="https://github.com/tobiedavid/v3ktor.org">source code</a>. Part of <a href="/">V3KTOR // Mapping the Self</a>.</span><span class="fr">Sollum · gratuit, sans pub, sans compte · fait par Tobie et Claude. Logiciel libre sous licence <a href="https://github.com/tobiedavid/v3ktor.org/blob/main/LICENSE">GNU AGPL-3.0 ou ultérieure</a> — <a href="https://github.com/tobiedavid/v3ktor.org">code source</a>. Fait partie de <a href="/">V3KTOR // Mapping the Self</a>.</span></div></footer>
+<footer><div class="wrap"><span class="en">Sollum · free, no ads, no account · made by Tobie and Claude. Free software under the <a href="https://github.com/tobiedavid/v3ktor.org/blob/main/LICENSE">GNU AGPL-3.0-or-later</a> — <a href="https://github.com/tobiedavid/v3ktor.org">source code</a>. Part of the <a href="/">V3KTOR™ Project</a>. Questions, or something that looks wrong: <a href="mailto:hello@v3ktor.app">hello@v3ktor.app</a>.</span><span class="fr">Sollum · gratuit, sans pub, sans compte · fait par Tobie et Claude. Logiciel libre sous licence <a href="https://github.com/tobiedavid/v3ktor.org/blob/main/LICENSE">GNU AGPL-3.0 ou ultérieure</a> — <a href="https://github.com/tobiedavid/v3ktor.org">code source</a>. Fait partie du <a href="/">projet V3KTOR™</a>. Une question, ou quelque chose qui semble faux&nbsp;: <a href="mailto:hello@v3ktor.app">hello@v3ktor.app</a>.</span></div></footer>
 <script>
 (function(){
-  /* this page's last language; before a first visit, the one chosen on the v3ktor.org front page; otherwise the phone's */
-  var saved=null, site=null; try{ saved=localStorage.getItem('sollum.site.lang'); site=localStorage.getItem('v3ktor-lang'); }catch(e){}
+  /* one language for the whole site, kept under one key ('v3ktor-lang'): the last one chosen on any page; before that, the phone's */
+  var site=null; try{ site=localStorage.getItem('v3ktor-lang'); }catch(e){}
   var ok=function(l){ return l==='fr'||l==='en'; };
-  var lang=ok(saved)?saved:ok(site)?site:((navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en');
+  var lang=ok(site)?site:((navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en');
   function set(l){ document.documentElement.className='l-'+l; document.documentElement.lang=l==='fr'?'fr-CA':'en-CA';
     document.title=l==='fr'?'Sollum — voyez vos priorités bouger':'Sollum — see your priorities move';
     document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.l===l)); });
-    try{ localStorage.setItem('sollum.site.lang',l); }catch(e){} }
-  /* a language picked here is a choice for the whole site: the front page and The Patch's page follow */
-  document.querySelectorAll('.lang button').forEach(function(b){ b.onclick=function(){ set(b.dataset.l); try{ localStorage.setItem('v3ktor-lang',b.dataset.l); localStorage.setItem('thepatch.site.lang',b.dataset.l); }catch(e){} }; });
+  }
+  /* a language picked here is a choice for the whole site */
+  document.querySelectorAll('.lang button').forEach(function(b){ b.onclick=function(){ set(b.dataset.l); try{ localStorage.setItem('v3ktor-lang',b.dataset.l); }catch(e){} }; });
   set(lang);
   /* the app opens in the page's language the first time */
   document.querySelectorAll('a[href="app/"]').forEach(function(a){ a.addEventListener('click',function(){ try{ if(!localStorage.getItem('sollum.v1')) localStorage.setItem('sollum.v1',JSON.stringify({lang:document.documentElement.className==='l-fr'?'fr':'en'})); }catch(e){} }); });
