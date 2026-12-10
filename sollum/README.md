@@ -1,10 +1,11 @@
 # Sollum
 
-**The pivot.** One of the four parts of the V3KTOR™ Project, a series of free, open-source apps that gather data from the body at different levels:
-- **Food Trial Log:** the gut.
+**The pivot.** One of the six tools of the V3KTOR™ Project, free and open-source, which look at one question at different levels:
+- **Food Trial Log and Threshold Log:** the gut.
 - **The Patch:** the body.
 - **Sollum:** the pivot.
 - **V3KTOR™:** the mind.
+- **The Library:** explains what the others look at.
 
 Sollum asks you to pick between pairs of words, a quarter-second apart, and keeps the order your choices make. On an ordinary day you get your normal. On a short-sleep, four-coffee, no-meal, three-beer day it shows whether "Tomorrow" still beats "Right now", and which links in the chain came before.
 
