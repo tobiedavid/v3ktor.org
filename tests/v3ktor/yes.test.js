@@ -1,7 +1,8 @@
 // The V3KTOR instrument shows the share of yes answers where it used to show the composite VAD. In a real browser, English and
 // French, with made-up sessions: every saved-session row, the by-mood panel and the after-session comparison equal a recount
 // from the sessions' own yes and no counts; a session with no counts shows nothing instead of a made-up figure; the composite
-// is still stored and still exported; and no V/A/D figure is left on those screens.
+// is still stored and still exported; no V/A/D figure is left on those screens; and a session's export prints the declared
+// state without subtracting the composite from it.
 //   node tests/v3ktor/yes.test.js      (needs Playwright with Chromium)
 //   V3K_ROOT=<a V3KTOR checkout> node tests/v3ktor/yes.test.js      the same checks on the instrument's own repository
 'use strict';
@@ -38,7 +39,8 @@ const sd = a => { const m = mean(a); return Math.round(Math.sqrt(a.reduce((t, x)
         const card = [...c.querySelectorAll('.smc-cell')].map(e => e.textContent), cardShown = c.classList.contains('show');
         _lastSessionData = ss[5]; buildSessionMoodCompare(); const lone = c.classList.contains('show');       // 'sad' has no earlier session to compare with
         const csv = typeof _sessionsToCSV === 'function' ? _sessionsToCSV(ss) : null;
-        return { rows, moodRows, moodText: m.textContent, card, cardShown, lone, kept: loadSessions().map(x => x.vad), yesNone: yesPct({ n: 5 }), yesZero: yesPct({ pos: 0, neg: 0 }), csv,
+        let exp = ''; try { exp = buildExport(Object.assign({}, ss[0], { state: { v: 75, a: 25, d: 50, e: 75 } })); } catch (e) { exp = 'ERROR ' + e; }
+        return { exp, rows, moodRows, moodText: m.textContent, card, cardShown, lone, kept: loadSessions().map(x => x.vad), yesNone: yesPct({ n: 5 }), yesZero: yesPct({ pos: 0, neg: 0 }), csv,
           wide: document.documentElement.scrollWidth > innerWidth };
       }, [LS, all]);
       same(T + 'each saved session shows its own share of yes, and one with no counts shows nothing', s.rows, SESSIONS.map(x => `${YES} ${pct(x)}%`).concat(['']));
@@ -53,6 +55,8 @@ const sd = a => { const m = mean(a); return Math.round(Math.sqrt(a.reduce((t, x)
       ok(T + 'after a session: no card when the mood has fewer than two earlier sessions', s.lone === false);
       same(T + 'the composite is still stored with every session', s.kept, all.map(x => x.vad));
       if (s.csv) ok(T + 'the composite is still in the CSV export', /vad_v,vad_a,vad_d/.test(s.csv) && s.csv.includes(',11,22,33,'), s.csv.slice(0, 300));
+      ok(T + 'a session’s export still prints the declared state', /V 75 · A 25 · D 50/.test(s.exp), s.exp.slice(0, 300));
+      ok(T + 'and no longer subtracts the measured composite from it', !/STORY vs REFLEX \(|RÉCIT vs RÉFLEXE \(|minus measured|moins mesuré/.test(s.exp));
       ok(T + 'nothing spills past a 320-pixel screen', !s.wide);
       same(T + 'no script error', errors, []);
       await ctx.close();
