@@ -129,7 +129,7 @@ Copyright (C) 2026 Tobie David. GNU Affero General Public License, version 3 or 
 
 ## The shared days (0.6.0)
 
-Off until the person turns it on, under Menu → "Share my days on this phone". When it is on, every save writes a summary of the last 180 days to the browser key `v3k.slot.threshold.v1`, where the other v3ktor.org tools on the same phone can read it. Turned off, or with everything erased, the key is removed. A backup never switches it on.
+Off until the person turns it on, under Menu → "Share my days on this phone". The screen says what it is for, what goes in, what stays, how much is shared now, and (since 0.6.1) can show the summary itself. Turning it on late loses nothing: the summary is rebuilt from the entries on every save. When it is on, every save writes a summary of the last 180 days to the browser key `v3k.slot.threshold.v1`, where the other v3ktor.org tools on the same phone can read it. Turned off, or with everything erased, the key is removed. A backup never switches it on.
 
 ```
 { v:1, app:'threshold-log', ver, t, tz, roll,
