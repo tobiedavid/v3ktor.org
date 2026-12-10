@@ -126,3 +126,19 @@ Each line was read at its source in November 2026: Mayo Clinic (food allergy; re
 ## License
 
 Copyright (C) 2026 Tobie David. GNU Affero General Public License, version 3 or later, with the same two extra terms as the other apps here (the full wording is at the top of `app/index.html`). Every copy keeps this line in its About screen: "Made by Tobie and Claude. Free version at v3ktor.org/threshold."
+
+## The shared days (0.6.0)
+
+Off until the person turns it on, under Menu → "Share my days on this phone". When it is on, every save writes a summary of the last 180 days to the browser key `v3k.slot.threshold.v1`, where the other v3ktor.org tools on the same phone can read it. Turned off, or with everything erased, the key is removed. A backup never switches it on.
+
+```
+{ v:1, app:'threshold-log', ver, t, tz, roll,
+  days: { 'YYYY-MM-DD': { meals:[t, …], fx:[[code, group, t], …], none, closed, am:{ hist, tyr, ox, … }, noNum } } }
+```
+
+- `t` values are milliseconds since 1970; `tz` is the phone's offset from UTC in minutes when the summary was written; `roll` is the hour the person's day starts, and the day keys follow it.
+- `fx`: the effect's code, its group (`phys` or `psy`) and its time. An effect in the person's own words goes in as `own`; the words stay in the app.
+- `am`: the day's estimated amount of each compound and nutrient the engine totals, to three figures, zeros left out. Units are each compound's own (grams, milligrams or portions), so amounts are compared within a compound, never added across compounds. `noNum` is the number of portions that had no figures.
+- Never in it: food names or keys, the list, conclusions, labels, or the answers about the person.
+
+`tests/threshold/share.test.js` recounts every day from the entries.

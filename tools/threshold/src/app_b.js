@@ -39,6 +39,20 @@ function myRef(){ const p=S.p||{}, l=Array.isArray(p.life)?p.life:[], m=p.sex===
 function takeProf(np){ for(const f of PFIELDS) if(np[f]!=null) S.p[f]=Array.isArray(np[f])?np[f].slice():np[f]; }
 function pullProf(){ const sh=NUTRI.shared(); if(!sh||sh.t<=(S.pt||0)) return false; takeProf(sh.p); S.pt=sh.t; S.pp=JSON.stringify(myProf()); return true; }
 function pushProf(){ const me=myProf(); if(!Object.keys(me).length) return; const js=JSON.stringify(me); if(js===S.pp) return; S.pt=NUTRI.share(me); S.pp=js; }
+/* ---------- 0.6.0: the days, kept where the other v3ktor.org tools on this phone can read them. Off until the person turns it on. ----------
+   Written to this app's own key, so no other tool writes over it, and removed when sharing is off.
+   What goes in, for the last SLOT_DAYS days: the time of each meal; each negative effect as [code, group, time] (an effect written in the
+   person's own words goes as 'own': the words stay here); a tap on "No effects today"; whether the day is closed; and the day's estimated
+   amount of each compound, to three figures, with the portions that had no figures. Food names never go in.
+   Times are milliseconds since 1970; tz is the phone's offset from UTC, in minutes, when the summary was written. */
+const SLOT='v3k.slot.threshold.v1', SLOT_DAYS=180, SLOT_AM=['kcal','fat','prot','cplx','sug','lact','fib','alc','hist','histUnk'].concat(E.COMPS);
+const fxGroup=c=>{ const s=String(c); if(s.startsWith('o:')) return S.own.psy.indexOf(s.slice(2))>=0?'psy':'phys'; return FX.psy.some(r=>r[0]===s)?'psy':'phys'; };
+function slotBuild(){ const I=E.index(S,food,now()), T=E.dayKey(now(),S.roll), from=E.keyAdd(T,-(SLOT_DAYS-1)), days={}, r=x=>+Number(x).toPrecision(3);
+  for(const k of I.keys){ if(k<from||k>T) continue; const d=I.D[k], am={};
+    for(const c of SLOT_AM){ const v=d.tot[c]; if(v>0) am[c]=r(v); }
+    days[k]={meals:d.meals.map(m=>m.e.t),fx:d.fx.map(e=>[String(e.c).startsWith('o:')?'own':e.c,fxGroup(e.c),e.t]),none:!!d.none,closed:!!d.closed,am,noNum:r(d.tot.noNum||0)}; }
+  return {v:1,app:'threshold-log',ver:VER,t:now(),tz:new Date().getTimezoneOffset(),roll:S.roll||0,days}; }
+function shareDays(){ try{ if(!S.share||!S.ack){ localStorage.removeItem(SLOT); return; } localStorage.setItem(SLOT,JSON.stringify(slotBuild())); }catch(e){} }
 function openProf(keep){ showSheet(NUTRI.sheetHTML(myProf(),S.lang==='fr',HIDE,PO),keep);
   sheet.querySelectorAll('[data-pw]').forEach(b=>{ b.onclick=()=>{ const id=b.dataset.pw, v=b.dataset.v; takeProf(NUTRI.pick(myProf(),id,v)); render(true); openProf(true);
     const f=sheet.querySelector(`[data-pw="${id}"][data-v="${v}"]`); if(f) try{ f.focus({preventScroll:true}); }catch(e){} }; }); }
