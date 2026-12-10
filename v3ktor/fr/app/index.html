@@ -46,7 +46,7 @@ licence, Creative Commons Attribution-ShareAlike 4.0. See DATA-SOURCES.md.
 -->
 <html lang="fr">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 9b72759 (v3ktor_fr.html); edit it there, then rebuild. VER='1.2+9b72759' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 9b485d9 (v3ktor_fr.html); edit it there, then rebuild. VER='1.2.1+9b485d9' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
      there; anywhere else (v3ktor.org builds its copy from this file) the line does nothing. -->
@@ -1620,7 +1620,7 @@ function scoreResponse(r,targetDir){
 function isConflict(dir,w){if(!dir)return false;return (dir==='pos'&&w[1]<0.35)||(dir==='neg'&&w[1]>0.65);}
 const SK='tc_settings_v3';
 // Build identity. Every export carries this line so a session can always be traced to the build and pool that made it.
-const APP_VERSION='1.2';const BUILD_DATE='2026-12-08';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
+const APP_VERSION='1.2.1';const BUILD_DATE='2026-12-09';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
 const DOI_METHOD='10.5281/zenodo.20277360',DOI_FORMAT='10.5281/zenodo.20277659',DOI_SOFTWARE='10.5281/zenodo.20277820';
 let _POOL_HASH=null;
 function poolHash(){if(_POOL_HASH)return _POOL_HASH;let h=2166136261;const str=POOL.map(w=>w[0]+':'+w[1]+':'+w[2]+':'+w[3]+':'+w[4]).join('|');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}_POOL_HASH=h.toString(16).padStart(8,'0');return _POOL_HASH;}
@@ -2079,7 +2079,8 @@ function bodySplit(sessions){
   const side=list=>{let n=0,held=0;const by={};
     list.forEach(s=>{const mr=misreadSet(s.ts);s.resp.forEach(r=>{const w=r[0];if(!Object.prototype.hasOwnProperty.call(maj,w)||mr.has(w))return;n++;const h=(r[1]?1:0)===maj[w];if(h)held++;const b=by[w]||(by[w]={n:0,held:0});b.n++;if(h)b.held++;});});
     const v=list.filter(s=>Array.isArray(s.vad)&&s.vad.length===3),mean=i=>Math.round(v.reduce((t,s)=>t+s.vad[i],0)/v.length);
-    return{sessions:list.length,n,held,pct:n?Math.round(100*held/n):null,vad:v.length?[mean(0),mean(1),mean(2)]:null,rt:med(list.filter(s=>typeof s.rt==='number').map(s=>s.rt)),by};};
+    const ys=list.map(yesPct).filter(y=>y!=null);
+    return{sessions:list.length,n,held,pct:n?Math.round(100*held/n):null,vad:v.length?[mean(0),mean(1),mean(2)]:null,yes:ys.length?Math.round(ys.reduce((t,y)=>t+y,0)/ys.length):null,rt:med(list.filter(s=>typeof s.rt==='number').map(s=>s.rt)),by};};
   const out=[];
   ['short','caf','alc','crash'].forEach(id=>{
     const A=[],B=[];ss.forEach(s=>{const c=bodyConds(s.ts)[id];if(c===true)A.push(s);else if(c===false)B.push(s);});
@@ -2094,7 +2095,7 @@ function bodySplit(sessions){
 function buildBodySection(sessions){
   const el=document.getElementById('racine-body');if(!el)return;el.classList.remove('show');el.innerHTML='';
   const sp=bodySplit(sessions);if(!sp)return;
-  const cells=x=>`<span class="rm-cell">${BT.held} ${x.pct!=null?x.pct+'%':'—'}</span>${x.vad?`<span class="rm-cell">V ${x.vad[0]} · A ${x.vad[1]} · D ${x.vad[2]}</span>`:''}${x.rt!=null?`<span class="rm-cell">${x.rt} ms</span>`:''}`;
+  const cells=x=>`<span class="rm-cell">${BT.held} ${x.pct!=null?x.pct+'%':'—'}</span>${x.yes!=null?`<span class="rm-cell">${YES_LBL} ${x.yes}%</span>`:''}${x.rt!=null?`<span class="rm-cell">${x.rt} ms</span>`:''}`;
   const row=(name,x,base)=>`<div class="racine-mood-row${base?' racine-mood-row-baseline':''}"><div class="rm-head"><span class="rm-mood">${esc(name)}</span><span class="rm-n">${x.sessions}×</span></div><div class="rm-data">${cells(x)}</div></div>`;
   const rows=sp.map(c=>{const nm=BT.cond[c.id];
     if(!c.ready)return`<div class="racine-mood-key">${esc(BT.wait(nm[0],c.a,c.b))}</div>`;
@@ -2330,6 +2331,9 @@ function buildExport(session){
   ].filter(x=>x!==null).join('\n');
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// Share of yes answers in a saved session, 0 to 100; null when the session carries no counts.
+function yesPct(s){if(!s)return null;const p=Number(s.pos),n=Number(s.neg);return(p>=0&&n>=0&&p+n>0)?Math.round(100*p/(p+n)):null;}
+const YES_LBL='Oui';
 let expandedIdx=-1;
 function populateLogView(){const sessions=loadSessions();const list=document.getElementById('saved-list');const clr=document.getElementById('saved-clear');if(!CFG.privacy){list.innerHTML='<div class="no-sessions">La sauvegarde locale est désactivée.<br>Activez-la dans les réglages pour conserver vos sessions.</div>';clr.style.display='none';}else if(!sessions.length){list.innerHTML='<div class="no-sessions">Aucune session enregistrée</div>';clr.style.display='none';}else{list.innerHTML=bodyOfferHTML()+sessions.map((x,i)=>buildRow(x,i)).join('');clr.style.display='block';}const rs=document.getElementById('saved-restore');if(rs){let hasBak=false;try{hasBak=CFG.privacy&&JSON.parse(localStorage.getItem(LS_BAK)||'[]').length>0;}catch(e){}rs.style.display=hasBak?'block':'none';}}
 function buildRow(x,i){
@@ -2340,14 +2344,14 @@ function buildRow(x,i){
   const cw=x.cflWords?x.cflWords.map(w=>`${esc(w.word)}(${w.dir==='pos'?'▶':'◄'})`).join(' · '):'';
   const fw=x.fastWords?x.fastWords.map(w=>`${esc(w.word)}(${w.rt}ms)`).join(' · '):'';
   const pre=x.preTap&&x.preTap.length?x.preTap.map(w=>`${esc(w.word)}(${w.rt}ms)`).join(' · '):'';
-  return`<div class="hi" role="button" tabindex="0" onclick="toggleRow(${i})"><div class="hi-l"><div class="hi-date">${fmtDate(x.ts)} · ${fmtLocal(x.ts).slice(11)}${x.mood?` · ${esc(x.mood.toUpperCase())}`:''}${x.mode==='pressure'?'<span class="hi-tag">PRESSION</span>':''}</div><div class="hi-vad">V${x.vad[0]}% · A${x.vad[1]}% · D${x.vad[2]}%</div></div><div style="display:flex;align-items:center;gap:12px"><div class="hi-stats">${x.n} mots · ${x.rt}ms</div><div class="hi-expand" id="hi-arrow-${i}">›</div></div></div><div class="hi-detail" id="hi-detail-${i}">${pw?`<div class="hi-detail-section">MOTS POSITIFS</div><div class="hi-detail-words">${pw}</div>`:''}${nw?`<div class="hi-detail-section">MOTS NÉGATIFS</div><div class="hi-detail-words">${nw}</div>`:''}${cw?`<div class="hi-detail-section">CONFLITS</div><div class="hi-detail-cfl">${cw}</div>`:''}${fw?`<div class="hi-detail-section">LES PLUS RAPIDES</div><div class="hi-detail-words">${fw}</div>`:''}${pre?`<div class="hi-detail-section">PRÉ-APPUIS (exclus)</div><div class="hi-detail-words">${pre}</div>`:''}${x.note?`<div class="hi-detail-section">NOTE</div><div class="hi-detail-words">${esc(x.note)}</div>`:''}${x.pivot?`<div class="hi-detail-section">PIVOT</div><div class="hi-detail-cfl">${esc(x.pivot)} → ${x.pivotRes==='pos'?'accepté':'tenu à distance'}</div>`:''}${bodyRowHTML(x.ts)}<button class="copy-btn" onclick="copyRow(${i},event)">COPIER POUR IA</button><div class="copy-confirm" id="copy-ok-${i}">Copié dans le presse-papiers ✓</div><button class="del-btn" onclick="deleteRow(${i},event)">SUPPRIMER CETTE SESSION</button></div>`;}
+  return`<div class="hi" role="button" tabindex="0" onclick="toggleRow(${i})"><div class="hi-l"><div class="hi-date">${fmtDate(x.ts)} · ${fmtLocal(x.ts).slice(11)}${x.mood?` · ${esc(x.mood.toUpperCase())}`:''}${x.mode==='pressure'?'<span class="hi-tag">PRESSION</span>':''}</div><div class="hi-vad">${yesPct(x)!=null?`${YES_LBL} ${yesPct(x)}%`:''}</div></div><div style="display:flex;align-items:center;gap:12px"><div class="hi-stats">${x.n} mots · ${x.rt}ms</div><div class="hi-expand" id="hi-arrow-${i}">›</div></div></div><div class="hi-detail" id="hi-detail-${i}">${pw?`<div class="hi-detail-section">MOTS POSITIFS</div><div class="hi-detail-words">${pw}</div>`:''}${nw?`<div class="hi-detail-section">MOTS NÉGATIFS</div><div class="hi-detail-words">${nw}</div>`:''}${cw?`<div class="hi-detail-section">CONFLITS</div><div class="hi-detail-cfl">${cw}</div>`:''}${fw?`<div class="hi-detail-section">LES PLUS RAPIDES</div><div class="hi-detail-words">${fw}</div>`:''}${pre?`<div class="hi-detail-section">PRÉ-APPUIS (exclus)</div><div class="hi-detail-words">${pre}</div>`:''}${x.note?`<div class="hi-detail-section">NOTE</div><div class="hi-detail-words">${esc(x.note)}</div>`:''}${x.pivot?`<div class="hi-detail-section">PIVOT</div><div class="hi-detail-cfl">${esc(x.pivot)} → ${x.pivotRes==='pos'?'accepté':'tenu à distance'}</div>`:''}${bodyRowHTML(x.ts)}<button class="copy-btn" onclick="copyRow(${i},event)">COPIER POUR IA</button><div class="copy-confirm" id="copy-ok-${i}">Copié dans le presse-papiers ✓</div><button class="del-btn" onclick="deleteRow(${i},event)">SUPPRIMER CETTE SESSION</button></div>`;}
 async function deleteRow(i,e){
   if(e&&e.stopPropagation)e.stopPropagation();
   const sessions=loadSessions();
   if(!sessions[i])return;
   const x=sessions[i];
-  const _v=Array.isArray(x.vad)?x.vad:[0,0,0];
-  const label=`${fmtDate(x.ts)} · V${_v[0]}% A${_v[1]}% D${_v[2]}%`;
+  const _y=yesPct(x);
+  const label=`${fmtDate(x.ts)} · ${fmtLocal(x.ts).slice(11)}${_y!=null?` · ${YES_LBL} ${_y}%`:''}`;
   if(!(await v3kConfirm('SUPPRIMER LA SESSION',`${label}\n\nCette action est irréversible.`)))return;
   const cur=loadSessions();
   const j=cur.findIndex(s=>s.ts===x.ts);
@@ -2442,7 +2446,7 @@ const FAQ_ITEMS=[
 {q:"Qu’est-ce que le MODE PRESSION?",a:`<p>Un second moteur, activé dans les réglages, qui se comporte comme la première version de V3KTOR : il poursuit ce à quoi vous réagissez vite, sert le mot suivant du même groupe sans espacement et avec un plafond plus lâche (sa file peut tenir jusqu’à 60 % de la session, contre 30 % en mode standard), laisse les mots pivots se répéter, et pousse un mot sombre après trois mots clairs. Mêmes mots, même fenêtre, mêmes corrections de temps. Seul le moteur change.</p><p>Les sessions faites ainsi sont étiquetées PRESSION dans le journal, le disent en tête de leur export, et sont tenues hors de la baseline et de la calibration. Elles existent pour être comparées aux sessions standards : le moteur standard mesure votre socle, ce que vous affirmez et refusez quand rien ne pousse ; le moteur de pression mesure ce qui change quand quelque chose pousse.</p><p>Observation précoce, d’une seule personne et de quelques paires de sessions, donc une hypothèse et pas un résultat : sous pression, les mots sombres ont été refusés plus souvent et ceux encore affirmés ont pris plus de temps, avec une prudence mesurablement en hausse. D’autres termes (ralentissement après un conflit, séries) n’ont pas tenu sur la seconde paire. Et une mise en garde sur toute la comparaison : le moteur de pression sert presque chaque mot par règle, donc une part de toute différence tient à l’endroit où les mots ont été placés plutôt qu’à la façon dont la personne a répondu. Chaque mot servi porte maintenant la raison pour laquelle il l’a été, ce qui permet de séparer les deux. Si une signature survit à beaucoup de paires, sur des mots à froid, elle devient une troisième couche : un terme d’état posé sur la baseline.</p><p>Construit en dernier pour une raison : on ne peut pas mesurer comment la pression déplace une carte qu’on n’a pas encore. Faites des sessions standards jusqu’à ce que la calibration dise stable. Pour comparer équitablement, faites une de chaque dans la même séance avec la même entrée, et alternez celle qui passe en premier.</p>`},
 {q:"Que signifie l’écart entre récit et réflexe?",a:`<p>L’état déclaré est le récit. Le réflexe mesuré est le territoire. Chaque session imprime les deux ; la baseline imprime l’écart moyen et son signe.</p><p>Une divergence brève par rapport à votre baseline est de la météo : stress, mauvais sommeil, une histoire que vous tenez contre votre propre réflexe, caféine. Une divergence soutenue est un mouvement : une transition, un changement dans ce que vous valorisez. L’instrument ne peut pas distinguer les deux à partir d’une session, et n’essaie pas. C’est la calibration qui les distingue, en demandant si le bloc de séances suivant s’accorde avec le précédent. Une session qui se lit loin de votre carte est un signal à regarder, pas un verdict.</p>`},
 {h:"LA SCIENCE"},
-{q:"Qu’est-ce que VAD, et d’où viennent les valeurs des mots?",a:`<p>VAD décrit l’émotion sur trois axes : <strong>Valence</strong> (positif ou négatif), <strong>Activation</strong> (intensité), <strong>Dominance</strong> (sentiment de contrôle). La joie est positive, activée, dominante ; la peur est négative, activée, sans contrôle ; le calme est positif, peu activé, dominant. Le modèle vient de Mehrabian &amp; Russell (1974) et du circumplex de Russell (1980), et c’est l’un des cadres les plus établis en sciences affectives.</p><p>La plupart des mots du bassin portent des valeurs VAD tirées des normes de <strong>Warriner, Kuperman &amp; Brysbaert (2013)</strong> : les notes moyennes d’une foule, sur une échelle de 1 à 9. Elles sont gardées dans le fichier telles que publiées et placées sur l’échelle de 0 à 1 de l’instrument au moment de la lecture : le milieu de leur échelle, 5, vaut 0,5, et un mot compte comme nettement négatif ou nettement positif quand la foule l’a placé à un point entier de ce milieu. Dans cette version française, les mots sont des traductions du bassin anglais et portent la valeur du mot anglais qu’ils traduisent (une approximation pour les mots sans traduction directe) ; les normes affectives françaises (FAN, Monnier &amp; Syssau, 2014) ne sont pas encore intégrées. Soixante-treize mots du bassin n’ont pas été notés dans ces normes ; leurs valeurs sont les estimations du projet, marquées ~ partout où une liste dépend de la valeur de majorité : les listes de mots et les conflits de la session, la liste contre la majorité, et le cadre du fichier de calibration. Les listes construites seulement sur vos propres réponses (ce que vous affirmez, refusez ou sur quoi vous vous arrêtez) n’utilisent pas la valeur de majorité, donc elles ne portent pas de marque. Les jugements de la baseline au niveau du mot (ce qui va contre la majorité, les inversions, ce que la valence d’une région prédit) utilisent les valeurs d’aujourd’hui sur tout votre historique (les versions précédentes utilisaient le NRC VAD Lexicon jusqu’en décembre 2026 ; chaque session garde l’empreinte des valeurs sous lesquelles elle a été enregistrée) ; les moyennes VAD enregistrées avec chaque session passée ont été calculées avec les valeurs de leur époque et ne sont pas recalculées.</p><p>La version anglaise corrige aussi la fréquence de chaque mot dans la langue courante (SUBTLEX-US). La version française utilise Lexique 3.83 (New et al., fréquences de films, échelle Zipf) ; longueur et fréquence sont retirées avant que les listes rapide et lente soient classées ; les millisecondes imprimées sont toujours les brutes.</p><p>Votre VAD composite est pondéré par direction et mesure l’alignement avec le lexique, pas l’affect ressenti. Le VAD SÉPARÉ, les valeurs moyennes des mots que vous avez affirmés contre celles des mots que vous avez refusés, est la forme de l’affect et le nombre premier.</p>`},
+{q:"Qu’est-ce que VAD, et d’où viennent les valeurs des mots?",a:`<p>VAD décrit l’émotion sur trois axes : <strong>Valence</strong> (positif ou négatif), <strong>Activation</strong> (intensité), <strong>Dominance</strong> (sentiment de contrôle). La joie est positive, activée, dominante ; la peur est négative, activée, sans contrôle ; le calme est positif, peu activé, dominant. Le modèle vient de Mehrabian &amp; Russell (1974) et du circumplex de Russell (1980), et c’est l’un des cadres les plus établis en sciences affectives.</p><p>La plupart des mots du bassin portent des valeurs VAD tirées des normes de <strong>Warriner, Kuperman &amp; Brysbaert (2013)</strong> : les notes moyennes d’une foule, sur une échelle de 1 à 9. Elles sont gardées dans le fichier telles que publiées et placées sur l’échelle de 0 à 1 de l’instrument au moment de la lecture : le milieu de leur échelle, 5, vaut 0,5, et un mot compte comme nettement négatif ou nettement positif quand la foule l’a placé à un point entier de ce milieu. Dans cette version française, les mots sont des traductions du bassin anglais et portent la valeur du mot anglais qu’ils traduisent (une approximation pour les mots sans traduction directe) ; les normes affectives françaises (FAN, Monnier &amp; Syssau, 2014) ne sont pas encore intégrées. Soixante-treize mots du bassin n’ont pas été notés dans ces normes ; leurs valeurs sont les estimations du projet, marquées ~ partout où une liste dépend de la valeur de majorité : les listes de mots et les conflits de la session, la liste contre la majorité, et le cadre du fichier de calibration. Les listes construites seulement sur vos propres réponses (ce que vous affirmez, refusez ou sur quoi vous vous arrêtez) n’utilisent pas la valeur de majorité, donc elles ne portent pas de marque. Les jugements de la baseline au niveau du mot (ce qui va contre la majorité, les inversions, ce que la valence d’une région prédit) utilisent les valeurs d’aujourd’hui sur tout votre historique (les versions précédentes utilisaient le NRC VAD Lexicon jusqu’en décembre 2026 ; chaque session garde l’empreinte des valeurs sous lesquelles elle a été enregistrée) ; les moyennes VAD enregistrées avec chaque session passée ont été calculées avec les valeurs de leur époque et ne sont pas recalculées.</p><p>La version anglaise corrige aussi la fréquence de chaque mot dans la langue courante (SUBTLEX-US). La version française utilise Lexique 3.83 (New et al., fréquences de films, échelle Zipf) ; longueur et fréquence sont retirées avant que les listes rapide et lente soient classées ; les millisecondes imprimées sont toujours les brutes.</p><p>À côté de chaque session enregistrée, l’écran montre la part des mots auxquels vous avez répondu oui. Les versions précédentes y montraient un VAD composite. Sur de vraies sessions, ce composite suivait presque exactement la part de oui, et il bougeait à peine quand tous les mots recevaient la même valeur neutre : il disait donc peu de chose sur les mots eux-mêmes. Il est toujours écrit dans les exports, pour que les anciennes sessions restent comparables. Le VAD SÉPARÉ, les valeurs moyennes des mots que vous avez affirmés contre celles des mots que vous avez refusés, est la forme de l’affect et le nombre premier.</p>`},
 {q:"Sur quoi V3KTOR est-il construit?",a:`<p>Une vingtaine de travaux publiés, de deux sortes, et aucun d’une troisième.</p><p><strong>Utilisés directement, comme données ou comme formule :</strong> les normes affectives de Warriner, Kuperman &amp; Brysbaert (2013) pour la valeur de majorité de chaque mot ; le modèle plaisir–activation–dominance (Mehrabian &amp; Russell, 1974 ; Russell, 1980) ; EZ-diffusion (Wagenmakers, van der Maas &amp; Grasman, 2007) ; la théorie de la détection du signal (Green &amp; Swets, 1966 ; Hautus, 1995) ; le kappa de Cohen (1960) ; l’échantillonnage pondéré sans remise (Efraimidis &amp; Spirakis, 2006) ; la règle d’écart absolu médian pour les valeurs aberrantes (Hampel, 1974 ; Leys et al., 2013) ; l’approximation de la normale inverse d’Abramowitz &amp; Stegun (1964). La version anglaise utilise aussi SUBTLEX-US (Brysbaert &amp; New, 2009) pour la fréquence des mots ; la version française utilise Lexique 3.83 (New, Pallier, Brysbaert &amp; Ferrand, 2004).</p><p><strong>Résultats auxquels la conception répond :</strong> les effets de longueur et de fréquence en décision lexicale (Balota et al., 2007 ; New et al., 2006), raison pour laquelle le temps de lecture est retiré avant qu’un mot soit appelé rapide ; l’IAT et ses critiques de fidélité (Greenwald, McGhee &amp; Schwartz, 1998 ; Lane et al., 2007), raison pour laquelle les pouces sont mesurés et l’accord corrigé du hasard ; l’amorçage affectif (Fazio et al., 1986 ; Klauer &amp; Musch, 2003), raison pour laquelle la séquence est mesurée plutôt qu’éliminée par la conception ; le ralentissement post-erreur (Rabbitt, 1966 ; Dutilh et al., 2012) ; la vigilance automatique aux mots négatifs (Estes &amp; Adelman, 2008 ; Larsen et al., 2008) ; les effets séquentiels dans les tâches à deux choix (Kirby, 1976 ; Soetens et al., 1985) ; l’amorçage par répétition (Scarborough et al., 1977) ; le stress aigu et le style de décision (Starcke &amp; Brand, 2012 ; Hales et al., 2016) ; la stabilité des traits à l’âge adulte (McCrae &amp; Costa, 1994 ; Roberts &amp; DelVecchio, 2000 ; Vecchione et al., 2016) ; la précision du temps sur le web et les écrans tactiles (Pronk et al., 2020 ; Anwyl-Irvine et al., 2021) ; la pratique courante des intervalles variables (Luce, 1986) ; le lien luminosité–valence (Meier, Robinson &amp; Clore, 2004 ; Meier, Fetterman &amp; Robinson, 2015 ; Lakens, Semin &amp; Foroni, 2012) et la correspondance constante (Schneider &amp; Shiffrin, 1977), raison pour laquelle le côté négatif est sombre, le côté positif clair, et que les deux ne s’échangent jamais ; et les asymétries de main et d’hémisphère dans le temps de réaction (Poffenberger, 1912 ; Marzi et al., 1991 ; Johnstone &amp; Carey, 2016), raison pour laquelle chaque pouce est chronométré avant les mots.</p><p><strong>Études de l’ensemble : aucune.</strong> Chaque pièce est utilisée telle que publiée, pour un usage proche de celui pour lequel elle a été publiée. Personne n’a testé si elles se combinent, pour une personne, sur des mois, sur un téléphone, en une carte qui tient. C’est ça l’expérience, et chaque fichier que l’app produit porte sa propre ligne de statut pour que le lecteur sache où elle en est.</p>`},
 {q:"Quel est le fondement scientifique de la mesure?",a:`<p>Le temps de réponse comme signal d’automaticité émotionnelle s’appuie sur la recherche en décision lexicale (Balota et al., 2007) et le paradigme IAT (Greenwald, McGhee &amp; Schwartz, 1998) : une réponse sous 500–700 ms reflète un traitement automatique plutôt que délibéré. Ces chiffres sont mesurés depuis l’instant où un mot apparaît. V3KTOR démarre son horloge une fois que le mot a fini d’apparaître en fondu, environ 150 ms plus tard, donc ses millisecondes courent environ 150 ms plus court que des temps mesurés depuis l’apparition ; ses propres bandes rapide et lente sont des fractions de votre fenêtre calibrée, pas ces chiffres publiés.</p><p>Le minutage est lu à travers deux modèles standards de la décision. Le <strong>modèle EZ-diffusion</strong> (Wagenmakers, van der Maas &amp; Grasman, 2007) sépare la netteté avec laquelle la preuve est arrivée (dérive) de ce que vous avez exigé avant de trancher (seuil) et du simple temps de lecture et de mouvement (hors décision). La <strong>théorie de la détection du signal</strong> sépare la netteté avec laquelle vous distinguez mots positifs et négatifs (d′) de votre penchant vers le oui (c). Les deux sont calculés deux fois : contre la valence de la majorité pour chaque mot, et, une fois que votre baseline a fixé 20 mots, contre votre propre direction pour eux. Net contre votre propre carte mais pas contre la majorité, c’est net mais différent ; flou contre les deux, c’est flou aujourd’hui. Le ralentissement post-conflit et l’entraînement sont les effets séquentiels à deux choix connus depuis les années 1960.</p><p>Ce qui est emprunté : la mesure, le lexique, les modèles de décision, utilisés tels que publiés. Ce que V3KTOR ajoute, c’est l’assemblage pour une personne dans le temps : une baseline normalisée pour l’exposition et pour votre propre vitesse, l’écart récit-réflexe, la calibration à travers les blocs, et une passation construite pour qu’une IA puisse lire le résultat sans en inventer un. V3KTOR n’est pas un outil clinique.</p>`},
 {q:"Pourquoi le côté négatif est-il sombre et le côté positif clair?",a:`<p>Parce que l’esprit les classe déjà ainsi. Le sombre se lit comme mauvais et le clair comme bon, automatiquement : les gens trient les mots positifs plus vite quand ils sont imprimés en blanc et les mots négatifs plus vite en noir, et plus lentement quand la couleur et le sens se contredisent (Meier, Robinson &amp; Clore, 2004 ; répliqué sur un grand échantillon par Meier, Fetterman &amp; Robinson, 2015). Le lien tient au contraste : le blanc se lit comme bon surtout quand le noir est là pour le faire ressortir (Lakens, Semin &amp; Foroni, 2012), et l’écran divisé garde les deux en vue à chaque mot.</p><p>La correspondance est donc congruente dès le premier appui, quelle que soit la main avec laquelle vous écrivez : le côté clair pour oui, le côté sombre pour non. Chaque mot est dessiné moitié clair, moitié sombre de part et d’autre de la séparation, donc aucun mot n’a d’avantage de couleur sur un autre.</p><p>Les côtés ne s’échangent jamais. Une réponse tenue au même côté à chaque fois, c’est ainsi qu’elle devient automatique (Schneider &amp; Shiffrin, 1977) ; échanger mettrait une étape de traduction devant chaque réponse. La traction des couleurs et du côté est la même sur chaque mot de chaque session, donc elle accélère l’apprentissage de la correspondance sans incliner aucune comparaison que fait la carte, qui sont toutes vous contre vous-même.</p>`},
@@ -3139,23 +3143,22 @@ function buildSessionMoodCompare(){
   el.classList.remove('show');
   el.innerHTML='';
   const cur=_lastSessionData;
-  if(!cur||!cur.mood||!cur.vad||cur.vad.length!==3)return;
+  const curY=yesPct(cur);
+  if(!cur||!cur.mood||curY==null)return;
   const sessions=loadSessions();
-  const others=sessions.filter(s=>s.ts!==cur.ts&&s.mood===cur.mood&&s.vad&&s.vad.length===3);
+  const others=sessions.filter(s=>s.ts!==cur.ts&&s.mood===cur.mood&&yesPct(s)!=null);
   if(others.length<2)return;
   const mean=arr=>arr.reduce((a,b)=>a+b,0)/arr.length;
-  const avgV=Math.round(mean(others.map(s=>s.vad[0])));
-  const avgA=Math.round(mean(others.map(s=>s.vad[1])));
-  const avgD=Math.round(mean(others.map(s=>s.vad[2])));
-  const dv=cur.vad[0]-avgV, da=cur.vad[1]-avgA, dd=cur.vad[2]-avgD;
+  const avgY=Math.round(mean(others.map(yesPct)));
+  const dy=curY-avgY;
   const classOf=(diff)=>{if(diff>=5)return ' delta-pos';if(diff<=-5)return ' delta-neg';return '';};
   const fmtDelta=(diff)=>{if(diff>0)return `+${diff}`;if(diff<0)return `${diff}`;return '±0';};
-  const cellNow=(label,val,delta)=>`<span class="smc-cell${classOf(delta)}">${label} ${val} (${fmtDelta(delta)})</span>`;
-  const cellAvg=(label,val)=>`<span class="smc-cell">${label} ${val}</span>`;
+  const cellNow=(label,val,delta)=>`<span class="smc-cell${classOf(delta)}">${label} ${val}% (${fmtDelta(delta)})</span>`;
+  const cellAvg=(label,val)=>`<span class="smc-cell">${label} ${val}%</span>`;
   el.innerHTML=
-    `<div class="smc-head">À l’arrivée : ${esc(cur.mood.toUpperCase())} · VAD composite · comparé à ${others.length} session${others.length>1?'s':''}</div>`+
-    `<div class="smc-row smc-now"><span class="smc-label">Aujourd’hui</span>${cellNow('V',cur.vad[0],dv)}${cellNow('A',cur.vad[1],da)}${cellNow('D',cur.vad[2],dd)}</div>`+
-    `<div class="smc-row"><span class="smc-label">Moy. ${cur.mood}</span>${cellAvg('V',avgV)}${cellAvg('A',avgA)}${cellAvg('D',avgD)}</div>`;
+    `<div class="smc-head">À l’arrivée : ${esc(cur.mood.toUpperCase())} · part de oui · comparé à ${others.length} session${others.length>1?'s':''}</div>`+
+    `<div class="smc-row smc-now"><span class="smc-label">Aujourd’hui</span>${cellNow(YES_LBL,curY,dy)}</div>`+
+    `<div class="smc-row"><span class="smc-label">Moy. ${cur.mood}</span>${cellAvg(YES_LBL,avgY)}</div>`;
   el.classList.add('show');
 }
 function copyForAI(silent){
@@ -3437,7 +3440,8 @@ function computeMoodVAD(sessions){
   const buckets={};
   sessions.forEach(s=>{
     if(!s.mood||!s.vad||s.vad.length!==3)return;
-    if(!buckets[s.mood])buckets[s.mood]={vs:[],as:[],ds:[]};
+    if(!buckets[s.mood])buckets[s.mood]={vs:[],as:[],ds:[],ys:[]};
+    {const y=yesPct(s);if(y!=null)buckets[s.mood].ys.push(y);}
     buckets[s.mood].vs.push(s.vad[0]);
     buckets[s.mood].as.push(s.vad[1]);
     buckets[s.mood].ds.push(s.vad[2]);
@@ -3456,7 +3460,9 @@ function computeMoodVAD(sessions){
       mood,
       n,
       vad:[Math.round(mean(b.vs)),Math.round(mean(b.as)),Math.round(mean(b.ds))],
-      sd:n>=2?[Math.round(sd(b.vs)),Math.round(sd(b.as)),Math.round(sd(b.ds))]:null
+      sd:n>=2?[Math.round(sd(b.vs)),Math.round(sd(b.as)),Math.round(sd(b.ds))]:null,
+      yes:b.ys.length?Math.round(mean(b.ys)):null,
+      yesSd:b.ys.length>=2?Math.round(sd(b.ys)):null
     };
   }).sort((a,b)=>b.n-a.n);
   return moods.length?moods:null;
@@ -3470,26 +3476,23 @@ function buildMoodSection(sessions,racine){
   if(!moods||!moods.length)return;
   const totalTagged=moods.reduce((sum,m)=>sum+m.n,0);
   if(totalTagged<2)return;
-  const baseline=racine&&racine.vad?racine.vad:null;
-  const baselineRow=baseline?`<div class="racine-mood-row racine-mood-row-baseline"><div class="rm-head"><span class="rm-mood">Toutes les sessions</span><span class="rm-n">${racine.sessionCount}×</span></div><div class="rm-data"><span class="rm-cell">V ${baseline[0]}</span><span class="rm-cell">A ${baseline[1]}</span><span class="rm-cell">D ${baseline[2]}</span></div></div>`:'';
+  const allY=(sessions||[]).map(yesPct).filter(y=>y!=null);
+  const baseline=allY.length?Math.round(allY.reduce((t,y)=>t+y,0)/allY.length):null;
+  const baselineRow=baseline!=null?`<div class="racine-mood-row racine-mood-row-baseline"><div class="rm-head"><span class="rm-mood">Toutes les sessions</span><span class="rm-n">${allY.length}×</span></div><div class="rm-data"><span class="rm-cell">${YES_LBL} ${baseline}%</span></div></div>`:'';
   const classOf=(diff)=>{if(diff>=5)return ' delta-pos';if(diff<=-5)return ' delta-neg';return '';};
   const fmtDelta=(diff)=>{if(diff>0)return `+${diff}`;if(diff<0)return `${diff}`;return '±0';};
-  const cell=(label,val,sdVal,delta)=>{
-    const sdStr=(sdVal!==null&&sdVal!==undefined)?` ±${sdVal}`:'';
-    const dStr=baseline?` (${fmtDelta(delta)})`:'';
-    return `<span class="rm-cell${classOf(delta)}">${label} ${val}${sdStr}${dStr}</span>`;
-  };
   const rows=moods.map(m=>{
     const dim=m.n===1?' is-single':'';
-    const dv=baseline?m.vad[0]-baseline[0]:0;
-    const da=baseline?m.vad[1]-baseline[1]:0;
-    const dd=baseline?m.vad[2]-baseline[2]:0;
-    return `<div class="racine-mood-row${dim}"><div class="rm-head"><span class="rm-mood">${esc(m.mood)}</span><span class="rm-n">${m.n}×</span></div><div class="rm-data">${cell('V',m.vad[0],m.sd?m.sd[0]:null,dv)}${cell('A',m.vad[1],m.sd?m.sd[1]:null,da)}${cell('D',m.vad[2],m.sd?m.sd[2]:null,dd)}</div></div>`;
+    if(m.yes==null)return `<div class="racine-mood-row${dim}"><div class="rm-head"><span class="rm-mood">${esc(m.mood)}</span><span class="rm-n">${m.n}×</span></div><div class="rm-data"><span class="rm-cell">${YES_LBL} —</span></div></div>`;
+    const dy=baseline!=null?m.yes-baseline:0;
+    const sdStr=m.yesSd!=null?` ±${m.yesSd}`:'';
+    const dStr=baseline!=null?` (${fmtDelta(dy)})`:'';
+    return `<div class="racine-mood-row${dim}"><div class="rm-head"><span class="rm-mood">${esc(m.mood)}</span><span class="rm-n">${m.n}×</span></div><div class="rm-data"><span class="rm-cell${classOf(dy)}">${YES_LBL} ${m.yes}%${sdStr}${dStr}</span></div></div>`;
   }).join('');
   el.innerHTML=
     `<div class="racine-mood-heading">CE AVEC QUOI VOUS ARRIVEZ</div>`+
-    `<div class="racine-mood-explainer">Votre profil VAD composite selon l’humeur déclarée avant chaque session. L’écart entre ce que vous dites en arrivant et ce que votre réflexe montre réellement — c’est ce qui remonte ici.</div>`+
-    `<div class="racine-mood-key">±N = écart-type sur les sessions de cette humeur. (±N) = écart au composite global.</div>`+
+    `<div class="racine-mood-explainer">La part de vos réponses qui sont des oui, selon l’humeur déclarée avant chaque session. Une ligne qui s’écarte des autres est une humeur où vous avez dit oui à plus de mots, ou à moins.</div>`+
+    `<div class="racine-mood-key">±N = écart-type sur les sessions de cette humeur. (±N) = écart avec l’ensemble des sessions.</div>`+
     baselineRow+rows;
   el.classList.add('show');
 }

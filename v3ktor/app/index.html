@@ -46,7 +46,7 @@ whose source states no licence. See DATA-SOURCES.md.
 -->
 <html lang="en">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 9b72759 (v3ktor_eng.html); edit it there, then rebuild. VER='1.2+9b72759' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 9b485d9 (v3ktor_eng.html); edit it there, then rebuild. VER='1.2.1+9b485d9' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
      there; anywhere else (v3ktor.org builds its copy from this file) the line does nothing. -->
@@ -1146,7 +1146,7 @@ function scoreResponse(r,targetDir){
 function isConflict(dir,w){if(!dir)return false;return (dir==='pos'&&w[1]<0.35)||(dir==='neg'&&w[1]>0.65);}
 const SK='tc_settings_v3';
 // Build identity. Every export carries this line so a session can always be traced to the build and pool that made it.
-const APP_VERSION='1.2';const BUILD_DATE='2026-12-08';const LEXICON_ID='Warriner 2013';const FREQ_ID='SUBTLEX-US';
+const APP_VERSION='1.2.1';const BUILD_DATE='2026-12-09';const LEXICON_ID='Warriner 2013';const FREQ_ID='SUBTLEX-US';
 const DOI_METHOD='10.5281/zenodo.20277360',DOI_FORMAT='10.5281/zenodo.20277659',DOI_SOFTWARE='10.5281/zenodo.20277820';
 let _POOL_HASH=null;
 function poolHash(){if(_POOL_HASH)return _POOL_HASH;let h=2166136261;const str=POOL.map(w=>w[0]+':'+w[1]+':'+w[2]+':'+w[3]+':'+w[4]).join('|');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}_POOL_HASH=h.toString(16).padStart(8,'0');return _POOL_HASH;}
@@ -1605,7 +1605,8 @@ function bodySplit(sessions){
   const side=list=>{let n=0,held=0;const by={};
     list.forEach(s=>{const mr=misreadSet(s.ts);s.resp.forEach(r=>{const w=r[0];if(!Object.prototype.hasOwnProperty.call(maj,w)||mr.has(w))return;n++;const h=(r[1]?1:0)===maj[w];if(h)held++;const b=by[w]||(by[w]={n:0,held:0});b.n++;if(h)b.held++;});});
     const v=list.filter(s=>Array.isArray(s.vad)&&s.vad.length===3),mean=i=>Math.round(v.reduce((t,s)=>t+s.vad[i],0)/v.length);
-    return{sessions:list.length,n,held,pct:n?Math.round(100*held/n):null,vad:v.length?[mean(0),mean(1),mean(2)]:null,rt:med(list.filter(s=>typeof s.rt==='number').map(s=>s.rt)),by};};
+    const ys=list.map(yesPct).filter(y=>y!=null);
+    return{sessions:list.length,n,held,pct:n?Math.round(100*held/n):null,vad:v.length?[mean(0),mean(1),mean(2)]:null,yes:ys.length?Math.round(ys.reduce((t,y)=>t+y,0)/ys.length):null,rt:med(list.filter(s=>typeof s.rt==='number').map(s=>s.rt)),by};};
   const out=[];
   ['short','caf','alc','crash'].forEach(id=>{
     const A=[],B=[];ss.forEach(s=>{const c=bodyConds(s.ts)[id];if(c===true)A.push(s);else if(c===false)B.push(s);});
@@ -1620,7 +1621,7 @@ function bodySplit(sessions){
 function buildBodySection(sessions){
   const el=document.getElementById('racine-body');if(!el)return;el.classList.remove('show');el.innerHTML='';
   const sp=bodySplit(sessions);if(!sp)return;
-  const cells=x=>`<span class="rm-cell">${BT.held} ${x.pct!=null?x.pct+'%':'—'}</span>${x.vad?`<span class="rm-cell">V ${x.vad[0]} · A ${x.vad[1]} · D ${x.vad[2]}</span>`:''}${x.rt!=null?`<span class="rm-cell">${x.rt} ms</span>`:''}`;
+  const cells=x=>`<span class="rm-cell">${BT.held} ${x.pct!=null?x.pct+'%':'—'}</span>${x.yes!=null?`<span class="rm-cell">${YES_LBL} ${x.yes}%</span>`:''}${x.rt!=null?`<span class="rm-cell">${x.rt} ms</span>`:''}`;
   const row=(name,x,base)=>`<div class="racine-mood-row${base?' racine-mood-row-baseline':''}"><div class="rm-head"><span class="rm-mood">${esc(name)}</span><span class="rm-n">${x.sessions}×</span></div><div class="rm-data">${cells(x)}</div></div>`;
   const rows=sp.map(c=>{const nm=BT.cond[c.id];
     if(!c.ready)return`<div class="racine-mood-key">${esc(BT.wait(nm[0],c.a,c.b))}</div>`;
@@ -1856,6 +1857,9 @@ function buildExport(session){
   ].filter(x=>x!==null).join('\n');
 }
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+// Share of yes answers in a saved session, 0 to 100; null when the session carries no counts.
+function yesPct(s){if(!s)return null;const p=Number(s.pos),n=Number(s.neg);return(p>=0&&n>=0&&p+n>0)?Math.round(100*p/(p+n)):null;}
+const YES_LBL='Yes';
 let expandedIdx=-1;
 function populateLogView(){const sessions=loadSessions();const list=document.getElementById('saved-list');const clr=document.getElementById('saved-clear');if(!CFG.privacy){list.innerHTML='<div class="no-sessions">Local storage is disabled.<br>Enable it in settings to save your sessions.</div>';clr.style.display='none';}else if(!sessions.length){list.innerHTML='<div class="no-sessions">No saved sessions</div>';clr.style.display='none';}else{list.innerHTML=bodyOfferHTML()+sessions.map((x,i)=>buildRow(x,i)).join('');clr.style.display='block';}const rs=document.getElementById('saved-restore');if(rs){let hasBak=false;try{hasBak=CFG.privacy&&JSON.parse(localStorage.getItem(LS_BAK)||'[]').length>0;}catch(e){}rs.style.display=hasBak?'block':'none';}}
 function buildRow(x,i){
@@ -1866,14 +1870,14 @@ function buildRow(x,i){
   const cw=x.cflWords?x.cflWords.map(w=>`${esc(w.word)}(${w.dir==='pos'?'▶':'◄'})`).join(' · '):'';
   const fw=x.fastWords?x.fastWords.map(w=>`${esc(w.word)}(${w.rt}ms)`).join(' · '):'';
   const pre=x.preTap&&x.preTap.length?x.preTap.map(w=>`${esc(w.word)}(${w.rt}ms)`).join(' · '):'';
-  return`<div class="hi" role="button" tabindex="0" onclick="toggleRow(${i})"><div class="hi-l"><div class="hi-date">${fmtDate(x.ts)} · ${fmtLocal(x.ts).slice(11)}${x.mood?` · ${esc(x.mood.toUpperCase())}`:''}${x.mode==='pressure'?'<span class="hi-tag">PRESSURE</span>':''}</div><div class="hi-vad">V${x.vad[0]}% · A${x.vad[1]}% · D${x.vad[2]}%</div></div><div style="display:flex;align-items:center;gap:12px"><div class="hi-stats">${x.n} words · ${x.rt}ms</div><div class="hi-expand" id="hi-arrow-${i}">›</div></div></div><div class="hi-detail" id="hi-detail-${i}">${pw?`<div class="hi-detail-section">POSITIVE WORDS</div><div class="hi-detail-words">${pw}</div>`:''}${nw?`<div class="hi-detail-section">NEGATIVE WORDS</div><div class="hi-detail-words">${nw}</div>`:''}${cw?`<div class="hi-detail-section">CONFLICTS</div><div class="hi-detail-cfl">${cw}</div>`:''}${fw?`<div class="hi-detail-section">FASTEST</div><div class="hi-detail-words">${fw}</div>`:''}${pre?`<div class="hi-detail-section">PRE-TAP (excluded)</div><div class="hi-detail-words">${pre}</div>`:''}${x.note?`<div class="hi-detail-section">NOTE</div><div class="hi-detail-words">${esc(x.note)}</div>`:''}${x.pivot?`<div class="hi-detail-section">PIVOT</div><div class="hi-detail-cfl">${esc(x.pivot)} → ${x.pivotRes==='pos'?'accepted':'held at distance'}</div>`:''}${bodyRowHTML(x.ts)}<button class="copy-btn" onclick="copyRow(${i},event)">COPY FOR AI</button><div class="copy-confirm" id="copy-ok-${i}">Copied to clipboard ✓</div><button class="del-btn" onclick="deleteRow(${i},event)">DELETE THIS SESSION</button></div>`;}
+  return`<div class="hi" role="button" tabindex="0" onclick="toggleRow(${i})"><div class="hi-l"><div class="hi-date">${fmtDate(x.ts)} · ${fmtLocal(x.ts).slice(11)}${x.mood?` · ${esc(x.mood.toUpperCase())}`:''}${x.mode==='pressure'?'<span class="hi-tag">PRESSURE</span>':''}</div><div class="hi-vad">${yesPct(x)!=null?`${YES_LBL} ${yesPct(x)}%`:''}</div></div><div style="display:flex;align-items:center;gap:12px"><div class="hi-stats">${x.n} words · ${x.rt}ms</div><div class="hi-expand" id="hi-arrow-${i}">›</div></div></div><div class="hi-detail" id="hi-detail-${i}">${pw?`<div class="hi-detail-section">POSITIVE WORDS</div><div class="hi-detail-words">${pw}</div>`:''}${nw?`<div class="hi-detail-section">NEGATIVE WORDS</div><div class="hi-detail-words">${nw}</div>`:''}${cw?`<div class="hi-detail-section">CONFLICTS</div><div class="hi-detail-cfl">${cw}</div>`:''}${fw?`<div class="hi-detail-section">FASTEST</div><div class="hi-detail-words">${fw}</div>`:''}${pre?`<div class="hi-detail-section">PRE-TAP (excluded)</div><div class="hi-detail-words">${pre}</div>`:''}${x.note?`<div class="hi-detail-section">NOTE</div><div class="hi-detail-words">${esc(x.note)}</div>`:''}${x.pivot?`<div class="hi-detail-section">PIVOT</div><div class="hi-detail-cfl">${esc(x.pivot)} → ${x.pivotRes==='pos'?'accepted':'held at distance'}</div>`:''}${bodyRowHTML(x.ts)}<button class="copy-btn" onclick="copyRow(${i},event)">COPY FOR AI</button><div class="copy-confirm" id="copy-ok-${i}">Copied to clipboard ✓</div><button class="del-btn" onclick="deleteRow(${i},event)">DELETE THIS SESSION</button></div>`;}
 async function deleteRow(i,e){
   if(e&&e.stopPropagation)e.stopPropagation();
   const sessions=loadSessions();
   if(!sessions[i])return;
   const x=sessions[i];
-  const _v=Array.isArray(x.vad)?x.vad:[0,0,0];
-  const label=`${fmtDate(x.ts)} · V${_v[0]}% A${_v[1]}% D${_v[2]}%`;
+  const _y=yesPct(x);
+  const label=`${fmtDate(x.ts)} · ${fmtLocal(x.ts).slice(11)}${_y!=null?` · ${YES_LBL} ${_y}%`:''}`;
   if(!(await v3kConfirm('DELETE SESSION',`${label}\n\nThis cannot be undone.`)))return;
   const cur=loadSessions();
   const j=cur.findIndex(s=>s.ts===x.ts);
@@ -1968,7 +1972,7 @@ const FAQ_ITEMS=[
 {q:"What is PRESSURE MODE?",a:`<p>A second engine, switched on in settings, that behaves the way the first version of V3KTOR did: it chases whatever you react to quickly, serves the next word from the same cluster with no spacing and a looser cap (its queue can hold up to 60% of the session, against 30% in standard mode), lets pivot words repeat, and pushes a dark word after three light ones. Same words, same window, same timing corrections. Only the engine changes.</p><p>Sessions run this way are tagged PRESSURE in the log, say so at the top of their export, and are kept out of the baseline and calibration. They exist to be compared against standard sessions: the standard engine measures your floor, what you affirm and refuse with nothing pushing; the pressure engine measures what changes when something is.</p><p>Early observation, from one person and a few paired sessions, so a hypothesis and not a finding: under pressure, dark words were refused more often and the ones still affirmed took longer, with caution measurably up. Other terms (slowing after a conflict, streaks) did not hold on the second pair. And a caution on the whole comparison: the pressure engine serves almost every word by rule, so part of any difference is where the words were placed rather than how the person answered. Every served word now carries the reason it was served, so that can be separated. If a signature survives many pairs, on cold words, it becomes a third layer: a state term laid over the baseline.</p><p>Built last for a reason: you cannot measure how pressure moves a map you do not yet have. Run standard sessions until calibration reads stable first. To compare fairly, run one of each in the same sitting with the same check-in and swap which goes first each time.</p>`},
 {q:"What does the gap between story and reflex mean?",a:`<p>Declared state is the story. Measured reflex is the territory. Each session prints both; the baseline prints the average gap and its sign.</p><p>Short divergence from your baseline is weather: stress, poor sleep, a story you are holding against your own reflex, caffeine. Sustained divergence is movement: a transition, a change in what you value. The instrument cannot tell the two apart from one session, and does not try. Calibration is what tells them apart, by asking whether the next block of sittings agrees with the last one. A session that reads far from your map is a flag to look at, not a verdict.</p>`},
 {h:"THE SCIENCE"},
-{q:"What is VAD, and where do the word values come from?",a:`<p>VAD describes emotion on three axes: <strong>Valence</strong> (positive or negative), <strong>Arousal</strong> (intensity), <strong>Dominance</strong> (sense of control). Joy is positive, aroused, dominant; fear is negative, aroused, without control; calm is positive, low-arousal, dominant. The model comes from Mehrabian &amp; Russell (1974) and Russell's circumplex (1980) and is one of the most established frameworks in affective science.</p><p>Most words in the pool carry VAD values from the norms of <strong>Warriner, Kuperman &amp; Brysbaert (2013)</strong>: the mean ratings of a crowd, on a scale of 1 to 9. They are kept in the file exactly as published and placed on the instrument's 0–1 scale when read: the midpoint of their scale, 5, sits at 0.5, and a word counts as clearly negative or clearly positive when the crowd put it a full point from that midpoint. Seventy-three pool words were not rated in those norms; their values are the project's own estimates, marked ~ wherever a list depends on the crowd value: the session's word lists and conflicts, the against-the-crowd list, and the calibration file's frame. Lists built only on your own answers (what you affirm, refuse or stop on) don't use the crowd value, so they carry no mark. Earlier versions of V3KTOR used estimated values throughout, then the NRC VAD Lexicon until December 2026; each session's record carries the stamp of the values it was recorded under. The baseline's word-level judgements (what goes against the crowd, the inversions, what a region's valence predicts) use today's values across your whole history; the VAD averages stored with each past session were computed with the values of their day and are not recomputed.</p><p>Each word also carries its frequency in everyday language (SUBTLEX-US, Brysbaert &amp; New 2009, on the Zipf scale). Common words are read faster and long words slower whatever they mean, so every fast and slow list is ranked on time with those two effects removed; the milliseconds printed are always the raw ones.</p><p>Your composite VAD is direction-weighted and measures alignment with the lexicon, not felt affect. The SPLIT VAD, the average values of the words you affirmed against the words you refused, is the affect shape and is the primary number.</p>`},
+{q:"What is VAD, and where do the word values come from?",a:`<p>VAD describes emotion on three axes: <strong>Valence</strong> (positive or negative), <strong>Arousal</strong> (intensity), <strong>Dominance</strong> (sense of control). Joy is positive, aroused, dominant; fear is negative, aroused, without control; calm is positive, low-arousal, dominant. The model comes from Mehrabian &amp; Russell (1974) and Russell's circumplex (1980) and is one of the most established frameworks in affective science.</p><p>Most words in the pool carry VAD values from the norms of <strong>Warriner, Kuperman &amp; Brysbaert (2013)</strong>: the mean ratings of a crowd, on a scale of 1 to 9. They are kept in the file exactly as published and placed on the instrument's 0–1 scale when read: the midpoint of their scale, 5, sits at 0.5, and a word counts as clearly negative or clearly positive when the crowd put it a full point from that midpoint. Seventy-three pool words were not rated in those norms; their values are the project's own estimates, marked ~ wherever a list depends on the crowd value: the session's word lists and conflicts, the against-the-crowd list, and the calibration file's frame. Lists built only on your own answers (what you affirm, refuse or stop on) don't use the crowd value, so they carry no mark. Earlier versions of V3KTOR used estimated values throughout, then the NRC VAD Lexicon until December 2026; each session's record carries the stamp of the values it was recorded under. The baseline's word-level judgements (what goes against the crowd, the inversions, what a region's valence predicts) use today's values across your whole history; the VAD averages stored with each past session were computed with the values of their day and are not recomputed.</p><p>Each word also carries its frequency in everyday language (SUBTLEX-US, Brysbaert &amp; New 2009, on the Zipf scale). Common words are read faster and long words slower whatever they mean, so every fast and slow list is ranked on time with those two effects removed; the milliseconds printed are always the raw ones.</p><p>Next to each saved session, the screen shows the share of words you answered yes to. Earlier versions showed a composite VAD there. On real sessions that composite followed the share of yes almost exactly, and it barely moved when every word was given the same neutral value, so it said little about the words themselves. It is still written to the exports, so older sessions stay comparable. The SPLIT VAD, the average values of the words you affirmed against the words you refused, is the affect shape and is the primary number.</p>`},
 {q:"What is V3KTOR built on?",a:`<p>About twenty pieces of published work, in two kinds, and none of a third.</p><p><strong>Used directly, as data or formula:</strong> the affective norms of Warriner, Kuperman &amp; Brysbaert (2013) for each word's crowd value; SUBTLEX-US (Brysbaert &amp; New, 2009) for word frequency; the pleasure–arousal–dominance model (Mehrabian &amp; Russell, 1974; Russell, 1980); EZ-diffusion (Wagenmakers, van der Maas &amp; Grasman, 2007); signal detection theory (Green &amp; Swets, 1966; Hautus, 1995); Cohen's kappa (1960); weighted sampling without replacement (Efraimidis &amp; Spirakis, 2006); the median-absolute-deviation outlier rule (Hampel, 1974; Leys et al., 2013); the Abramowitz &amp; Stegun (1964) inverse-normal approximation.</p><p><strong>Findings the design answers to:</strong> length and frequency effects in lexical decision (Balota et al., 2007; New et al., 2006), which is why reading time is removed before a word is called fast; the IAT and its retest critiques (Greenwald, McGhee &amp; Schwartz, 1998; Lane et al., 2007), which is why the thumbs are measured and agreement is chance-corrected; affective priming (Fazio et al., 1986; Klauer &amp; Musch, 2003), which is why sequence is measured rather than designed away; post-error slowing (Rabbitt, 1966; Dutilh et al., 2012); automatic vigilance to negative words (Estes &amp; Adelman, 2008; Larsen et al., 2008); sequential effects in two-choice tasks (Kirby, 1976; Soetens et al., 1985); repetition priming (Scarborough et al., 1977); acute stress and decision style (Starcke &amp; Brand, 2012; Hales et al., 2016); adult trait stability (McCrae &amp; Costa, 1994; Roberts &amp; DelVecchio, 2000; Vecchione et al., 2016); timing precision on the web and on touchscreens (Pronk et al., 2020; Anwyl-Irvine et al., 2021); the standard practice of jittered intervals (Luce, 1986); the brightness–valence link (Meier, Robinson &amp; Clore, 2004; Meier, Fetterman &amp; Robinson, 2015; Lakens, Semin &amp; Foroni, 2012) and consistent mapping (Schneider &amp; Shiffrin, 1977), which is why the negative side is dark, the positive side light, and the two never swap; and hand and hemisphere asymmetries in reaction time (Poffenberger, 1912; Marzi et al., 1991; Johnstone &amp; Carey, 2016), which is why each thumb is timed before the words.</p><p><strong>Studies of the whole: none.</strong> Each part is used as published, for a purpose close to the one it was published for. No one has tested whether they combine, for one person, over months, on a phone, into a map that holds. That is the experiment, and every file the app produces carries its own status line so the reader knows how far along it is.</p>`},
 {q:"What is the scientific basis of the measurement?",a:`<p>Response time as a signal of emotional automaticity draws on lexical decision research (Balota et al., 2007) and the IAT paradigm (Greenwald, McGhee &amp; Schwartz, 1998): a response under 500–700 ms reflects automatic rather than deliberate processing. Those figures are timed from the moment a word appears. V3KTOR starts its clock once the word has finished fading in, about 150 ms later, so its milliseconds run about 150 ms shorter than timings measured from onset; its own fast and slow bands are fractions of your calibrated window, not those published figures.</p><p>The timing is read through two standard decision models. The <strong>EZ-diffusion model</strong> (Wagenmakers, van der Maas &amp; Grasman, 2007) separates how clearly the evidence arrived (drift) from how much you demanded before committing (boundary) and from plain reading-and-motor time (non-decision). <strong>Signal detection theory</strong> separates how sharply you tell positive from negative words (d′) from how much you lean toward yes (c). Both are run twice: against the crowd's valence for each word, and, once your baseline has settled 20 words, against your own direction for them. Clear against your own map but not the crowd's is clear but different; unclear against both is unclear today. Post-conflict slowing and carry-over are the two-choice sequential effects known since the 1960s.</p><p>What is borrowed: the measurement, the lexicon, the decision models, used as published. What V3KTOR adds is the assembly for one person over time: a baseline normalised for exposure and for your own speed, the story-versus-reflex gap, calibration across blocks, and a handoff built so an AI can read the result without inventing one. V3KTOR is not a clinical tool.</p>`},
 {q:"Why is the negative side dark and the positive side light?",a:`<p>Because the mind already files them that way. Dark reads as bad and light as good, automatically: people sort positive words faster when they are printed in white and negative words faster in black, and slower when colour and meaning clash (Meier, Robinson &amp; Clore, 2004; replicated on a large sample by Meier, Fetterman &amp; Robinson, 2015). The link runs on contrast: white reads as good mainly when black is there to set it against (Lakens, Semin &amp; Foroni, 2012), and the split screen keeps both in view on every word.</p><p>So the mapping is congruent from the first tap, whichever hand you write with: the light side for yes, the dark side for no. Every word is drawn half light, half dark across the split, so no word gets a colour advantage over another.</p><p>The sides never swap. A response held to the same side every time is how it becomes automatic (Schneider &amp; Shiffrin, 1977); swapping would put a translation step in front of every answer. The pull of the colours and the side is the same on every word in every session, so it speeds up learning the mapping without tilting any comparison the map makes, all of which are you against yourself.</p>`},
@@ -2665,23 +2669,22 @@ function buildSessionMoodCompare(){
   el.classList.remove('show');
   el.innerHTML='';
   const cur=_lastSessionData;
-  if(!cur||!cur.mood||!cur.vad||cur.vad.length!==3)return;
+  const curY=yesPct(cur);
+  if(!cur||!cur.mood||curY==null)return;
   const sessions=loadSessions();
-  const others=sessions.filter(s=>s.ts!==cur.ts&&s.mood===cur.mood&&s.vad&&s.vad.length===3);
+  const others=sessions.filter(s=>s.ts!==cur.ts&&s.mood===cur.mood&&yesPct(s)!=null);
   if(others.length<2)return;
   const mean=arr=>arr.reduce((a,b)=>a+b,0)/arr.length;
-  const avgV=Math.round(mean(others.map(s=>s.vad[0])));
-  const avgA=Math.round(mean(others.map(s=>s.vad[1])));
-  const avgD=Math.round(mean(others.map(s=>s.vad[2])));
-  const dv=cur.vad[0]-avgV, da=cur.vad[1]-avgA, dd=cur.vad[2]-avgD;
+  const avgY=Math.round(mean(others.map(yesPct)));
+  const dy=curY-avgY;
   const classOf=(diff)=>{if(diff>=5)return ' delta-pos';if(diff<=-5)return ' delta-neg';return '';};
   const fmtDelta=(diff)=>{if(diff>0)return `+${diff}`;if(diff<0)return `${diff}`;return '±0';};
-  const cellNow=(label,val,delta)=>`<span class="smc-cell${classOf(delta)}">${label} ${val} (${fmtDelta(delta)})</span>`;
-  const cellAvg=(label,val)=>`<span class="smc-cell">${label} ${val}</span>`;
+  const cellNow=(label,val,delta)=>`<span class="smc-cell${classOf(delta)}">${label} ${val}% (${fmtDelta(delta)})</span>`;
+  const cellAvg=(label,val)=>`<span class="smc-cell">${label} ${val}%</span>`;
   el.innerHTML=
-    `<div class="smc-head">Arrived ${esc(cur.mood.toUpperCase())} · composite VAD · compared to ${others.length} previous session${others.length>1?'s':''}</div>`+
-    `<div class="smc-row smc-now"><span class="smc-label">Today</span>${cellNow('V',cur.vad[0],dv)}${cellNow('A',cur.vad[1],da)}${cellNow('D',cur.vad[2],dd)}</div>`+
-    `<div class="smc-row"><span class="smc-label">Avg ${cur.mood}</span>${cellAvg('V',avgV)}${cellAvg('A',avgA)}${cellAvg('D',avgD)}</div>`;
+    `<div class="smc-head">Arrived ${esc(cur.mood.toUpperCase())} · share of yes · compared to ${others.length} previous session${others.length>1?'s':''}</div>`+
+    `<div class="smc-row smc-now"><span class="smc-label">Today</span>${cellNow(YES_LBL,curY,dy)}</div>`+
+    `<div class="smc-row"><span class="smc-label">Avg ${cur.mood}</span>${cellAvg(YES_LBL,avgY)}</div>`;
   el.classList.add('show');
 }
 function copyForAI(silent){
@@ -2963,7 +2966,8 @@ function computeMoodVAD(sessions){
   const buckets={};
   sessions.forEach(s=>{
     if(!s.mood||!s.vad||s.vad.length!==3)return;
-    if(!buckets[s.mood])buckets[s.mood]={vs:[],as:[],ds:[]};
+    if(!buckets[s.mood])buckets[s.mood]={vs:[],as:[],ds:[],ys:[]};
+    {const y=yesPct(s);if(y!=null)buckets[s.mood].ys.push(y);}
     buckets[s.mood].vs.push(s.vad[0]);
     buckets[s.mood].as.push(s.vad[1]);
     buckets[s.mood].ds.push(s.vad[2]);
@@ -2982,7 +2986,9 @@ function computeMoodVAD(sessions){
       mood,
       n,
       vad:[Math.round(mean(b.vs)),Math.round(mean(b.as)),Math.round(mean(b.ds))],
-      sd:n>=2?[Math.round(sd(b.vs)),Math.round(sd(b.as)),Math.round(sd(b.ds))]:null
+      sd:n>=2?[Math.round(sd(b.vs)),Math.round(sd(b.as)),Math.round(sd(b.ds))]:null,
+      yes:b.ys.length?Math.round(mean(b.ys)):null,
+      yesSd:b.ys.length>=2?Math.round(sd(b.ys)):null
     };
   }).sort((a,b)=>b.n-a.n);
   return moods.length?moods:null;
@@ -2996,26 +3002,23 @@ function buildMoodSection(sessions,racine){
   if(!moods||!moods.length)return;
   const totalTagged=moods.reduce((sum,m)=>sum+m.n,0);
   if(totalTagged<2)return;
-  const baseline=racine&&racine.vad?racine.vad:null;
-  const baselineRow=baseline?`<div class="racine-mood-row racine-mood-row-baseline"><div class="rm-head"><span class="rm-mood">All sessions</span><span class="rm-n">${racine.sessionCount}×</span></div><div class="rm-data"><span class="rm-cell">V ${baseline[0]}</span><span class="rm-cell">A ${baseline[1]}</span><span class="rm-cell">D ${baseline[2]}</span></div></div>`:'';
+  const allY=(sessions||[]).map(yesPct).filter(y=>y!=null);
+  const baseline=allY.length?Math.round(allY.reduce((t,y)=>t+y,0)/allY.length):null;
+  const baselineRow=baseline!=null?`<div class="racine-mood-row racine-mood-row-baseline"><div class="rm-head"><span class="rm-mood">All sessions</span><span class="rm-n">${allY.length}×</span></div><div class="rm-data"><span class="rm-cell">${YES_LBL} ${baseline}%</span></div></div>`:'';
   const classOf=(diff)=>{if(diff>=5)return ' delta-pos';if(diff<=-5)return ' delta-neg';return '';};
   const fmtDelta=(diff)=>{if(diff>0)return `+${diff}`;if(diff<0)return `${diff}`;return '±0';};
-  const cell=(label,val,sdVal,delta)=>{
-    const sdStr=(sdVal!==null&&sdVal!==undefined)?` ±${sdVal}`:'';
-    const dStr=baseline?` (${fmtDelta(delta)})`:'';
-    return `<span class="rm-cell${classOf(delta)}">${label} ${val}${sdStr}${dStr}</span>`;
-  };
   const rows=moods.map(m=>{
     const dim=m.n===1?' is-single':'';
-    const dv=baseline?m.vad[0]-baseline[0]:0;
-    const da=baseline?m.vad[1]-baseline[1]:0;
-    const dd=baseline?m.vad[2]-baseline[2]:0;
-    return `<div class="racine-mood-row${dim}"><div class="rm-head"><span class="rm-mood">${esc(m.mood)}</span><span class="rm-n">${m.n}×</span></div><div class="rm-data">${cell('V',m.vad[0],m.sd?m.sd[0]:null,dv)}${cell('A',m.vad[1],m.sd?m.sd[1]:null,da)}${cell('D',m.vad[2],m.sd?m.sd[2]:null,dd)}</div></div>`;
+    if(m.yes==null)return `<div class="racine-mood-row${dim}"><div class="rm-head"><span class="rm-mood">${esc(m.mood)}</span><span class="rm-n">${m.n}×</span></div><div class="rm-data"><span class="rm-cell">${YES_LBL} —</span></div></div>`;
+    const dy=baseline!=null?m.yes-baseline:0;
+    const sdStr=m.yesSd!=null?` ±${m.yesSd}`:'';
+    const dStr=baseline!=null?` (${fmtDelta(dy)})`:'';
+    return `<div class="racine-mood-row${dim}"><div class="rm-head"><span class="rm-mood">${esc(m.mood)}</span><span class="rm-n">${m.n}×</span></div><div class="rm-data"><span class="rm-cell${classOf(dy)}">${YES_LBL} ${m.yes}%${sdStr}${dStr}</span></div></div>`;
   }).join('');
   el.innerHTML=
     `<div class="racine-mood-heading">WHAT YOU ARRIVE WITH</div>`+
-    `<div class="racine-mood-explainer">Your composite VAD profile by mood declared before each session. The gap between what you say you arrive in and what your reflex actually shows — that's what surfaces here.</div>`+
-    `<div class="racine-mood-key">±N = standard deviation across this mood's sessions. (±N) = deviation from the overall composite.</div>`+
+    `<div class="racine-mood-explainer">How often you answered yes, by the mood you declared before each session. A row that sits apart from the others is a mood in which you said yes to more of the words, or to fewer.</div>`+
+    `<div class="racine-mood-key">±N = standard deviation across this mood's sessions. (±N) = difference from all sessions together.</div>`+
     baselineRow+rows;
   el.classList.add('show');
 }
