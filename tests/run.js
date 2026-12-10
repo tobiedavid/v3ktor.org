@@ -13,6 +13,8 @@ const TESTS = [
   ['v3ktor/copy.test.js', false, 'The V3KTOR instrument here: safe beside the other tools, its files all here, built from a named V3KTOR commit'],
   ['library/cards.test.js', false, 'The Library: every card in both languages, its grades, its sources, and the words and voice it keeps'],
   ['apps/load.test.js', true, 'every page and app loads, with no script error and no request to another site'],
+  ['apps/site.test.js', true, 'the site as a whole: one language for every page, previews, addresses, sitemap, contact'],
+  ['sollum/lock.test.js', true, 'Sollum: the optional PIN, the backup that never carries it, and the request to keep the data'],
   ['patch/needs.test.js', true, 'The Patch: the daily needs of 131 made-up people, unchanged'],
   ['patch/wrench.test.js', true, 'The Patch: the wrench above the Nutrition bars, and the answers shared on the phone'],
   ['patch/history.test.js', true, 'The Patch: History compares days fairly, and its sections and Ask an AI agree'],

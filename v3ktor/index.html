@@ -16,7 +16,10 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta property="og:title" content="V3KTOR Instrument">
 <meta property="og:description" content="Free, private, bilingual. Which words do you react to the same way, every time? Everything stays on your phone.">
-<meta property="og:image" content="icons/icon-512.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://v3ktor.org/v3ktor/">
+<meta property="og:image" content="https://v3ktor.org/v3ktor/icons/icon-512.png">
+<link rel="canonical" href="https://v3ktor.org/v3ktor/">
 <style>
 :root{--bg:#f7f4ee;--card:#fff;--ink:#1c1b19;--muted:#6b665d;--line:#e6e0d4;--accent:#8a6a12;--teal:#0f6b6b;--chip:#f1ede4;--warn-soft:#fbe9e7;--warn:#b3261e}
 *{box-sizing:border-box}
@@ -36,6 +39,7 @@ header.top .brand b{color:var(--accent)}
 header.top img{width:34px;height:34px;border-radius:8px}
 header.top .sp{flex:1}
 header.top .home{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:.9rem;color:var(--muted);text-decoration:none}
+@media (max-width:379px){header.top .home{display:none}}   /* no room beside the name on narrow phones: the link is also in the footer */
 .lang{display:inline-flex;background:var(--chip);border-radius:999px;padding:3px}
 .lang button{border:0;background:transparent;font:600 14px system-ui,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;color:var(--muted)}
 .lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
@@ -207,19 +211,19 @@ kbd{font:600 .85em system-ui;background:var(--chip);border-radius:6px;padding:1p
     <p class="small" style="margin-top:14px"><span class="en">English and French are two separate copies of the instrument, each with its own sessions.</span><span class="fr">L’anglais et le français sont deux copies séparées de l’instrument, chacune avec ses propres sessions.</span></p>
   </section>
 </div>
-<footer><div class="wrap"><span class="en">V3KTOR™ Instrument · free, no ads, no account · made by Tobie and Claude. Free software under the <a href="https://github.com/tobiedavid/V3KTOR/blob/main/LICENSE">GNU AGPL-3.0-or-later</a>; the crowd’s word values are from Warriner, Kuperman and Brysbaert (2013), used unchanged under the CC BY-NC-ND 3.0 licence. V3KTOR™: trademark application pending (CIPO 2476142, Tobie David). Part of the <a href="/">V3KTOR™ Project</a>.</span><span class="fr">Instrument V3KTOR™ · gratuit, sans pub, sans compte · fait par Tobie et Claude. Logiciel libre sous licence <a href="https://github.com/tobiedavid/V3KTOR/blob/main/LICENSE">GNU AGPL-3.0 ou ultérieure</a>; les valeurs de la majorité viennent de Warriner, Kuperman et Brysbaert (2013), utilisées telles quelles sous licence CC BY-NC-ND 3.0. V3KTOR™&nbsp;: demande de marque de commerce en instance (OPIC 2476142, Tobie David). Fait partie du <a href="/">projet V3KTOR™</a>.</span></div></footer>
+<footer><div class="wrap"><span class="en">V3KTOR™ Instrument · free, no ads, no account · made by Tobie and Claude. Free software under the <a href="https://github.com/tobiedavid/V3KTOR/blob/main/LICENSE">GNU AGPL-3.0-or-later</a>; the crowd’s word values are from Warriner, Kuperman and Brysbaert (2013), used unchanged under the CC BY-NC-ND 3.0 licence. V3KTOR™: trademark application pending (CIPO 2476142, Tobie David). Part of the <a href="/">V3KTOR™ Project</a>. Questions, or something that looks wrong: <a href="mailto:hello@v3ktor.app">hello@v3ktor.app</a>.</span><span class="fr">Instrument V3KTOR™ · gratuit, sans pub, sans compte · fait par Tobie et Claude. Logiciel libre sous licence <a href="https://github.com/tobiedavid/V3KTOR/blob/main/LICENSE">GNU AGPL-3.0 ou ultérieure</a>; les valeurs de la majorité viennent de Warriner, Kuperman et Brysbaert (2013), utilisées telles quelles sous licence CC BY-NC-ND 3.0. V3KTOR™&nbsp;: demande de marque de commerce en instance (OPIC 2476142, Tobie David). Fait partie du <a href="/">projet V3KTOR™</a>. Une question, ou quelque chose qui semble faux&nbsp;: <a href="mailto:hello@v3ktor.app">hello@v3ktor.app</a>.</span></div></footer>
 <script>
 (function(){
-  /* this page's last language; before a first visit, the one chosen on the v3ktor.org front page; otherwise the phone's */
-  var saved=null, site=null; try{ saved=localStorage.getItem('v3ktor.site.lang'); site=localStorage.getItem('v3ktor-lang'); }catch(e){}
+  /* one language for the whole site, kept under one key ('v3ktor-lang'): the last one chosen on any page; before that, the phone's */
+  var site=null; try{ site=localStorage.getItem('v3ktor-lang'); }catch(e){}
   var ok=function(l){ return l==='fr'||l==='en'; };
-  var lang=ok(saved)?saved:ok(site)?site:((navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en');
+  var lang=ok(site)?site:((navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en');
   function set(l){ document.documentElement.className='l-'+l; document.documentElement.lang=l==='fr'?'fr-CA':'en-CA';
     document.title=l==='fr'?'Instrument V3KTOR — les mots auxquels vous réagissez toujours de la même façon':'V3KTOR Instrument — the words you react to the same way, every time';
     document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.l===l)); });
     /* the instrument is two copies, one per language: the buttons open the one this page is in */
     document.querySelectorAll('a.openApp').forEach(function(a){ a.setAttribute('href', l==='fr'?'fr/app/':'app/'); });
-    try{ localStorage.setItem('v3ktor.site.lang',l); }catch(e){} }
+  }
   /* a language picked here is a choice for the whole site */
   document.querySelectorAll('.lang button').forEach(function(b){ b.onclick=function(){ set(b.dataset.l); try{ localStorage.setItem('v3ktor-lang',b.dataset.l); }catch(e){} }; });
   set(lang);

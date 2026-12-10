@@ -1,15 +1,24 @@
-# The Patch · La Patch
+# The V3KTOR™ Project · v3ktor.org
 
-Tired, crashing, running on coffee or energy drinks? Three minutes of questions, and The Patch patches what's running low — without taking anything away. Free, private, bilingual (English and French). Made by Tobie, for family first.
+Does what happens in your body change how your mind reacts? Six free tools to test it on yourself. They run in the browser, keep everything on the phone, and have no account, no ads and no server of their own. English and French. Made by Tobie and Claude.
+
+| Tool | Looks at | Page | In this repository |
+|---|---|---|---|
+| **The Library** | How the body works, in pictures and plain words | https://v3ktor.org/library/ | [library/](library/), one file for both languages |
+| **Food Trial Log** | The gut: a guided elimination diet | https://v3ktor.org/gut/ | [gut/](gut/); the French copy in [gut/fr/](gut/fr/) is a separate app with its own log |
+| **Threshold Log** | Your own tolerance for 35 compounds and nutrients | https://v3ktor.org/threshold/ | [threshold/](threshold/), built from `tools/threshold/src` |
+| **The Patch** | Energy and crashes | https://v3ktor.org/patch/ | [patch/](patch/), one file |
+| **Sollum** | Daily priorities, and the days a habit slips | https://v3ktor.org/sollum/ | [sollum/](sollum/), one file |
+| **V3KTOR™ Instrument** | Reactions to single words | https://v3ktor.org/v3ktor/ | [v3ktor/](v3ktor/), a copy built by `tools/v3ktor/sync.js` from [tobiedavid/V3KTOR](https://github.com/tobiedavid/V3KTOR); see [v3ktor/README.md](v3ktor/README.md). v3ktor.app now sends visitors here. |
+
+All six are under the same license (below). The sections that follow describe The Patch, the first tool built here; each other tool has its own README in its folder or says what it is on its page.
+
+## The Patch · La Patch
+
+Tired, crashing, running on coffee or energy drinks? Three minutes of questions, and The Patch patches what's running low — without taking anything away. Made for family first.
 
 - **The page:** https://v3ktor.org/patch/
 - **The app:** https://v3ktor.org/patch/app/ (it installs on a phone and works offline)
-
-**Also in this repository:** [Sollum](sollum/) (https://v3ktor.org/sollum/), the pivot, under the same license. Also here: [Food Trial Log](gut/) (https://v3ktor.org/gut/), which finds the food behind loose stools by cutting foods and bringing them back one at a time. It is one file, `gut/app/index.html`, under the same license. A French copy is at [gut/fr/](gut/fr/) (https://v3ktor.org/gut/fr/); the two are separate apps and keep separate logs. And [Threshold Log](threshold/) (https://v3ktor.org/threshold/), step two after the Food Trial Log: it shows what you reported after each amount of fat, carbs, lactose, fibre and histamine. It is one file for both languages, `threshold/app/index.html`, under the same license. And the [V3KTOR™ Instrument](v3ktor/) (https://v3ktor.org/v3ktor/app/, in French https://v3ktor.org/v3ktor/fr/app/): a copy built by `tools/v3ktor/sync.js` from its own repository, [tobiedavid/V3KTOR](https://github.com/tobiedavid/V3KTOR), which also serves it at https://v3ktor.app; see [v3ktor/README.md](v3ktor/README.md). v3ktor.org is V3KTOR // Mapping the Self:
-- **Food Trial Log:** the gut. Data: stools, meals, symptoms.
-- **The Patch:** the body. Data: meals, energy, sleep, caffeine, alcohol, crashes and symptoms.
-- **Sollum:** the pivot. Data: word choices, hesitations, and the incidents you report.
-- **V3KTOR™:** the mind. Data: the words you choose, how fast, and where you hesitate.
 
 ## What it does
 - **The questions** lead to a one-week patch: what to keep, what to swap, what to add on your budget, and the blood test to ask for.

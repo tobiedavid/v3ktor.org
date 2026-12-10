@@ -1,6 +1,6 @@
 # Sollum
 
-**The pivot.** One of the four parts of V3KTOR // Mapping the Self, a series of free, open-source apps that gather data from the body at different levels:
+**The pivot.** One of the four parts of the V3KTOR™ Project, a series of free, open-source apps that gather data from the body at different levels:
 - **Food Trial Log:** the gut.
 - **The Patch:** the body.
 - **Sollum:** the pivot.
