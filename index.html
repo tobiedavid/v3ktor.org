@@ -164,7 +164,9 @@
       html { scroll-behavior: auto; }
       * { transition: none !important; }
     }
-  </style>
+      /* the narrowest phones, and phones whose system typeface runs wide: the header keeps to one line inside the screen */
+    @media (max-width: 359px) { .top { gap: 10px; } .brand { font-size: 15px; letter-spacing: .1em; } .lang { gap: 10px; } .lang button { font-size: 14px; } }
+</style>
 </head>
 <body>
 <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
