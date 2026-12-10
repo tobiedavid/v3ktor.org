@@ -30,6 +30,7 @@ const TESTS = [
   ['v3ktor/neighbours.test.js', true, 'The V3KTOR instrument leaves the other tools alone: their offline copies, and their entries when a backup comes in'],
   ['v3ktor/body.test.js', true, 'The V3KTOR instrument beside the body: The Patch’s days next to each session, off until asked, read and never written'],
   ['v3ktor/yes.test.js', true, 'The V3KTOR instrument shows the share of yes where it showed the composite: rows, by mood, after a session; the composite still stored and exported'],
+  ['v3ktor/share.test.js', true, 'The V3KTOR instrument shares a summary of its sessions on the phone only when asked: recounted, no words or answers, clusters only behind their own switch, backups keep the phone\'s choice'],
   ['library/screens.test.js', true, 'The Library: every picture, both languages, 320 pixels, labels inside, keyboard, swipe, addresses'],
 ];
 const only = process.argv.includes('--no-browser') ? false : process.argv.includes('--browser') ? true : null; let failed = 0;

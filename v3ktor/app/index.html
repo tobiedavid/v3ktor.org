@@ -46,7 +46,7 @@ whose source states no licence. See DATA-SOURCES.md.
 -->
 <html lang="en">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 227e1b8 (v3ktor_eng.html); edit it there, then rebuild. VER='1.2.2+227e1b8' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 4b4fd28 (v3ktor_eng.html); edit it there, then rebuild. VER='1.3+4b4fd28' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
      there; anywhere else (v3ktor.org builds its copy from this file) the line does nothing. -->
@@ -657,6 +657,15 @@ body.in-briefing .hl{display:inline}
     <div class="toggle-row"><span class="toggle-lbl">READ MY DAYS FROM THE PATCH</span><button class="toggle-btn" id="body-toggle" type="button" aria-label="READ MY DAYS FROM THE PATCH" aria-pressed="false" onclick="toggleBody()"></button></div>
     <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">On v3ktor.org, The Patch keeps a short summary of each day on this phone: sleep, caffeine, drinks, crashes, energy. On, V3KTOR shows it beside each session, splits the baseline by it, and includes it in ASK AN AI and in the JSON backup. It never changes which words you get or how they are scored. Off, V3KTOR erases its copy.</div>
     <div id="body-status" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8;color:rgba(212,160,23,0.82)"></div>
+    <div class="toggle-row"><span class="toggle-lbl">SHARE MY SESSIONS ON THIS PHONE</span><button class="toggle-btn" id="share-toggle" type="button" aria-label="SHARE MY SESSIONS ON THIS PHONE" aria-pressed="false" onclick="toggleShare()"></button></div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">On, V3KTOR keeps a summary of your sessions on this phone, where the other v3ktor.org tools can read it, so they can set your sessions beside your days: sleep, food, effects. The page that does this is being built. Turning it on later loses nothing.</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">IN IT: each session’s time, words and yes answers, how many went the word’s usual way, how many yes those words usually get, answer speed, conflicts, your check-in.</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">NEVER IN IT: a word, an answer to a word, your note, your baseline lists.</div>
+    <div class="toggle-row"><span class="toggle-lbl">ALSO SHARE WORD CLUSTERS</span><button class="toggle-btn" id="sharecl-toggle" type="button" aria-label="ALSO SHARE WORD CLUSTERS" aria-pressed="false" onclick="toggleShareCl()"></button></div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">Adds, for each session, how many words of each of the 21 clusters were shown and how many got a yes. Clusters only, never the words. Off unless you turn it on.</div>
+    <div id="share-status" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8;color:rgba(212,160,23,0.82)"></div>
+    <button class="mbtn" id="share-show" type="button" onclick="toggleShareRaw()" style="display:none;margin-top:8px;width:100%">SHOW WHAT IS SHARED</button>
+    <pre id="share-raw" style="display:none;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.5;color:rgba(255,255,255,0.72);background:rgba(255,255,255,.04);padding:8px;margin-top:8px"></pre>
     <div class="cfg-section-lbl">DATA</div>
     <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-bottom:14px;line-height:1.7">Your sessions, baseline and settings live on this device, up to 1,000 sessions; the menu warns you before any are dropped. <strong style="color:rgba(212,160,23,0.85);font-weight:400">Export</strong> to keep a portable copy. <strong style="color:rgba(212,160,23,0.85);font-weight:400">Import</strong> to restore on another device — or after a wipe. The app asks your browser to keep this storage durable, so it isn't cleared when space runs low; nothing is sent anywhere. The app makes no request to any other site: its typefaces are served from this site itself.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="mbtn" onclick="exportData()">EXPORT</button><button class="mbtn" onclick="importData()">IMPORT</button></div>
@@ -1146,7 +1155,7 @@ function scoreResponse(r,targetDir){
 function isConflict(dir,w){if(!dir)return false;return (dir==='pos'&&w[1]<0.35)||(dir==='neg'&&w[1]>0.65);}
 const SK='tc_settings_v3';
 // Build identity. Every export carries this line so a session can always be traced to the build and pool that made it.
-const APP_VERSION='1.2.2';const BUILD_DATE='2026-12-10';const LEXICON_ID='Warriner 2013';const FREQ_ID='SUBTLEX-US';
+const APP_VERSION='1.3';const BUILD_DATE='2026-12-10';const LEXICON_ID='Warriner 2013';const FREQ_ID='SUBTLEX-US';
 const DOI_METHOD='10.5281/zenodo.20277360',DOI_FORMAT='10.5281/zenodo.20277659',DOI_SOFTWARE='10.5281/zenodo.20277820';
 let _POOL_HASH=null;
 function poolHash(){if(_POOL_HASH)return _POOL_HASH;let h=2166136261;const str=POOL.map(w=>w[0]+':'+w[1]+':'+w[2]+':'+w[3]+':'+w[4]).join('|');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}_POOL_HASH=h.toString(16).padStart(8,'0');return _POOL_HASH;}
@@ -1173,7 +1182,7 @@ function calcEstTime(wc,bs,bd,maxRt){const breaks=Math.max(0,Math.floor((wc-1)/b
 function updateEstTime(){const t=calcEstTime(CFG.wc,CFG.bs,CFG.bd,CFG.maxRt||2000);const el=document.getElementById('est-time-val');if(el)el.innerText=t;}
 function updateSliderBrightness(slider){if(!slider)return;const min=parseFloat(slider.min);const max=parseFloat(slider.max);const val=parseFloat(slider.value);const ratio=Math.max(0,Math.min(1,(val-min)/(max-min||1)));const brightness=0.25+ratio*0.75;slider.style.setProperty('--thumb-bright',brightness.toFixed(3));}
 function onSlider(key,val){const labels={wc:'wc-val',bs:'bs-val',bd:'bd-val',ct:'ct-val',rt:'rt-val'};const fmt={wc:v=>v,bs:v=>v,bd:v=>v+'s',ct:v=>v,rt:v=>v+'ms'};document.getElementById(labels[key]).innerText=fmt[key](val);if(key==='rt'){CFG.maxRt=parseInt(val);}else{CFG[key]=parseInt(val);}saveCFG();if(key==='ct')applyContrast(parseInt(val));updateSliderBrightness(document.getElementById(key+'-range'));updateEstTime();}
-function togglePrivacy(){CFG.privacy=!CFG.privacy;document.getElementById('privacy-toggle').classList.toggle('on',CFG.privacy);document.getElementById('privacy-note').style.display=CFG.privacy?'none':'block';saveCFG();}
+function togglePrivacy(){CFG.privacy=!CFG.privacy;document.getElementById('privacy-toggle').classList.toggle('on',CFG.privacy);document.getElementById('privacy-note').style.display=CFG.privacy?'none':'block';saveCFG();shareSessions();try{_shareSettingsUI();}catch(e){}}
 function toggleShowIntro(){CFG.showIntro=!CFG.showIntro;document.getElementById('intro-toggle').classList.toggle('on',CFG.showIntro);document.getElementById('intro-note').style.display=CFG.showIntro?'none':'block';saveCFG();}
 function toggleFixation(){CFG.fixation=!CFG.fixation;document.getElementById('fixation-toggle').classList.toggle('on',CFG.fixation);saveCFG();}
 function toggleMotor(){CFG.motor=!CFG.motor;document.getElementById('motor-toggle').classList.toggle('on',CFG.motor);document.getElementById('motor-note').style.display=CFG.motor?'none':'block';saveCFG();updateEstTime();}
@@ -1265,7 +1274,7 @@ function saveSession(d){
   let s,stripped=0;
   try{s=loadSessions();s.unshift(d);if(s.length>SESSION_CAP)s=s.slice(0,SESSION_CAP);}catch(e){return;}
   for(let attempt=0;attempt<=s.length;attempt++){
-    try{localStorage.setItem(LS_KEY,JSON.stringify(s));if(stripped)storeFull();return;}
+    try{(localStorage.setItem(LS_KEY,JSON.stringify(s)),shareSessions());if(stripped)storeFull();return;}
     catch(e){
       let dropped=false;
       for(let i=s.length-1;i>=1;i--){if(s[i]&&s[i].resp){delete s[i].resp;dropped=true;stripped++;break;}}
@@ -1507,6 +1516,54 @@ const BT={c:': ',
   xList:(n,m)=>`SESSIONS WITH A LOGGED DAY (${n} of ${m}, newest first${n>40?', the latest 40 shown':''})`
 };
 function bodyOn(){return CFG.body===true&&CFG.privacy!==false;}
+// ---- 1.3: the sessions, kept where the other v3ktor.org tools on this phone can read them. Off until the person turns it on. ----
+// Written to the instrument's own key (one per language), never under tc_, so a JSON backup neither carries nor restores it.
+// One entry per session of the last SHARE_DAYS days. "usual" and "expect" look only at earlier sessions, so a session is never
+// measured against itself: usual = answers that went the word's majority way so far (words met 2+ times before, no tie);
+// expect.exp = the yes a session's words would get from their own earlier share of yes (a word never met before counts at the
+// person's overall share so far); exp stays null until half the words have a history. Misread answers are left out of both.
+// Never in it: a word, an answer to a word, the note, the baseline lists. Clusters (counts per cluster) only behind a second switch.
+const SHARE_KEY='v3k.slot.v3ktor'+(/_fr_/.test(LS_KEY)?'.fr':'')+'.v1',SHARE_DAYS=180,SHARE_EV=['good','hard','revision','sleep'];
+const ST={lbl:'SHARE MY SESSIONS ON THIS PHONE',now:n=>`Shared now: ${n} session${n===1?'':'s'} from the last 180 days.`,off:'Not shared.',nost:'Local storage is off: nothing is saved, so nothing is shared.'};
+function shareOn(){return CFG.share===true&&CFG.privacy!==false;}
+let _clusterMap=null;function _clusterOf(w){if(!_clusterMap){_clusterMap={};POOL.forEach(p=>{_clusterMap[p[0]]=p[4];});}return _clusterMap[w]||null;}
+function shareBuild(){
+  const all=loadSessions().filter(s=>s&&typeof s.ts==='number').sort((a,b)=>a.ts-b.ts),from=Date.now()-SHARE_DAYS*864e5,out=[],tally={};let ty=0,tn=0;
+  for(const s of all){const resp=Array.isArray(s.resp)?s.resp:null,mr=resp?misreadSet(s.ts):null;
+    if(s.ts>=from){
+      const st=s.state&&typeof s.state==='object'?s.state:null;
+      const o={t:s.ts,n:s.n|0,yes:s.pos|0,no:s.neg|0,cfl:s.cfl|0,load:s.offAtStart===1?1:s.offAtStart===0?0:null,decl:s.offDecl||null,mood:typeof s.mood==='string'?s.mood:null,
+        state:st?{v:st.v,a:st.a,d:st.d,e:st.e}:null,ev:Array.isArray(s.events)?s.events.filter(x=>SHARE_EV.indexOf(x)>=0):[],complete:s.complete===0?0:1,mode:s.mode==='pressure'?'pressure':'standard',
+        med:null,usual:null,expect:null};
+      if(resp&&resp.length){
+        const rts=resp.map(r=>r[2]).filter(x=>typeof x==='number'&&x>0).sort((a,b)=>a-b);o.med=rts.length?rts[Math.floor(rts.length/2)]:null;
+        const base=(ty+tn)?ty/(ty+tn):null;let held=0,hn=0,exp=0,known=0,cnt=0,wy=0;const cl={};
+        for(const r of resp){if(mr.has(r[0]))continue;cnt++;if(r[1])wy++;const t=tally[r[0]];
+          if(t&&t.n){known++;exp+=t.y/t.n;if(t.n>=2&&t.y*2!==t.n){hn++;if((r[1]?1:0)===(t.y*2>t.n?1:0))held++;}}else if(base!=null)exp+=base;
+          if(CFG.shareCl===true){const c=_clusterOf(r[0]);if(c){const b=cl[c]||(cl[c]=[0,0]);b[0]++;if(r[1])b[1]++;}}}
+        o.usual=hn?{n:hn,held}:null;
+        o.expect={n:cnt,yes:wy,known,exp:(cnt&&base!=null&&known*2>=cnt)?Math.round(exp*10)/10:null};
+        if(CFG.shareCl===true)o.cl=cl;}
+      out.push(o);}
+    if(resp)for(const r of resp){if(mr.has(r[0]))continue;const t=tally[r[0]]||(tally[r[0]]={n:0,y:0});t.n++;if(r[1]){t.y++;ty++;}else tn++;}}
+  return{v:1,app:'v3ktor',lang:/_fr_/.test(LS_KEY)?'fr':'en',ver:APP_VERSION,t:Date.now(),tz:new Date().getTimezoneOffset(),clusters:CFG.shareCl===true,sessions:out};
+}
+function shareSessions(){try{if(!shareOn()){localStorage.removeItem(SHARE_KEY);return;}localStorage.setItem(SHARE_KEY,JSON.stringify(shareBuild()));}catch(e){}}
+let _shareRaw=false;
+function _shareSettingsUI(){
+  const b=document.getElementById('share-toggle');if(!b)return;const on=CFG.share===true,cl=CFG.shareCl===true;
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+  const c=document.getElementById('sharecl-toggle');c.classList.toggle('on',on&&cl);c.setAttribute('aria-pressed',on&&cl?'true':'false');c.disabled=!on;c.style.opacity=on?'':'.35';
+  let sum=null;if(shareOn()){try{sum=JSON.parse(localStorage.getItem(SHARE_KEY));}catch(e){}}
+  document.getElementById('share-status').textContent=sum?ST.now(sum.sessions.length):(on&&CFG.privacy===false?ST.nost:ST.off);
+  document.getElementById('share-show').style.display=sum?'':'none';
+  const pre=document.getElementById('share-raw');if(sum&&_shareRaw){pre.style.display='block';pre.textContent=JSON.stringify(sum,null,1);}else{pre.style.display='none';pre.textContent='';}
+}
+function toggleShare(){CFG.share=CFG.share!==true;if(!CFG.share)CFG.shareCl=false;saveCFG();_shareRaw=false;shareSessions();_shareSettingsUI();}
+function toggleShareCl(){if(CFG.share!==true)return;CFG.shareCl=CFG.shareCl!==true;saveCFG();shareSessions();_shareSettingsUI();}
+function toggleShareRaw(){_shareRaw=!_shareRaw;_shareSettingsUI();}
+setTimeout(shareSessions,0);
+
 let _bodyCache=null,_bodyRollV=null;
 function _bodyRoll(){if(_bodyRollV!=null)return _bodyRollV;let r=4;try{const P=JSON.parse(localStorage.getItem(BODY_PATCH)||'null');if(P&&P.tank&&typeof P.tank.roll==='number'&&Math.abs(P.tank.roll)<12)r=P.tank.roll;}catch(e){}return _bodyRollV=r;}
 function bodyDayKey(ts,back){const t=new Date(ts),r=_bodyRoll(),h=t.getHours();if(r>0&&h<r)t.setDate(t.getDate()-1);else if(r<0&&h>=24+r)t.setDate(t.getDate()+1);if(back)t.setDate(t.getDate()-back);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
@@ -1881,7 +1938,7 @@ async function deleteRow(i,e){
   const j=cur.findIndex(s=>s.ts===x.ts);
   if(j<0)return;
   cur.splice(j,1);
-  try{localStorage.setItem(LS_KEY,JSON.stringify(cur));}catch(err){}
+  try{(localStorage.setItem(LS_KEY,JSON.stringify(cur)),shareSessions());}catch(err){}
   expandedIdx=-1;
   populateLogView();
 }
@@ -1898,6 +1955,7 @@ async function clearSaved(){
   if(!ok)return;
   try{localStorage.setItem(LS_BAK,JSON.stringify(sessions));}catch(e){}
   try{localStorage.removeItem(LS_KEY);}catch(e){}
+  shareSessions();
   populateLogView();
 }
 async function restoreCleared(){
@@ -1905,7 +1963,7 @@ async function restoreCleared(){
   if(!bak.length)return;
   const cur=loadSessions();const have=new Set(cur.map(s=>s.ts));const add=bak.filter(s=>!have.has(s.ts));
   const merged=[...add,...cur].sort((a,b)=>b.ts-a.ts).slice(0,SESSION_CAP);
-  try{localStorage.setItem(LS_KEY,JSON.stringify(merged));localStorage.removeItem(LS_BAK);}catch(e){}
+  try{(localStorage.setItem(LS_KEY,JSON.stringify(merged)),shareSessions());localStorage.removeItem(LS_BAK);}catch(e){}
   populateLogView();
 }
 let TOTAL=60,BATCH=20,BREAK_SECS=10;
@@ -1953,7 +2011,7 @@ function _launchCalibrationCore(){setZoomLock(true);
   const _pbEl=document.getElementById('pb');if(_pbEl)_pbEl.style.width='0%';
   const _wEl=document.getElementById('w');if(_wEl){_wEl.innerText='';_wEl.removeAttribute('data-word');}
   show('field',true);show('pw',true);show('ct',true);show('ww',false);show('rtw',false);show('pause-btn',false);applyContrast(CFG.ct);_testActive=true;_paused=false;_renderPending=false;doCalibration(()=>{if(!_testActive)return;show('ww',true);show('rtw',true);show('pause-btn',true);runMotorCheck(()=>{_fixationNext=true;_fixationShown=false;renderWord();});});}
-function openSettings(){document.getElementById('settings-panel').style.display='flex';try{_bodySettingsUI();}catch(e){}}
+function openSettings(){document.getElementById('settings-panel').style.display='flex';try{_bodySettingsUI();}catch(e){}try{_shareSettingsUI();}catch(e){}}
 function closeSettings(){document.getElementById('settings-panel').style.display='none';updateEstTime();}
 const FAQ_ITEMS=[
 {h:"START HERE"},
@@ -4491,7 +4549,7 @@ async function importFromClipboard() {
     const msg = _CSV_TXT.confirm_merge.replace('{n}', n).replace(/\{s\}/g, sfx).replace('{e}', e).replace('{se}', esfx);
     if (!(await v3kConfirm(_CLIP_TXT.title_paste, msg))) return;
     const merged = [...toAdd, ...existing].sort((a, b) => b.ts - a.ts).slice(0, 200);
-    try { localStorage.setItem(LS_KEY, JSON.stringify(merged)); }
+    try { (localStorage.setItem(LS_KEY,JSON.stringify(merged)),shareSessions()); }
     catch (storageErr) { _v3ktorShowDataMsg(_CSV_TXT.import_failed, true); return; }
     _v3ktorShowDataMsg(_CSV_TXT.imported.replace('{n}', n).replace('{s}', sfx));
     setTimeout(() => location.reload(), 900);
@@ -4786,7 +4844,7 @@ async function handleImportCSVFile(event) {
       const msg = _CSV_TXT.confirm_merge.replace('{n}', n).replace(/\{s\}/g, s).replace('{e}', e).replace('{se}', se);
       if (!(await v3kConfirm('IMPORT CSV', msg))) return;
       const merged = [...toAdd, ...existing].sort((a, b) => b.ts - a.ts).slice(0, 200);
-      try { localStorage.setItem(LS_KEY, JSON.stringify(merged)); }
+      try { (localStorage.setItem(LS_KEY,JSON.stringify(merged)),shareSessions()); }
       catch (storageErr) { _v3ktorShowDataMsg(_CSV_TXT.import_failed, true); return; }
       _v3ktorShowDataMsg(_CSV_TXT.imported.replace('{n}', n).replace('{s}', s));
       setTimeout(() => location.reload(), 900);
@@ -4844,6 +4902,7 @@ function handleImportFile(event) {
     msg += '\n\nThe app will reload after import.';
     if (!(await v3kConfirm('IMPORT BACKUP', msg))) return;
     try {
+      const _keep = { share: CFG.share === true, shareCl: CFG.shareCl === true }; // a backup never switches sharing on, or off: this phone keeps its own choice
       const toRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
@@ -4853,6 +4912,7 @@ function handleImportFile(event) {
       Object.entries(payload.keys).forEach(([k, v]) => {
         if (k.startsWith('tc_') && typeof v === 'string') localStorage.setItem(k, v);
       });
+      try { const so = JSON.parse(localStorage.getItem(SK) || '{}'); so.share = _keep.share; so.shareCl = _keep.shareCl; localStorage.setItem(SK, JSON.stringify(so)); } catch (e) {}
       _v3ktorShowDataMsg('Imported · reloading…');
       setTimeout(() => location.reload(), 900);
     } catch (e) { _v3ktorShowDataMsg('Import failed · storage error.', true); }
