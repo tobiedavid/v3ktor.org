@@ -39,7 +39,10 @@ const LANDING = ['index.html', 'library/index.html', 'library/fr/index.html', 'g
     for (const w of [320, 360]) { await page.setViewportSize({ width: w, height: 740 });
       for (const l of ['en', 'fr']) { await page.evaluate(l => { try { localStorage.setItem('v3ktor-lang', l); } catch (e) {} }, l);
         for (const u of ['/', '/patch/', '/sollum/', '/v3ktor/', '/threshold/', l === 'fr' ? '/gut/fr/' : '/gut/', l === 'fr' ? '/library/fr/' : '/library/']) { await page.goto(srv.url + u); await page.waitForTimeout(150);
-          same(u + ' fits ' + w + ' pixels (' + l + ')', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true); } } }
+          same(u + ' fits ' + w + ' pixels (' + l + ')', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
+          // and again in a wider typeface: phones and test machines don't share one system font, and a page that only just fits here spills there
+          await page.addStyleTag({ content: '*{font-family:"DejaVu Sans",Verdana,sans-serif!important}' }); await page.waitForTimeout(100);
+          same(u + ' fits ' + w + ' pixels in a wider typeface (' + l + ')', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true); } } }
     same('no script error', errors, []); await ctx.close();
   } catch (e) { fail++; console.log('STOPPED: ' + (e.stack || e)); }
   await browser.close(); await srv.close();
