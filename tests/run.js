@@ -22,6 +22,7 @@ const TESTS = [
   ['gut/nutrition.test.js', true, 'Food Trial Log: Nutrition on the shared rules, the wrench, and the answers shared with The Patch'],
   ['threshold/nutrition.test.js', true, 'Threshold Log: the reference on the shared rules, the wrench, and the answers shared on the phone'],
   ['gut/one-food.test.js', true, 'Food Trial Log: one food comes off per bad day'],
+  ['gut/share.test.js', true, 'Food Trial Log: the days it shares on the phone, both copies, off until asked, recounted; food names and warning-sign details stay out'],
   ['threshold/import.test.js', true, 'Threshold Log: the import equals the Food Trial Log’s own lists'],
   ['threshold/share.test.js', true, 'Threshold Log: the days it shares on the phone, off until asked, recounted; food names and the person’s own words stay out'],
   ['threshold/screens.test.js', true, 'Threshold Log: every screen, both languages, 320 pixels, keyboard, offline'],
