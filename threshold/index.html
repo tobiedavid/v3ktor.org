@@ -72,6 +72,11 @@ section{padding:42px 0;border-top:1px solid var(--line)}
   section{padding:56px 0}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* what this tool gauges, and what it cannot see: the same block on every tool's page */
+.gauge{margin:26px 0 0;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;background:var(--card);font-size:.95rem;line-height:1.5;max-width:44em}
+.gauge p{margin:0}.gauge p+p{margin-top:6px}
+.gauge .gk{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
+.gauge .gk a{color:inherit}
 </style>
 <link rel="manifest" href="app/manifest.webmanifest">
 </head>
@@ -99,6 +104,12 @@ section{padding:42px 0;border-top:1px solid var(--line)}
       <figcaption>What you ate when an effect was reported, beside when it wasn’t.</figcaption>
     </figure>
   </div>
+
+  <aside class="gauge">
+    <p class="gk"><a href="/">V3KTOR Project</a> · one of five gauges</p>
+    <p><b>What it gauges:</b> the estimated amount of each food compound you ate before a negative effect, physical or psychological.</p>
+    <p><b>What it can’t see:</b> what your body absorbed, or what any amount did to you. It shows what came before.</p>
+  </aside>
 
   <section>
     <h2>Each compound has its own threshold</h2>
@@ -245,6 +256,12 @@ section{padding:42px 0;border-top:1px solid var(--line)}
       <figcaption>Ce que vous avez mangé quand un effet a été rapporté, à côté de quand il n’y en a pas eu.</figcaption>
     </figure>
   </div>
+
+  <aside class="gauge">
+    <p class="gk"><a href="/">Projet V3KTOR</a> · l’une des cinq jauges</p>
+    <p><b>Ce qu’elle mesure :</b> la quantité estimée de chaque composé alimentaire mangée avant un effet négatif, physique ou psychologique.</p>
+    <p><b>Ce qu’elle ne voit pas :</b> ce que votre corps a absorbé, ni ce qu’une quantité vous a fait. Elle montre ce qui est venu avant.</p>
+  </aside>
 
   <section>
     <h2>Chaque composé a son propre seuil</h2>

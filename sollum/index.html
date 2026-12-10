@@ -93,6 +93,11 @@ kbd{font:600 .85em system-ui;background:var(--chip);border-radius:6px;padding:1p
 .flow [fill="#e6f2f1"]{fill:#16302f;stroke:#5fb3b3}
 .flow [fill="#fbe9e2"]{fill:#3a2218;stroke:#e3633a}
 }
+/* what this tool gauges, and what it cannot see: the same block on every tool's page */
+.gauge{margin:26px 0 0;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;background:var(--card);font-size:.95rem;line-height:1.5;max-width:44em}
+.gauge p{margin:0}.gauge p+p{margin-top:6px}
+.gauge .gk{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
+.gauge .gk a{color:inherit}
 </style>
 <link rel="manifest" href="app/manifest.webmanifest">
 </head>
@@ -119,6 +124,12 @@ kbd{font:600 .85em system-ui;background:var(--chip);border-radius:6px;padding:1p
     </div>
     <div class="phone"><img class="en" src="img/scale-en.webp" alt="The lever: three beers after four hours of sleep and four energy drinks — not tipped yet, but on the edge" width="780" height="1560"><img class="fr" src="img/scale-fr.webp" alt="Le levier : trois bières après quatre heures de sommeil et quatre boissons énergisantes — pas encore basculé, mais sur le bord" width="780" height="1560"></div>
   </div>
+
+  <aside class="gauge">
+    <p class="gk"><a href="/"><span class="en">V3KTOR Project</span><span class="fr">Projet V3KTOR</span></a> · <span class="en">one of five gauges</span><span class="fr">l’une des cinq jauges</span></p>
+    <p><b><span class="en">What it gauges:</span><span class="fr">Ce qu’elle mesure :</span></b> <span class="en">the pull: whether Tomorrow still outweighs Right now, and how much the habit you’re watching weighs, read before anything happens.</span><span class="fr">le tiraillement : si Demain l’emporte encore sur Tout de suite, et le poids de l’habitude que vous surveillez, lus avant qu’il se passe quoi que ce soit.</span></p>
+    <p><b><span class="en">What it can’t see:</span><span class="fr">Ce qu’elle ne voit pas :</span></b> <span class="en">what causes the pull. A pull that changes is not a habit that has changed.</span><span class="fr">ce qui cause ce tiraillement. Un tiraillement qui change n’est pas une habitude qui a changé.</span></p>
+  </aside>
 
   <section>
     <h2><span class="en">The idea</span><span class="fr">L’idée</span></h2>

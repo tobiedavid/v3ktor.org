@@ -1,15 +1,15 @@
 # The V3KTOR™ Project · v3ktor.org
 
-Does what happens in your body change how your mind reacts? Six free tools to test it on yourself. They run in the browser, keep everything on the phone, and have no account, no ads and no server of their own. English and French. Made by Tobie and Claude.
+A way for one person to find the conditions under which their body and mind run well, and to choose knowing what each choice costs. Six free tools: five gauges, each reading one part of daily life, and a manual to read them. No diagnosis, no cure. They run in the browser, keep everything on the phone, and have no account, no ads and no server of their own. English and French. Made by Tobie and Claude.
 
-| Tool | Looks at | Page | In this repository |
+| Tool | What it gauges | Page | In this repository |
 |---|---|---|---|
-| **The Library** | How the body works, in pictures and plain words | https://v3ktor.org/library/ | [library/](library/), one file for both languages |
-| **Food Trial Log** | The gut: a guided elimination diet | https://v3ktor.org/gut/ | [gut/](gut/); the French copy in [gut/fr/](gut/fr/) is a separate app with its own log |
-| **Threshold Log** | Your own tolerance for 35 compounds and nutrients | https://v3ktor.org/threshold/ | [threshold/](threshold/), built from `tools/threshold/src` |
-| **The Patch** | Energy and crashes | https://v3ktor.org/patch/ | [patch/](patch/), one file |
-| **Sollum** | Daily priorities, and the days a habit slips | https://v3ktor.org/sollum/ | [sollum/](sollum/), one file |
-| **V3KTOR™ Instrument** | Reactions to single words | https://v3ktor.org/v3ktor/ | [v3ktor/](v3ktor/), a copy built by `tools/v3ktor/sync.js` from [tobiedavid/V3KTOR](https://github.com/tobiedavid/V3KTOR); see [v3ktor/README.md](v3ktor/README.md). v3ktor.app now sends visitors here. |
+| **The Library** | Nothing: it is the manual. How the body works, in pictures and plain words | https://v3ktor.org/library/ | [library/](library/), one file for both languages |
+| **Food Trial Log** | How the gut reacts to one food at a time | https://v3ktor.org/gut/ | [gut/](gut/); the French copy in [gut/fr/](gut/fr/) is a separate app with its own log |
+| **Threshold Log** | The estimated amount of each food compound eaten before a negative effect | https://v3ktor.org/threshold/ | [threshold/](threshold/), built from `tools/threshold/src` |
+| **The Patch** | The conditions of the day, crashes, and nutrients running short | https://v3ktor.org/patch/ | [patch/](patch/), one file |
+| **Sollum** | The pull between Tomorrow and Right now, before anything happens | https://v3ktor.org/sollum/ | [sollum/](sollum/), one file |
+| **V3KTOR™ Instrument** | Reflex yes or no to emotional words: what holds, and what varies | https://v3ktor.org/v3ktor/ | [v3ktor/](v3ktor/), a copy built by `tools/v3ktor/sync.js` from [tobiedavid/V3KTOR](https://github.com/tobiedavid/V3KTOR); see [v3ktor/README.md](v3ktor/README.md). v3ktor.app now sends visitors here. |
 
 All six are under the same license (below). The sections that follow describe The Patch, the first tool built here; each other tool has its own README in its folder or says what it is on its page.
 
