@@ -33,11 +33,16 @@ const same = (name, got, want) => ok(name, JSON.stringify(got) === JSON.stringif
       await page.click('[data-act=menu]'); await page.click('[data-act=share]');
       const txt = await page.locator('#sheet').innerText();
       ok(T + 'the screen says what goes in and what stays here', (lang === 'fr' ? /Ce qui y va/.test(txt) && /Ce qui reste ici/.test(txt) && /Le partage est désactivé/.test(txt) : /What goes in/.test(txt) && /What stays here/.test(txt) && /Sharing is off/.test(txt)), txt);
+      ok(T + 'the screen says what it is for, and that turning it on later loses nothing', lang === 'fr' ? /À quoi ça sert/.test(txt) && /ne fait rien perdre/.test(txt) : /What it’s for/.test(txt) && /loses nothing/.test(txt), txt);
       ok(T + 'the screen fits a 320-pixel phone', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
       await page.click('[data-act=sharetoggle]');
       const s = await slot(), st = await page.evaluate(() => JSON.parse(JSON.stringify(S)));
       ok(T + 'turned on: the summary is written, and the switch says so', !!s && st.share === true && await page.locator('[data-act=sharetoggle]').getAttribute('aria-pressed') === 'true');
       same(T + 'its header: version, app, the hour the day starts', [s.v, s.app, s.roll, typeof s.t, typeof s.tz], [1, 'threshold-log', st.roll || 0, 'number', 'number']);
+      { const t2 = await page.locator('#sheet').innerText(), n = Object.keys(s.days).length, m = Object.values(s.days).reduce((a, d) => a + d.meals.length, 0);
+        ok(T + 'once on, the screen counts what is shared now', t2.includes(lang === 'fr' ? n + '\u00a0jours, ' + m + '\u00a0repas' : n + ' days, ' + m + ' meals'), t2.slice(-200));
+        await page.click('[data-act=shareshow]'); const raw = await page.locator('#sheet textarea.out').inputValue();
+        same(T + '“Show exactly what is shared” shows the summary itself', JSON.parse(raw), s); }
       same(T + 'no other tool’s key was touched', (await store())['v3k.days.v1'], '{"2026-01-01":{"patch":{"v":1}}}');
 
       // recount, from the entries, with the engine the app ships
