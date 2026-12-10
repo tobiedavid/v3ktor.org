@@ -23,6 +23,7 @@ const TESTS = [
   ['threshold/nutrition.test.js', true, 'Threshold Log: the reference on the shared rules, the wrench, and the answers shared on the phone'],
   ['gut/one-food.test.js', true, 'Food Trial Log: one food comes off per bad day'],
   ['threshold/import.test.js', true, 'Threshold Log: the import equals the Food Trial Log’s own lists'],
+  ['threshold/share.test.js', true, 'Threshold Log: the days it shares on the phone, off until asked, recounted; food names and the person’s own words stay out'],
   ['threshold/screens.test.js', true, 'Threshold Log: every screen, both languages, 320 pixels, keyboard, offline'],
   ['threshold/people.test.js', true, 'Threshold Log: two made-up people, six weeks each, every count recounted'],
   ['v3ktor/neighbours.test.js', true, 'The V3KTOR instrument leaves the other tools alone: their offline copies, and their entries when a backup comes in'],

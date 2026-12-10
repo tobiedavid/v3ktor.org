@@ -1,19 +1,20 @@
 /* ==== shared/nutrition.js */
 /* ==== end of shared/nutrition.js ==== */
 /* ===================== APP: the screens. Data in, data out: the app reports what was entered and never interprets it. ===================== */
-const VER='0.5.5', CONSENT=1, KEY='v3k.threshold.v1', GUTKEYS=['v3k.gut.v1','v3k.gut.fr.v1'];   /* the Food Trial Log keeps its English and its French copy apart */
+const VER='0.6.0', CONSENT=1, KEY='v3k.threshold.v1', GUTKEYS=['v3k.gut.v1','v3k.gut.fr.v1'];   /* the Food Trial Log keeps its English and its French copy apart */
 const E=TLE, H=36e5;
 const FRAMED=(()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
 const STANDALONE=(()=>{ try{ return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; } })();
 const UA=navigator.userAgent||'', IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), ANDROID=/Android/.test(UA), SAFARI=IOS&&/Safari\//.test(UA)&&!/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram/.test(UA), CHROME=ANDROID&&/Chrome\//.test(UA)&&!/SamsungBrowser|EdgA|OPR\/|Firefox|; wv\)|FBAN|FBAV|Instagram/.test(UA);
 const LBT=['flav','swt','sulph','nitr'];     /* what a label's ingredient list can name: ticked on the label form */
-function S0(){ return {v:1,lang:null,ack:false,ackAt:null,cv:null,roll:0,p:{},list:[],amt:{},imp:null,custom:[],ev:[],own:{phys:[],psy:[]},concl:{},tab:'home',nper:'week',tmode:'meal',twin:4,tsel:[],tall:true,fxw:{},seenThr:false,tview:'all',bkAt:null}; }
+function S0(){ return {v:1,lang:null,ack:false,ackAt:null,cv:null,roll:0,p:{},list:[],amt:{},imp:null,custom:[],ev:[],own:{phys:[],psy:[]},concl:{},tab:'home',nper:'week',tmode:'meal',twin:4,tsel:[],tall:true,fxw:{},seenThr:false,tview:'all',bkAt:null,share:false}; }
 let S=S0(), STORE='ok', UI={}, V=null, UNDO=null, IXM=null;
 /* saved data, or a backup, read back in: every list is a list again, whatever the file held */
 function clean(o){ const n=Object.assign(S0(),o), arr=x=>Array.isArray(x)?x:[], obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
   const idOk=x=>typeof x==='string'&&/^[\w.-]{1,40}$/.test(x), pos=x=>typeof x==='number'&&isFinite(x)&&x>0, seen=new Set(), num0=x=>{ x=+x; return isFinite(x)&&x>=0?x:0; };
   n.ev=arr(n.ev).filter(e=>e&&typeof e==='object'&&typeof e.t==='number'&&isFinite(e.t)&&((e.k==='meal'&&Array.isArray(e.items)&&e.items.length&&e.items.every(i=>i&&typeof i.key==='string'&&pos(i.q)))||(e.k==='fx'&&typeof e.c==='string'&&e.c)||(e.k==='none'&&/^\d{4}-\d\d-\d\d$/.test(e.d))))
     .map(e=>{ if(!idOk(e.id)||seen.has(e.id)) e.id='i'+Math.random().toString(36).slice(2,10); seen.add(e.id); return e; }).sort((a,b)=>a.t-b.t);        /* every entry has its own plain id */
+  n.share=n.share===true;                                                  /* sharing the days is on only when the person turned it on */
   n.list=arr(n.list).filter(k=>typeof k==='string'); n.p=obj(n.p); n.p.life=arr(n.p.life).filter(v=>typeof v==='string');
   n.custom=arr(n.custom).filter(c=>c&&idOk(c.id)&&typeof c.n==='string'&&c.n.trim()).map(c=>({id:c.id,n:c.n.slice(0,60),s:String(c.s||'').slice(0,60),kcal:num0(c.kcal),fat:num0(c.fat),carb:num0(c.carb),prot:num0(c.prot),fib:num0(c.fib),sug:c.sug==null?null:num0(c.sug),lact:num0(c.lact),h:!!c.h,t:arr(c.t).filter((k,i,a)=>LBT.indexOf(k)>=0&&a.indexOf(k)===i)}));
   { const a={}, src=obj(n.amt); for(const k of Object.keys(src)) if(pos(src[k])) a[k]=src[k]; n.amt=a; const c={}, cs=obj(n.concl); for(const k of Object.keys(cs)) if(typeof cs[k]==='string'&&cs[k].trim()) c[k]=cs[k].slice(0,200); n.concl=c; }
@@ -28,6 +29,7 @@ const L=(en,fr)=>S.lang==='fr'?fr:en;
 /* v0.5.5: on the first save, the browser is asked to keep this site's data. Without that, some browsers (Safari) may clear a site left unopened for a week. */
 let persistAsked=false;
 function save(){ IXM=null; if(STORE==='bad') return; try{ pushProf(); }catch(e){} try{ localStorage.setItem(KEY,JSON.stringify(S)); if(STORE==='none') STORE='ok'; }catch(e){ STORE='none'; }
+  shareDays();
   if(!persistAsked){ persistAsked=true; try{ navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{}); }catch(e){} } }
 
 /* ---------- foods ---------- */
