@@ -80,6 +80,11 @@ section{padding:42px 0;border-top:1px solid var(--line)}
 /* the narrowest phones, and phones whose system typeface runs wide: three tiles stay inside the screen */
 .day>*{min-width:0}
 @media(max-width:359px){.tiles{gap:6px}.tiles li{font-size:.76rem;padding:12px 2px;hyphens:auto}}
+/* what this tool gauges, and what it cannot see: the same block on every tool's page */
+.gauge{margin:26px 0 0;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;background:var(--card);font-size:.95rem;line-height:1.5;max-width:44em}
+.gauge p{margin:0}.gauge p+p{margin-top:6px}
+.gauge .gk{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
+.gauge .gk a{color:inherit}
 </style>
 <link rel="manifest" href="app/manifest.webmanifest">
 </head>
@@ -106,6 +111,12 @@ section{padding:42px 0;border-top:1px solid var(--line)}
       <figcaption>Step 1: your starting list of plain foods.</figcaption>
     </figure>
   </div>
+
+  <aside class="gauge">
+    <p class="gk"><a href="/">V3KTOR Project</a> · one of five gauges</p>
+    <p><b>What it gauges:</b> how your gut reacts to one food at a time, on a diet kept quiet so the reaction can be read.</p>
+    <p><b>What it can’t see:</b> the amount of any compound in a food, or anything outside the gut.</p>
+  </aside>
 
   <section>
     <h2>How it works</h2>

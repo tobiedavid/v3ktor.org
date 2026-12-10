@@ -90,6 +90,11 @@ kbd{font:600 .85em system-ui;background:var(--chip);border-radius:6px;padding:1p
 .g-l{color:#10201f}
 .flag{border-color:#6b3530}
 }
+/* what this tool gauges, and what it cannot see: the same block on every tool's page */
+.gauge{margin:26px 0 0;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:12px;background:var(--card);font-size:.95rem;line-height:1.5;max-width:44em}
+.gauge p{margin:0}.gauge p+p{margin-top:6px}
+.gauge .gk{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
+.gauge .gk a{color:inherit}
 </style>
 </head>
 <body>
@@ -114,6 +119,12 @@ kbd{font:600 .85em system-ui;background:var(--chip);border-radius:6px;padding:1p
     </div>
     <div class="phone"><img class="en" src="img/word-en.webp" alt="One word on the screen, FREEDOM, with a dark half on the left and a light half on the right" width="780" height="1560"><img class="fr" src="img/word-fr.webp" alt="Un mot à l’écran, LIBERTÉ, avec une moitié sombre à gauche et une moitié claire à droite" width="780" height="1560"></div>
   </div>
+
+  <aside class="gauge">
+    <p class="gk"><a href="/"><span class="en">V3KTOR Project</span><span class="fr">Projet V3KTOR</span></a> · <span class="en">one of five gauges</span><span class="fr">l’une des cinq jauges</span></p>
+    <p><b><span class="en">What it gauges:</span><span class="fr">Ce qu’elle mesure :</span></b> <span class="en">your reflex yes or no to emotional words: the answers that stay the same from one session to the next, and the ones that vary. It is an experimental instrument.</span><span class="fr">votre oui ou non réflexe à des mots chargés d’émotion : les réponses qui restent les mêmes d’une session à l’autre, et celles qui varient. C’est un instrument expérimental.</span></p>
+    <p><b><span class="en">What it can’t see:</span><span class="fr">Ce qu’elle ne voit pas :</span></b> <span class="en">your thoughts, your mood, or what a word means to you. It records answers.</span><span class="fr">vos pensées, votre humeur, ni ce qu’un mot veut dire pour vous. Elle enregistre des réponses.</span></p>
+  </aside>
 
   <section>
     <h2><span class="en">The idea</span><span class="fr">L’idée</span></h2>

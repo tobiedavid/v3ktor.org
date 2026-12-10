@@ -4,7 +4,7 @@
 'use strict';
 const fs = require('fs'), path = require('path'), { chromium } = require('playwright'), { serve } = require('../lib/serve.js');
 const ROOT = path.join(__dirname, '..', '..'), SITE = 'https://v3ktor.org/';
-let pass = 0, fail = 0; const same = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) pass++; else { fail++; console.log('FAIL ' + name + '\n     got  ' + JSON.stringify(got) + '\n     want ' + JSON.stringify(want)); } };
+let pass = 0, fail = 0; const ok = (name, cond, detail) => { if (cond) pass++; else { fail++; console.log('FAIL ' + name + (detail !== undefined ? '\n     ' + String(detail).slice(0, 700) : '')); } }; const same = (name, got, want) => { if (JSON.stringify(got) === JSON.stringify(want)) pass++; else { fail++; console.log('FAIL ' + name + '\n     got  ' + JSON.stringify(got) + '\n     want ' + JSON.stringify(want)); } };
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
 const LANDING = ['index.html', 'library/index.html', 'library/fr/index.html', 'gut/index.html', 'gut/fr/index.html', 'threshold/index.html', 'patch/index.html', 'sollum/index.html', 'v3ktor/index.html'];
 (async () => {
@@ -35,6 +35,15 @@ const LANDING = ['index.html', 'library/index.html', 'library/fr/index.html', 'g
     // chosen back on a tool's page: the front page and the others follow
     await page.goto(srv.url + '/sollum/'); await page.click('.lang button[data-l="en"]');
     for (const u of ['/', '/patch/', '/v3ktor/', '/threshold/']) same('English chosen on Sollum’s page: ' + u + ' follows', await langOf(u), 'en');
+    // every tool's page says, in the language shown, what it gauges and what it cannot see; the Library says it is the manual
+    for (const l of ['en', 'fr']) { await page.evaluate(l => { try { localStorage.setItem('v3ktor-lang', l); } catch (e) {} }, l);
+      for (const u of ['/patch/', '/sollum/', '/v3ktor/', '/threshold/', l === 'fr' ? '/gut/fr/' : '/gut/', l === 'fr' ? '/library/fr/' : '/library/']) { await page.goto(srv.url + u); await page.waitForTimeout(150);
+        const t = await page.evaluate(() => [...document.querySelectorAll('.gauge')].filter(e => e.offsetParent).map(e => e.innerText.replace(/\s+/g, ' ')));
+        const want = /library/.test(u) ? (l === 'fr' ? /manuel des cinq jauges.*Ce que c’est.*Ce qu’elle ne fait pas/i : /manual for the five gauges.*What it is.*What it doesn’t do/i) : (l === 'fr' ? /l’une des cinq jauges.*Ce qu’elle mesure.*Ce qu’elle ne voit pas/i : /one of five gauges.*What it gauges.*What it can’t see/i);
+        ok(u + ' says what it gauges and what it cannot see (' + l + ')', t.length === 1 && want.test(t[0]) && !(l === 'fr' ? /What it/ : /Ce qu/).test(t[0]), JSON.stringify(t)); }
+      await page.goto(srv.url + '/'); await page.waitForTimeout(150);
+      const g = await page.evaluate(() => [...document.querySelectorAll('article.q .q-gauge')].map(e => e.innerText.replace(/\s+/g, ' ')));
+      ok('the front page gives each of the six tools one line on what it gauges, the Library as the manual (' + l + ')', g.length === 6 && g.filter(x => (l === 'fr' ? /^Mesure :/ : /^Gauges:/).test(x)).length === 5 && (l === 'fr' ? /^Pas une jauge/ : /^Not a gauge/).test(g[0]), JSON.stringify(g)); }
     // no landing page is wider than a phone, in either language
     for (const w of [320, 360]) { await page.setViewportSize({ width: w, height: 740 });
       for (const l of ['en', 'fr']) { await page.evaluate(l => { try { localStorage.setItem('v3ktor-lang', l); } catch (e) {} }, l);
