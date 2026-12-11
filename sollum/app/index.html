@@ -172,7 +172,7 @@ html.locked,html.locked body{overflow:hidden}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" aria-hidden="true"></div>
 <script>
 'use strict';
-const VER='0.7.0';
+const VER='0.8.0';
 /* ---------- the pool: ten twin duels, two per level; replaced by ./words.json when the site serves one ---------- */
 let POOL_VERSION='2026-11-08b';
 let POOL=[
@@ -321,6 +321,13 @@ en:{
  reset:'Erase everything',resetAgain:'Tap again to erase everything',resetDone:'Erased.',restoredSkip:n=>`${n} broken record${n===1?'':'s'} left out.`,restored:'Restored.',importBad:'Could not read that file.',
  exportHint:'Copy this, or download it, and keep it somewhere safe. Nothing is stored anywhere else.',
  copyAI:'Copy for an AI',aiAmounts:'include amounts',copied:'Copied.',copyFail:'Couldn’t copy — select the text below and copy it yourself.',
+ shareName:'Share my sessions on this phone',shareOn:'Sharing is on.',shareOff:'Sharing is off.',
+ shareCount:(n,m)=>`Shared now: ${n} session${n===1?'':'s'}, ${m} incident${m===1?'':'s'}.`,
+ shareFor:'<b>What it’s for:</b> so your tools can be read side by side. For example, your sessions here next to your nights in The Patch, or next to your sessions in the V3KTOR instrument. The page that does this is being built.',
+ shareLate:'Off until you turn it on. Turning it on later loses nothing: the summary is rebuilt from your sessions and incidents, up to 180 days back. It stays in this browser on this phone, where only the other v3ktor.org tools can read it. Nothing is sent anywhere.',
+ shareIn:'<b>What goes in:</b><ul style="margin:4px 0 0;padding-left:20px"><li>Each session’s time, and how many duels went to the pull side.</li><li>The readings: hesitation, a duel that flipped, the scale tipping, a shaky hand.</li><li>Where the word for what you watch sits in your order, without the word.</li><li>The five levels.</li><li>Whether a duel about your habit went to the pull side, as one yes or no.</li><li>The day’s answers: sleep, caffeine, drinks, food.</li><li>Each incident’s day and hours, and what it cost when that’s in dollars or hours.</li></ul>',
+ shareOut:'<b>What never goes in:</b> what you’re watching, the word you chose for it, how much of it you had that day, your message, the person you’d call, and a cost counted in drinks, cans or cigarettes. Nothing in the summary says what the habit is.',
+ shareShow:'Show exactly what is shared',shareHide:'Hide what is shared',shareWhat:'What is shared',
  privacy:'Nothing leaves your phone.',
  menu:'Menu',close:'Close',
  patTitle:'Your pattern',patSub:'The circle, and why more reasons don’t tip it back.',patMine:'Your last incident, the hours before',
@@ -409,6 +416,13 @@ fr:{
  reset:'Tout effacer',resetAgain:'Touche encore pour tout effacer',resetDone:'Effacé.',restoredSkip:n=>`${n} enregistrement${n>1?'s':''} abîmé${n>1?'s':''} laissé${n>1?'s':''} de côté.`,restored:'Restauré.',importBad:'Impossible de lire ce fichier.',
  exportHint:'Copie ceci, ou télécharge-le, et garde-le en lieu sûr. Rien n’est stocké ailleurs.',
  copyAI:'Copier pour une IA',aiAmounts:'inclure les quantités',copied:'Copié.',copyFail:'Impossible de copier — sélectionne le texte ci-dessous et copie-le toi-même.',
+ shareName:'Partager mes sessions sur ce téléphone',shareOn:'Le partage est activé.',shareOff:'Le partage est désactivé.',
+ shareCount:(n,m)=>`Partagé en ce moment${NB}: ${n} session${n>1?'s':''}, ${m} incident${m>1?'s':''}.`,
+ shareFor:`<b>À quoi ça sert${NB}:</b> à lire tes outils côte à côte. Par exemple, tes sessions ici à côté de tes nuits dans La Patch, ou à côté de tes sessions dans l’instrument V3KTOR. La page qui fait ça est en construction.`,
+ shareLate:`Désactivé tant que tu ne l’actives pas. L’activer plus tard ne fait rien perdre${NB}: le résumé est refait à partir de tes sessions et de tes incidents, jusqu’à 180 jours en arrière. Il reste dans ce navigateur sur ce téléphone, là où seuls les autres outils de v3ktor.org peuvent le lire. Rien n’est envoyé nulle part.`,
+ shareIn:`<b>Ce qui y va${NB}:</b><ul style="margin:4px 0 0;padding-left:20px"><li>L’heure de chaque session, et combien de duels sont allés du côté qui tire.</li><li>Les lectures${NB}: hésitation, un duel qui bascule, la balance qui bascule, main qui tremble.</li><li>La place du mot pour ce que tu surveilles dans ton ordre, sans le mot.</li><li>Les cinq niveaux.</li><li>Si un duel sur ton habitude est allé du côté qui tire, en un seul oui ou non.</li><li>Les réponses du jour${NB}: sommeil, caféine, verres, nourriture.</li><li>Le jour et les heures de chaque incident, et ce qu’il a coûté quand c’est en dollars ou en heures.</li></ul>`,
+ shareOut:`<b>Ce qui n’y va jamais${NB}:</b> ce que tu surveilles, le mot que tu as choisi pour ça, combien tu en as pris ce jour-là, ton message, la personne que tu appellerais, et un coût compté en verres, en canettes ou en cigarettes. Rien dans le résumé ne dit c’est quoi, l’habitude.`,
+ shareShow:'Voir exactement ce qui est partagé',shareHide:'Cacher ce qui est partagé',shareWhat:'Ce qui est partagé',
  privacy:'Rien ne quitte ton téléphone.',
  menu:'Menu',close:'Fermer',
  patTitle:'Ton motif',patSub:'Le cercle, et pourquoi plus de raisons ne le font pas rebasculer.',patMine:'Ton dernier incident, les heures d’avant',
@@ -458,17 +472,18 @@ const KEY='sollum.v1', SHARED='v3k.days.v1', PATCH_KEY='thepatch.v1';
 /* 0.6.11: on a first run, the language chosen on the v3ktor.org front page, if there is one; otherwise the phone's */
 function firstLang(){let fp=null;try{fp=localStorage.getItem('v3ktor-lang')}catch(e){}return (fp==='fr'||fp==='en')?fp:((navigator.language||'').toLowerCase().startsWith('fr')?'fr':'en')}
 function defaults(){return {sollum_version:VER,pool_version:POOL_VERSION,lang:firstLang(),province:'other',
- setup:{done:false,goals:[],other:'',watch:null,note:'',contact:null},sessions:[],slips:[],connect:{patch:false,v3k:false},patch_paste:null,connect_asked:false}}
+ setup:{done:false,goals:[],other:'',watch:null,note:'',contact:null},sessions:[],slips:[],connect:{patch:false,v3k:false},patch_paste:null,connect_asked:false,share:false}}
 let store=load();
 function load(){try{const raw=localStorage.getItem(KEY);if(raw){const o=Object.assign(defaults(),JSON.parse(raw));
  if(!Array.isArray(o.sessions))o.sessions=[];if(!Array.isArray(o.slips))o.slips=[];if(!o.connect||typeof o.connect!=='object')o.connect={patch:false,v3k:false};
  if(!o.setup||typeof o.setup!=='object')o.setup=defaults().setup;if(!Array.isArray(o.setup.goals))o.setup.goals=[];if(!PROVS.some(p=>p[0]===o.province))o.province='other';
- o.sollum_version=VER;return o}}catch(e){}return defaults()}
+ o.share=o.share===true;o.sollum_version=VER;return o}}catch(e){}return defaults()}
 /* 0.6.4: a failed save shows a warning on every screen until saving works again (code review, 8 Nov) */
 let saveFail=false;
 /* v0.7.0: on the first save, the browser is asked to keep this site's data. Without that, some browsers (Safari) may clear a site left unopened for a week. */
 let persistAsked=false;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(store));saveFail=false}catch(e){saveFail=true}
+  shareWrite();
   if(!persistAsked){persistAsked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{})}catch(e){}}}
 function t(k,...a){const d=I18N[store.lang]||I18N.en;const s=d[k]!==undefined?d[k]:I18N.en[k];return typeof s==='function'?s(...a):(s===undefined?k:s)}
 function L(en,fr){return store.lang==='fr'?fr:en}
@@ -730,14 +745,51 @@ function finalize(chips){
  const R=readingsOf(sess,N);
  sess.hes=R.hes.map(h=>h.key);sess.flips=R.flips.map(f=>f.key);sess.tipped=R.tipped?R.tipped.levels:null;sess.fog=!!R.fog;sess.warn=R.words;sess.normal_n=N.n;sess.links=linksOf(sess.chips);sess.watchKey=watchKey();
  const i=store.sessions.findIndex(s=>s.id===S.id);if(i>=0)store.sessions[i]=sess;else store.sessions.push(sess);
- save();writeShared(sess);
+ save();
  S.result={sess,N,R,order:an.order,first:prior.filter(s=>s.pool===POOL_VERSION).length===0};ui.showAll=false;ui.showOrder=false;ui.msg='';view='result';render();
 }
 function keepGoing(){if(!S||S.round>=ROUNDS_MAX)return;S.keepChips=(S.result&&S.result.sess.chips)||{};S.roundsTarget=Math.min(ROUNDS_MAX,S.round+2);nextRound()}
-function writeShared(sess){try{const T=JSON.parse(localStorage.getItem(SHARED)||'{}');const d=T[sess.date]&&typeof T[sess.date]==='object'?T[sess.date]:(T[sess.date]={});
- const duels={};(sess.duels||[]).forEach(x=>duels[x.key]=x.pull?'p':'h');
- d.sollum={v:VER,pool:sess.pool,order:orderOf(sess.rank),chips:sess.chips,duels,levels:levelScores(sess.rank),tipped:sess.tipped,hes:sess.hes,fog:sess.fog,slip:slipDays().has(sess.date),t:sess.t_start};localStorage.setItem(SHARED,JSON.stringify(T))}catch(e){}}
-function clearShared(){try{const T=JSON.parse(localStorage.getItem(SHARED)||'{}');for(const k in T){if(T[k]&&T[k].sollum)delete T[k].sollum;if(T[k]&&!Object.keys(T[k]).length)delete T[k]}localStorage.setItem(SHARED,JSON.stringify(T))}catch(e){}}
+/* 0.8.0: Sollum no longer writes into the day table it reads The Patch from (v3k.days.v1). Nothing read its fields there, and it
+   wrote them on every session without asking. What it shares now goes to its own key, below, and only when asked. This clears
+   what earlier versions left, and nothing else in that table. */
+function clearShared(){try{const raw=localStorage.getItem(SHARED);if(!raw)return;const T=JSON.parse(raw);let ch=false;for(const k in T){if(T[k]&&T[k].sollum){delete T[k].sollum;ch=true;if(!Object.keys(T[k]).length)delete T[k]}}if(ch)localStorage.setItem(SHARED,JSON.stringify(T))}catch(e){}}
+
+/* ---------- 0.8.0: the shared summary, for the page that will read the tools side by side (the bench). Off until asked, in its
+   own key, rebuilt from the sessions and incidents on every save, the last 180 days. It never says what the habit is: no goal,
+   no watch word, no message, no contact, no incident's "what", no word of an incident or a duel about the habit, and an
+   incident's cost only in dollars or hours (drinks, cans or cigarettes would name it). Nothing that differs by habit either:
+   the habit duels go in as one yes or no (their number differs by habit), and the "what you watch, today" answer stays here
+   (only some habits ask it); together they would point to the habit. The watch word is a position in the
+   order, and "gen" counts how many times it was changed, so a new word is never compared with the old one. ---------- */
+const SLOT='v3k.slot.sollum.v1', SLOT_DAYS=180, SLOT_UNITS=['money','hours'];
+function slotBuild(){
+ const now=Date.now(),from=shiftDay(fmtDate(new Date(now)),-(SLOT_DAYS-1)),slips=slipDays(),r2=x=>x==null?null:Math.round(x*100)/100;
+ const all=store.sessions.filter(s=>s&&typeof s.t_start==='number').sort((a,b)=>a.t_start-b.t_start);
+ const gens=[];all.forEach(s=>{if(s.watchKey&&!gens.includes(s.watchKey))gens.push(s.watchKey)});
+ const sessions=all.filter(s=>typeof s.date==='string'&&s.date>=from).map(s=>{
+  const rank=s.rank||{},n=Object.keys(rank).length,du=Array.isArray(s.duels)?s.duels:[],gd=Array.isArray(s.goals)?s.goals:[];
+  const duels={};du.forEach(d=>{if(d&&typeof d.key==='string')duels[d.key]=d.pull?'p':'h'});
+  const lv={},L0=levelScores(rank);for(const k in L0)lv[k]=r2(L0[k]);
+  const ch={};if(s.chips)CHIPS.forEach(c=>{if(c.id!=='wt'&&s.chips[c.id]!=null)ch[c.id]=String(s.chips[c.id])});
+  return {t:s.t_start,date:s.date,hour:s.hour,pool:s.pool,rounds:s.rounds,words:n,rt:Math.round(s.rt_median||0),reflex:s.reflex||0,
+   repeats:s.repeats||0,agreed:s.agreed||0,fog:!!s.fog,
+   pull:{n:du.length,p:du.filter(d=>d&&d.pull).length},duels,
+   habit:gd.length?gd.some(d=>d&&d.pull):null,
+   watch:rank[WATCH_ID]!=null?{rank:rank[WATCH_ID],of:n,gen:Math.max(0,gens.indexOf(s.watchKey))}:null,
+   levels:lv,hes:(s.hes||[]).length,flips:(s.flips||[]).length,tipped:Array.isArray(s.tipped)?s.tipped.slice():[],moved:(s.warn||[]).length,
+   chips:ch,links:(s.links||[]).filter(k=>k!=='wt'),normal:s.normal_n||0,ordinary:ordinaryDay(s,slips),slip:slips.has(s.date)}});
+ const incidents=store.slips.filter(x=>x&&typeof x.date==='string'&&x.date>=from).sort((a,b)=>(a.date<b.date?-1:a.date>b.date?1:(a.t||0)-(b.t||0))).map(x=>({
+  date:x.date,start:x.start||null,end:x.end||null,cost:x.cost&&SLOT_UNITS.includes(x.cost.unit)&&typeof x.cost.n==='number'?{n:x.cost.n,unit:x.cost.unit}:null,t:x.t||null}));
+ const pd=patchData();
+ return {v:1,app:'sollum',lang:store.lang,ver:VER,pool:POOL_VERSION,t:now,tz:new Date().getTimezoneOffset(),roll:pd?pd.roll:0,sessions,incidents}}
+/* on opening: clear what earlier versions left in the day table, and bring the summary up to date (the 180 days move) */
+setTimeout(()=>{clearShared();shareWrite()},0);
+function shareWrite(){try{if(store.share!==true){localStorage.removeItem(SLOT);return}localStorage.setItem(SLOT,JSON.stringify(slotBuild()))}catch(e){}}
+function shareRows(){let sum=null;if(store.share){try{sum=JSON.parse(localStorage.getItem(SLOT))}catch(e){}}
+ const cnt=sum&&Array.isArray(sum.sessions)?t('shareCount',sum.sessions.length,(sum.incidents||[]).length):'';
+ return `<div class="sw"><div><div>${t('shareName')}</div><div class="st" id="shareState">${store.share?t('shareOn'):t('shareOff')}${cnt?' '+cnt:''}</div></div><button class="tog ${store.share?'on':''}" data-act="togShare" aria-label="${esc(t('shareName'))}" aria-pressed="${store.share===true}"><i></i></button></div>
+ <p class="small">${t('shareFor')}</p><p class="small">${t('shareLate')}</p><div class="small" style="margin:0 0 12px">${t('shareIn')}</div><p class="small">${t('shareOut')}</p>
+ ${sum?`<button class="btn sec" data-act="shareShow">${ui.shareRaw?t('shareHide'):t('shareShow')}</button>${ui.shareRaw?`<textarea class="mono" readonly id="shareRaw" aria-label="${esc(t('shareWhat'))}">${esc(JSON.stringify(sum,null,1))}</textarea>`:''}`:''}`}
 
 /* ---------- contrasts: heavy days vs the others; slip days vs the others ---------- */
 function contrastOf(sessions,words){
@@ -791,7 +843,7 @@ function noteCardHTML(){
 }
 
 /* ---------- import / export ---------- */
-function exportJSON(){const o=Object.assign({},store);delete o.lock;return JSON.stringify(o,null,1)}   /* the PIN stays on this phone: a backup opens without one */
+function exportJSON(){const o=Object.assign({},store);delete o.lock;delete o.share;return JSON.stringify(o,null,1)}   /* the PIN stays on this phone: a backup opens without one */
 function tryDownload(text,name){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}catch(e){}}
 function copyText(text,okKey,failKey){const done=ok=>{ui.msg=t(ok?okKey:failKey);render()};try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>done(true),()=>done(false));return}}catch(e){}try{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();done(ok)}catch(e){done(false)}}
 function cleanBackup(o){if(!o||typeof o!=='object'||!o.sollum_version||!Array.isArray(o.sessions))return null;
@@ -801,7 +853,7 @@ function cleanBackup(o){if(!o||typeof o!=='object'||!o.sollum_version||!Array.is
  const out=Object.assign({},o);out.sessions=o.sessions.filter(okS);out.slips=Array.isArray(o.slips)?o.slips.filter(okL):[];
  if(!isObj(o.setup))delete out.setup;if(!isObj(o.connect))delete out.connect;delete out.lock;
  out._dropped=(o.sessions.length-out.sessions.length)+((Array.isArray(o.slips)?o.slips.length:0)-out.slips.length);return out}
-function handleRestore(file){const rd=new FileReader();rd.onload=()=>{try{const o=cleanBackup(JSON.parse(rd.result));if(o&&!(o.sessions.length===0&&o._dropped>0)){const dropped=o._dropped;delete o._dropped;if(o.setup)o.setup=Object.assign(defaults().setup,o.setup);if(store.lock)o.lock=store.lock;localStorage.setItem(KEY,JSON.stringify(o));store=load();patchCache=null;ui.msg=t('restored')+(dropped?' '+t('restoredSkip',dropped):'');render();return}ui.msg=t('importBad');render()}catch(e){ui.msg=t('importBad');render()}};rd.readAsText(file)}
+function handleRestore(file){const rd=new FileReader();rd.onload=()=>{try{const o=cleanBackup(JSON.parse(rd.result));if(o&&!(o.sessions.length===0&&o._dropped>0)){const dropped=o._dropped;delete o._dropped;if(o.setup)o.setup=Object.assign(defaults().setup,o.setup);if(store.lock)o.lock=store.lock;o.share=store.share===true;localStorage.setItem(KEY,JSON.stringify(o));store=load();patchCache=null;shareWrite();ui.msg=t('restored')+(dropped?' '+t('restoredSkip',dropped):'');render();return}ui.msg=t('importBad');render()}catch(e){ui.msg=t('importBad');render()}};rd.readAsText(file)}
 function usePaste(text){try{const x=patchExtract(JSON.parse(text));if(!x||!Object.keys(x.days).length){ui.msg=t('pasteBad');render();return}store.patch_paste={days:x.days,roll:x.roll,saved:Date.now()};store.connect.patch=true;patchCache=null;save();ui.pasteText='';ui.msg=t('pasteOk',Object.keys(x.days).length);render()}catch(e){ui.msg=t('pasteBad');render()}}
 function aiText(){
  const r=S.result,sess=r.sess,R=r.R,Lx=[];
@@ -1051,6 +1103,7 @@ function vSettings(){
  <div class="sect">${t('watching')}</div><div class="sw"><div><div>${esc(gl)}</div>${su.watch?`<div class="st">${esc(su.watch[store.lang]||su.watch.en)}</div>`:''}</div><button class="btn sm sec" data-act="setupStart">${t('changeWatch')}</button></div>
  ${hasGoals()?`<div class="sect">${t('noteSet')}</div><textarea id="noteEdit" aria-label="${esc(t('noteSet'))}" maxlength="600">${esc(su.note||'')}</textarea><div class="sect">${t('contactSet')}</div><div class="row"><input type="text" id="cNameEdit" aria-label="${esc(t('name'))}" placeholder="${t('name')}" value="${esc(su.contact?su.contact.name:'')}"><input type="tel" id="cPhoneEdit" aria-label="${esc(t('phone'))}" placeholder="${t('phone')}" value="${esc(su.contact?su.contact.phone:'')}"></div><button class="btn sm sec" data-act="saveNote">${t('save')}</button>`:''}
  <div class="sect">${t('connectTitle')}</div><p class="small">${t('connectLead')}</p>${connectRows()}
+ <div class="sect">${t('shareName')}</div>${shareRows()}
  <div class="sect">${t('exportData')}</div><button class="btn sec" data-act="export">${t('exportData')}</button>
  ${ui.exportText?`<p class="small">${t('exportHint')}</p><textarea class="mono" readonly id="exp" aria-label="${esc(t('exportData'))}">${esc(ui.exportText)}</textarea><div class="row"><button class="btn sec" data-act="copyExport">${t('copy')}</button><button class="btn sec" data-act="download">${t('download')}</button></div>`:''}
  <label class="btn sec" for="fRestore">${t('restore')}</label><input type="file" id="fRestore" accept=".json,application/json" style="display:none">
@@ -1184,6 +1237,8 @@ function act(a,arg){
   case 'finish':finalize(Object.assign({},ui.chips));break;
   case 'finishSkip':finalize(ui.pre?Object.assign({},ui.pre):{});break;
   case 'keep':keepGoing();break;
+  case 'togShare':store.share=!store.share;if(!store.share)ui.shareRaw=false;save();render();break;
+  case 'shareShow':ui.shareRaw=!ui.shareRaw;render();break;
   case 'toggleAll':ui.showAll=!ui.showAll;render();break;
   case 'toggleOrder':ui.showOrder=!ui.showOrder;render();break;
   case 'copyAI':copyText(aiText(),'copied','copyFail');break;
@@ -1193,8 +1248,7 @@ function act(a,arg){
   case 'slipGoal':ui.slip.goal=arg;render();break;
   case 'slipDay':ui.slip.date=arg;render();break;
   case 'slipSave':{const s=ui.slip;if(!s.goal)break;const rec={id:uid(),date:s.date,goal:s.goal,start:s.start||null,end:s.end||null,cost:(s.n!=null&&!isNaN(s.n))?{n:Math.abs(s.n),unit:s.unit||'other'}:null,t:Date.now()};store.slips.push(rec);save();   /* 0.6.11: what it cost is an amount, so a minus sign is dropped */
-   // the day's session, if any, now carries the slip flag in the shared table
-   const ds=store.sessions.filter(x=>x.date===rec.date);ds.forEach(writeShared);ui.slipSaved=rec;view='slipdone';render();break}
+   ui.slipSaved=rec;view='slipdone';render();break}
   case 'export':ui.exportText=exportJSON();ui.msg='';render();break;
   case 'copyExport':copyText(ui.exportText,'copied','copyFail');break;
   case 'download':tryDownload(ui.exportText,`sollum-${fmtDate(new Date())}.json`);break;
