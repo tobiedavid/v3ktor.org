@@ -33,7 +33,7 @@ One row per food. Amounts are **per serving**, as Health Canada's Canadian Nutri
 | `sat`, `mono`, `poly` | saturated, monounsaturated and polyunsaturated fat, in g |
 | `frs`, `gluc`, `sucr`, `malt`, `gal`, `fruc` | fructose, glucose, sucrose, maltose, galactose, and excess fructose (fructose beyond glucose), in g |
 | `sorb`, `mann` | sorbitol and mannitol, in g |
-| `portions` | what the food is counted as a portion of, where no figure is entered: ga (potato glycoalkaloids), cap (capsaicin), fru (fructans), gos (galacto-oligosaccharides), sulph (sulphites), nitr (added nitrites), swt (sweeteners), flav (flavourings), glu (gluten) |
+| `portions` | what the food is counted as a portion of, where no figure is entered: ga (potato glycoalkaloids), cap (capsaicin), fru (fructans), gos (galacto-oligosaccharides), sulph (sulphites), nitr (added nitrites), swt (sweeteners), flav (flavourings), cmc (cellulose gum), psb (polysorbate 80), carr (carrageenan), emul (other gums or emulsifiers), glu (gluten). The last four are tagged by the food's kind, from what such a food usually holds on Canadian ingredient lists, not from one brand's label; brands differ. |
 | `hist`, `hist_type` | the histamine estimate, in mg, and the food type it comes from (EFSA 2011, Table 10: beer, wine_red, wine_white, fish, sausage, ripened_meat, meat, cheese, hard_cheese, dairy_other, sauce_other, veg_fermented). Tyramine uses the same types, Table 11. |
 | `src` | the Threshold Log: hc (Health Canada's file), label (a label or a typical value), none (a pill: nothing counted) |
 

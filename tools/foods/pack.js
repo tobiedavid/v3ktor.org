@@ -25,7 +25,7 @@ const plain = s => s.replace(/ /g, ' '), list = s => s.trim() ? s.trim().split(
 const GUTMK = { alc: 4, caf: 4, proc: 4, swt: 4, sup: 4, dairy: 3, fat: 3, sugar: 3, rawsea: 3, gluten: 2, fibre: 2, legume: 2, onion: 2, spicy: 2, hist: 2, veg: 1, fruit: 1, nuts: 1 };
 const MARK_SET = ['920101'];   // psyllium: its mark is set by hand, below its groups'
 const THR_MEAS = ['theo', 'nit', 'tyr', 'ox', 'pur', 'sat', 'mono', 'poly', 'frs', 'gluc', 'sucr', 'malt', 'gal', 'fruc', 'sorb', 'mann'];
-const THR_PORT = ['ga', 'cap', 'fru', 'gos', 'sulph', 'nitr', 'swt', 'flav', 'glu'], THR_NOFIG = THR_MEAS.concat(THR_PORT, ['caf', 'na']);
+const THR_PORT = ['ga', 'cap', 'fru', 'gos', 'sulph', 'nitr', 'swt', 'flav', 'cmc', 'psb', 'carr', 'emul', 'glu'], THR_NOFIG = THR_MEAS.concat(THR_PORT, ['caf', 'na']);
 const HIST_TYPES = ['beer', 'wine_red', 'wine_white', 'fish', 'sausage', 'ripened_meat', 'meat', 'cheese', 'hard_cheese', 'dairy_other', 'sauce_other', 'veg_fermented'];
 
 function check(f, n) { const where = `foods.csv, ${f.name_en || 'line ' + (n + 2)}`;
