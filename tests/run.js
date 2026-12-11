@@ -18,6 +18,7 @@ const TESTS = [
   ['sollum/share.test.js', true, 'Sollum shares a summary of its sessions on the phone only when asked: recounted, never the habit, the same shape for every habit, backups keep the phone\'s choice'],
   ['patch/needs.test.js', true, 'The Patch: the daily needs of 131 made-up people, unchanged'],
   ['patch/wrench.test.js', true, 'The Patch: the wrench above the Nutrition bars, and the answers shared on the phone'],
+  ['patch/share.test.js', true, 'The Patch shares its day summary only when asked: a new phone starts off, the screen, rebuilt with the day-start hour, Sollum and the instrument read nothing else of The Patch'],
   ['patch/history.test.js', true, 'The Patch: History compares days fairly, and its sections and Ask an AI agree'],
   ['patch/restore.test.js', true, 'The Patch: a backup file cannot put markup on the restore screen'],
   ['gut/nutrition.test.js', true, 'Food Trial Log: Nutrition on the shared rules, the wrench, and the answers shared with The Patch'],

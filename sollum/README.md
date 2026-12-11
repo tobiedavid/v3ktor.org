@@ -33,7 +33,7 @@ Not a diagnosis, and not medical advice. It shows a pattern in your own choices;
 - **`sollum/index.html`** is the website page; `img/` holds its screenshots.
 - **`sollum/sw.js`** only cleans up after the app's first address (`/sollum/`, 8 Nov 2026): it clears that offline copy and removes itself.
 - **Data:**
-  - It reads The Patch's day summary from the shared `v3k.days.v1` table in this browser, only when both apps run on the same site. It writes nothing there (since 0.8.0; on opening, it clears the `sollum` fields earlier versions wrote, and nothing else).
+  - It reads The Patch's day summary from the shared `v3k.days.v1` table in this browser, only when both apps run on the same site and The Patch's sharing is on (off by default since The Patch 1.3.0). It never opens The Patch's own storage (since 0.8.1); a Patch backup pasted into Sollum is still read. It writes nothing there (since 0.8.0; on opening, it clears the `sollum` fields earlier versions wrote, and nothing else).
   - When asked, it writes a summary of its sessions to its own key (see below).
 
 ## Sharing the sessions (since 0.8.0)

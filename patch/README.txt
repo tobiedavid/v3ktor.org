@@ -1,4 +1,4 @@
-THE PATCH — website folder (app v1.2.65)
+THE PATCH — website folder (app v1.3.0)
 
 WHERE IT GOES
 Upload this whole "patch" folder to the top of your v3ktor.org site, so the addresses are:
@@ -28,6 +28,20 @@ PEOPLE'S DATA
 It stays in each phone's browser storage for www.v3ktor.org — nothing is sent anywhere.
 Moving from the Claude or Acode copy: old copy → menu ☰ → "Back up my data",
 new installed app → menu ☰ → "Restore from a backup".
+
+SHARING WITH THE OTHER V3KTOR.ORG TOOLS ON THE PHONE (off until asked, since 1.3.0)
+Menu ☰ → "Share my days on this phone". The screen says what it's for, what goes in and what stays,
+and shows the summary itself.
+  - Day summary: in this browser's shared table v3k.days.v1, under "patch" for each day of the last 90:
+    sleep, energy, caffeine, sugar, meals, drinks, crashes and their times, hunger, the ADHD pill,
+    whether the day was set aside, and "roll", the hour the day starts. Never the foods or the answers.
+  - The answers the needs are worked out from (v3k.profile.v1), shared both ways with the Threshold
+    Log and the Food Trial Log.
+  - Turning it on rebuilds the summary from every logged day; turning it off removes it (the answers
+    already shared stay in the other apps); erasing everything removes both.
+  - A phone that used The Patch before 1.3.0 keeps what it had; a new one starts off. A backup never
+    turns it on or off.
+  - Sollum and the V3KTOR instrument read only this summary, never The Patch's own storage.
 
 LICENSE
 The Patch is free software under the GNU Affero General Public License, version 3 or later

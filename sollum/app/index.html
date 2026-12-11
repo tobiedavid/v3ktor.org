@@ -172,7 +172,7 @@ html.locked,html.locked body{overflow:hidden}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" aria-hidden="true"></div>
 <script>
 'use strict';
-const VER='0.8.0';
+const VER='0.8.1';
 /* ---------- the pool: ten twin duels, two per level; replaced by ./words.json when the site serves one ---------- */
 let POOL_VERSION='2026-11-08b';
 let POOL=[
@@ -309,9 +309,9 @@ en:{
  contrast:(a,lab,b)=>`Your ${a} ${lab} vs your ${b} other day${b===1?'':'s'}:`,
  climbed:(w,n)=>`${w} climbed ${n} place${n===1?'':'s'}`,dropped:(w,n)=>`${w} dropped ${n} place${n===1?'':'s'}`,
  nothingMoved:'nothing moved more than 2 places.',hint:'A hint, not a finding — under 6 days on one side.',
- connectTitle:'Connect what’s already on this phone?',connectLead:'Local only. Nothing is sent anywhere. Sollum reads the days The Patch already has, so the chips fill themselves.',
+ connectTitle:'Connect what’s already on this phone?',connectLead:'Local only. Nothing is sent anywhere. Sollum reads the days The Patch shares on this phone, so the chips fill themselves.',
  connect:'Connect',notNow:'Not now',
- patchName:'The Patch',patchFound:n=>`${n} day${n===1?'':'s'} found on this phone`,patchNone:'not found here — open The Patch on this phone once, or paste a backup below',patchPasted:n=>`${n} day${n===1?'':'s'} from a pasted backup`,
+ patchName:'The Patch',patchFound:n=>`${n} day${n===1?'':'s'} found on this phone`,patchNone:'not shared here — in The Patch, turn on “Share my days on this phone” in the menu, or paste a backup below',patchPasted:n=>`${n} day${n===1?'':'s'} from a pasted backup`,
  v3kName:'V3KTOR',v3kSoon:'doesn’t share its days yet — coming',
  pasteTitle:'Paste a Patch backup',pasteHint:'In The Patch: Menu ☰ → Back up my data → Copy the backup. Paste it here. Only the days are kept; the rest is dropped.',paste:'Use it',pasteBad:'That doesn’t look like a Patch backup.',pasteOk:n=>`${n} day${n===1?'':'s'} read.`,
  calTitle:'History',noSessions:'No sessions yet.',slipMark:'incident',
@@ -404,9 +404,9 @@ fr:{
  contrast:(a,lab,b)=>`Tes ${a} ${lab} vs tes ${b} autre${b>1?'s':''} journée${b>1?'s':''}${NB}:`,
  climbed:(w,n)=>`${w} a gagné ${n} place${n>1?'s':''}`,dropped:(w,n)=>`${w} a perdu ${n} place${n>1?'s':''}`,
  nothingMoved:'rien n’a bougé de plus de 2 places.',hint:'Un indice, pas une conclusion — moins de 6 journées d’un côté.',
- connectTitle:'Croiser ce qui est déjà sur ce téléphone?',connectLead:'Local seulement. Rien n’est envoyé nulle part. Sollum lit les journées que La Patch a déjà, et les touches se remplissent toutes seules.',
+ connectTitle:'Croiser ce qui est déjà sur ce téléphone?',connectLead:'Local seulement. Rien n’est envoyé nulle part. Sollum lit les journées que La Patch partage sur ce téléphone, et les touches se remplissent toutes seules.',
  connect:'Croiser',notNow:'Pas maintenant',
- patchName:'La Patch',patchFound:n=>`${n} journée${n>1?'s':''} trouvée${n>1?'s':''} sur ce téléphone`,patchNone:'introuvable ici — ouvre La Patch une fois sur ce téléphone, ou colle une sauvegarde plus bas',patchPasted:n=>`${n} journée${n>1?'s':''} d’une sauvegarde collée`,
+ patchName:'La Patch',patchFound:n=>`${n} journée${n>1?'s':''} trouvée${n>1?'s':''} sur ce téléphone`,patchNone:'pas partagée ici — dans La Patch, active « Partager mes journées sur ce téléphone » dans le menu, ou colle une sauvegarde plus bas',patchPasted:n=>`${n} journée${n>1?'s':''} d’une sauvegarde collée`,
  v3kName:'V3KTOR',v3kSoon:'ne partage pas encore ses journées — à venir',
  pasteTitle:'Coller une sauvegarde de La Patch',pasteHint:`Dans La Patch${NB}: Menu ☰ → Sauvegarder mes données → Copier la sauvegarde. Colle-la ici. Seules les journées sont gardées; le reste est jeté.`,paste:'Utiliser',pasteBad:'Ça ne ressemble pas à une sauvegarde de La Patch.',pasteOk:n=>`${n} journée${n>1?'s':''} lue${n>1?'s':''}.`,
  calTitle:'Historique',noSessions:'Aucune session pour l’instant.',slipMark:'incident',
@@ -552,16 +552,18 @@ function patchExtract(P){
 }
 function sharedPatchDays(){try{const T=JSON.parse(localStorage.getItem(SHARED)||'{}');const out={};let n=0;for(const k in T){if(T[k]&&T[k].patch&&typeof T[k].patch==='object'&&/^\d{4}-\d{2}-\d{2}$/.test(k)){out[k]=fromSummary(T[k].patch);n++}}return n?out:null}catch(e){return null}}
 let patchCache=null;
-window.addEventListener('storage',e=>{if(e.key===SHARED||e.key===PATCH_KEY){patchCache=null;if(typeof render==='function'&&view!=='pair')render()}});
+window.addEventListener('storage',e=>{if(e.key===SHARED){patchCache=null;if(typeof render==='function'&&view!=='pair')render()}});
 function patchData(){
  if(!store.connect.patch)return null;
  if(patchCache)return patchCache;
- try{const sh=sharedPatchDays();if(sh){let roll=0;try{const raw=localStorage.getItem(PATCH_KEY);if(raw){const S=JSON.parse(raw);if(S&&S.tank&&typeof S.tank.roll==='number')roll=S.tank.roll}}catch(e){}patchCache={days:sh,roll,src:'live'};return patchCache}}catch(e){}
- try{const raw=localStorage.getItem(PATCH_KEY);if(raw){const x=patchExtract(JSON.parse(raw));if(x){x.src='live';patchCache=x;return x}}}catch(e){}
+ /* 0.8.1: only what The Patch shares. Sollum no longer opens The Patch's own storage: with The Patch's sharing off (its default since
+    The Patch 1.3.0), Sollum finds nothing on this phone, as it should. A backup the person pastes here is still read. The day-start
+    hour comes from the summary (the latest day that has it), else The Patch's default, 4 a.m. */
+ try{const sh=sharedPatchDays();if(sh){let roll=4,last='';for(const k in sh){const r=sh[k].sum&&sh[k].sum.roll;if(typeof r==='number'&&Math.abs(r)<24&&k>last){last=k;roll=r}}patchCache={days:sh,roll,src:'live'};return patchCache}}catch(e){}
  if(store.patch_paste&&store.patch_paste.days){patchCache={days:store.patch_paste.days,roll:store.patch_paste.roll||0,src:'paste'};return patchCache}
  return null;
 }
-function patchLiveCount(){try{const sh=sharedPatchDays();if(sh)return Object.keys(sh).length;const raw=localStorage.getItem(PATCH_KEY);if(!raw)return null;const x=patchExtract(JSON.parse(raw));return x?Object.keys(x.days).length:null}catch(e){return null}}
+function patchLiveCount(){try{const sh=sharedPatchDays();return sh?Object.keys(sh).length:null}catch(e){return null}}
 function sessDay(){const pd=patchData();return dayWithRoll(pd?pd.roll:0)}
 function patchChips(date){const pd=patchData();if(!pd)return null;const d=pd.days[date];if(!d)return null;const o={};['caf','al','sl','cr'].forEach(k=>{if(d[k]!=null)o[k]=d[k]});return Object.keys(o).length?o:null}
 function patchSum(date){const pd=patchData();return pd&&pd.days[date]&&pd.days[date].sum||null}
