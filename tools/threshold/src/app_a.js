@@ -1,12 +1,12 @@
 /* ==== shared/nutrition.js */
 /* ==== end of shared/nutrition.js ==== */
 /* ===================== APP: the screens. Data in, data out: the app reports what was entered and never interprets it. ===================== */
-const VER='0.6.1', CONSENT=1, KEY='v3k.threshold.v1', GUTKEYS=['v3k.gut.v1','v3k.gut.fr.v1'];   /* the Food Trial Log keeps its English and its French copy apart */
+const VER='0.7.0', CONSENT=1, KEY='v3k.threshold.v1', GUTKEYS=['v3k.gut.v1','v3k.gut.fr.v1'];   /* the Food Trial Log keeps its English and its French copy apart */
 const E=TLE, H=36e5;
 const FRAMED=(()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
 const STANDALONE=(()=>{ try{ return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; } })();
 const UA=navigator.userAgent||'', IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), ANDROID=/Android/.test(UA), SAFARI=IOS&&/Safari\//.test(UA)&&!/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram/.test(UA), CHROME=ANDROID&&/Chrome\//.test(UA)&&!/SamsungBrowser|EdgA|OPR\/|Firefox|; wv\)|FBAN|FBAV|Instagram/.test(UA);
-const LBT=['flav','swt','sulph','nitr'];     /* what a label's ingredient list can name: ticked on the label form */
+const LBT=['flav','swt','sulph','nitr','cmc','psb','carr','emul'];     /* what a label's ingredient list can name: ticked on the label form */
 function S0(){ return {v:1,lang:null,ack:false,ackAt:null,cv:null,roll:0,p:{},list:[],amt:{},imp:null,custom:[],ev:[],own:{phys:[],psy:[]},concl:{},tab:'home',nper:'week',tmode:'meal',twin:4,tsel:[],tall:true,fxw:{},seenThr:false,tview:'all',bkAt:null,share:false}; }
 let S=S0(), STORE='ok', UI={}, V=null, UNDO=null, IXM=null;
 /* saved data, or a backup, read back in: every list is a list again, whatever the file held */
@@ -134,7 +134,8 @@ const BARN={fat:['Fat','Gras','g'],cplx:['Complex carbs','Glucides complexes','g
   alc:['Alcohol','Alcool','g'],caf:['Caffeine','Caféine','mg'],theo:['Theobromine','Théobromine','mg'],nit:['Nitrate, estimated','Nitrate, estimé','mg'],
   tyr:['Tyramine, estimated','Tyramine, estimée','mg'],ox:['Oxalates','Oxalates','mg'],ga:['Glycoalkaloids','Glycoalcaloïdes','p'],cap:['Capsaicin','Capsaïcine','p'],
   fru:['Fructans','Fructanes','p'],gos:['Galacto-oligosaccharides','Galacto-oligosaccharides','p'],sorb:['Sorbitol','Sorbitol','g'],mann:['Mannitol','Mannitol','g'],fruc:['Excess fructose','Fructose en excès','g'],
-  sulph:['Sulphites','Sulfites','p'],nitr:['Nitrites, added','Nitrites ajoutés','p'],swt:['Sweeteners','Édulcorants','p'],flav:['Flavourings','Arômes','p'],glu:['Gluten','Gluten','p'],pur:['Purines','Purines','mg'],
+  sulph:['Sulphites','Sulfites','p'],nitr:['Nitrites, added','Nitrites ajoutés','p'],swt:['Sweeteners','Édulcorants','p'],flav:['Flavourings','Arômes','p'],
+  cmc:['Cellulose gum (CMC)','Gomme de cellulose (CMC)','p'],psb:['Polysorbate 80','Polysorbate 80','p'],carr:['Carrageenan','Carraghénane','p'],emul:['Other gums or emulsifiers','Autres gommes ou émulsifiants','p'],glu:['Gluten','Gluten','p'],pur:['Purines','Purines','mg'],
   sat:['Saturated fat','Gras saturés','g'],mono:['Monounsaturated fat','Gras monoinsaturés','g'],poly:['Polyunsaturated fat','Gras polyinsaturés','g'],
   frs:['Fructose','Fructose','g'],gluc:['Glucose','Glucose','g'],sucr:['Sucrose','Saccharose','g'],malt:['Maltose','Maltose','g'],gal:['Galactose','Galactose','g'],
   na:['Sodium','Sodium','mg'],se:['Selenium','Sélénium','µg']};

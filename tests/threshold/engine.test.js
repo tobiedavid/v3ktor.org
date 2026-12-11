@@ -127,7 +127,7 @@ eq('the reading rules hold nothing that works out a luck number', ['luck', 'step
   eq('the kinds sit under their row: a group stands where its best row would, with its parent first', E.grouped([{ b: 'cplx' }, { b: 'gluc' }, { b: 'poly' }, { b: 'fat' }, { b: 'lact' }, { b: 'sug' }]).map(r => r.b), ['cplx', 'sug', 'gluc', 'lact', 'fat', 'poly']);
   eq('the nutrients are rows, but not compounds in a meal’s count of compounds', [E.NUTR.every(k => E.COMPS.includes(k)), E.groups(E.amounts(K.bar, 1)), E.groups(E.amounts(K.pear, 1))], [true, 0, 2]);
   eq('amounts closer than a thousandth of the highest count as one amount, to a power of ten', [E.snap([{ x: 5 }, { x: 5.001 }, { x: 22 }]).map(u => +u.x.toFixed(6)), E.snap([{ x: 0.026 }, { x: 0.0263 }]).map(u => +u.x.toFixed(6)), E.snap([{ x: 900 }, { x: 899.6 }]).map(u => u.x)], [[5, 5, 22], [0.026, 0.0263], [900, 900]]);
-  eq('the tab can have 35 rows', E.FAMS.reduce((t, f) => t + f[1].length, 0), 35); }
+  eq('the tab can have 39 rows', E.FAMS.reduce((t, f) => t + f[1].length, 0), 39); }
 
 // ---- the mark: the amount that leaves the fewest meals on the wrong side of it, and the order of the rows ----
 { const U = (x, hit) => ({ x, fx: hit ? ['head'] : [] }), many = (n, f) => Array.from({ length: n }, (_, i) => f(i));
@@ -188,7 +188,7 @@ eq('the reading rules hold nothing that works out a luck number', ['luck', 'step
   eq('two effects picked together: a day needs both', [E.line(I, 'fat', 'day', ['head', 'gut'], true).hit.n, E.line(I, 'fat', 'day', ['head', 'gut'], false).hit.n], [0, 3]);
   eq('after a meal: the 4 hours after it', [E.line(I, 'fat', 'meal').hit, E.line(I, 'fat', 'meal').rest], [{ n: 2, ate: 2, lo: 6, hi: 10 }, { n: 2, ate: 2, lo: 10, hi: 22 }]);
   eq('every line of every family is there', E.table(I, 'day').map(f => [f.f, f.rows.length]), E.FAMS.map(f => [f[0], f[1].length]));
-  eq('flavourings are a line of the “added” family, counted in portions', [E.COMPS.includes('flav'), E.TAGS.includes('flav'), E.FAMS.find(f => f[0] === 'added')[1]], [true, true, ['sulph', 'nitr', 'swt', 'flav']]);
+  eq('flavourings are a line of the “added” family, counted in portions', [E.COMPS.includes('flav'), E.TAGS.includes('flav'), E.FAMS.find(f => f[0] === 'added')[1]], [true, true, ['sulph', 'nitr', 'swt', 'flav', 'cmc', 'psb', 'carr', 'emul']]);
   eq('eaten together: 3 or more aged or fermented portions, and alcohol with one', E.together(I, 'day'), { nHit: 3, nRest: 1, three: { hit: 1, rest: 0 }, both: { hit: 2, rest: 0 }, many: { hit: 0, rest: 0 } });
   eq('a line opened with one effect picked counts only that effect', (() => { const B = E.bar(I, 'fat', 'day', ['gut']); return [B.n, [B.zero].concat(B.steps).reduce((t, s) => t + s.k, 0)]; })(), [4, 2]);
   eq('a meal entered just now waits for its 4 hours; today and yesterday wait until the day after each is over', (() => { const J = E.index(S, k => F2[k], T('2026-11-13', '13:00')); return [E.waiting(J, 'meal'), E.waiting(J, 'day'), E.line(J, 'fat', 'meal').n, E.line(J, 'fat', 'day').n]; })(), [{ soon: 1, open: 0, next: 0 }, { soon: 2, open: 0, next: 0 }, 3, 2]);
