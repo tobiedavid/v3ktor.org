@@ -101,7 +101,7 @@ function recount(st, pool, now) {
       const s = await slot();
       ok(T + 'turned on: the summary is written, and the switch says so', !!s && await page.locator('[data-act=togShare]').getAttribute('aria-pressed') === 'true');
       ok(T + 'the line under the switch counts what is shared', new RegExp(lang === 'fr' ? 'Partagé en ce moment.*8 sessions, 3 incidents' : 'Shared now: 8 sessions, 3 incidents').test(await page.locator('#shareState').innerText()), await page.locator('#shareState').innerText());
-      same(T + 'the envelope', [s.v, s.app, s.lang, s.ver, typeof s.t, typeof s.tz, s.roll], [1, 'sollum', lang, '0.8.0', 'number', 'number', 0]);
+      same(T + 'the envelope', [s.v, s.app, s.lang, s.ver, typeof s.t, typeof s.tz, s.roll], [1, 'sollum', lang, '0.8.1', 'number', 'number', 0]);
 
       // the recount
       const st = await page.evaluate(() => JSON.parse(JSON.stringify(store))), pool = await page.evaluate(() => POOL.map(w => ({ id: w.id, level: w.level, side: w.side })));

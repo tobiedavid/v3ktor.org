@@ -46,7 +46,7 @@ whose source states no licence. See DATA-SOURCES.md.
 -->
 <html lang="en">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 4b4fd28 (v3ktor_eng.html); edit it there, then rebuild. VER='1.3+4b4fd28' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR e837829 (v3ktor_eng.html); edit it there, then rebuild. VER='1.3.1+e837829' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
      there; anywhere else (v3ktor.org builds its copy from this file) the line does nothing. -->
@@ -1155,7 +1155,7 @@ function scoreResponse(r,targetDir){
 function isConflict(dir,w){if(!dir)return false;return (dir==='pos'&&w[1]<0.35)||(dir==='neg'&&w[1]>0.65);}
 const SK='tc_settings_v3';
 // Build identity. Every export carries this line so a session can always be traced to the build and pool that made it.
-const APP_VERSION='1.3';const BUILD_DATE='2026-12-10';const LEXICON_ID='Warriner 2013';const FREQ_ID='SUBTLEX-US';
+const APP_VERSION='1.3.1';const BUILD_DATE='2026-12-10';const LEXICON_ID='Warriner 2013';const FREQ_ID='SUBTLEX-US';
 const DOI_METHOD='10.5281/zenodo.20277360',DOI_FORMAT='10.5281/zenodo.20277659',DOI_SOFTWARE='10.5281/zenodo.20277820';
 let _POOL_HASH=null;
 function poolHash(){if(_POOL_HASH)return _POOL_HASH;let h=2166136261;const str=POOL.map(w=>w[0]+':'+w[1]+':'+w[2]+':'+w[3]+':'+w[4]).join('|');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}_POOL_HASH=h.toString(16).padStart(8,'0');return _POOL_HASH;}
@@ -1489,7 +1489,7 @@ function finishBriefing(){
 // Which day: The Patch's own day (it rolls over at 4 a.m. unless changed there). "Sleep" is the night before that day; drinks
 // are read from the day before the session; caffeine and crashes are that day's and can fall after the session.
 // Cutoffs are Sollum's, so the tools agree: short night under 6 h, heavy caffeine 3+ servings or an energy drink, 3+ drinks.
-const BODY_SHARED='v3k.days.v1', BODY_KEY='tc_body_v1', BODY_PATCH='thepatch.v1', BODY_SIDE_MIN=4;
+const BODY_SHARED='v3k.days.v1', BODY_KEY='tc_body_v1', BODY_SIDE_MIN=4;
 const BT={c:': ',
   head:'BODY · FROM THE PATCH',thatDay:'That day',dayBefore:'The day before',held:'held',
   sleep:s=>s<5?'under 5 h sleep':s<6?'5–6 h sleep':s<7?'6–7 h sleep':'7 h or more sleep',
@@ -1499,7 +1499,7 @@ const BT={c:': ',
   ctx:'Body, as logged in The Patch',
   note:'Sleep is the night before the session. Caffeine and drinks logged for that day can fall after it.',
   found:n=>`The Patch: ${n} day${n===1?'':'s'} found on this phone.`,
-  none:'No days from The Patch on this phone. This works at v3ktor.org, where the tools share the phone’s storage, with sharing left on in The Patch.',
+  none:'No days from The Patch on this phone. This works at v3ktor.org, where the tools share the phone’s storage, with “Share my days on this phone” turned on in The Patch’s menu.',
   oHead:'THE PATCH IS ON THIS PHONE',
   oText:n=>`It logged ${n} day${n===1?'':'s'}: sleep, caffeine, drinks, crashes. V3KTOR can show each session beside its day and split your baseline by it. Nothing leaves the phone, and no word or score changes. You can turn it off in settings.`,
   oYes:'SHOW MY DAYS',oNo:'NOT NOW',
@@ -1565,7 +1565,9 @@ function toggleShareRaw(){_shareRaw=!_shareRaw;_shareSettingsUI();}
 setTimeout(shareSessions,0);
 
 let _bodyCache=null,_bodyRollV=null;
-function _bodyRoll(){if(_bodyRollV!=null)return _bodyRollV;let r=4;try{const P=JSON.parse(localStorage.getItem(BODY_PATCH)||'null');if(P&&P.tank&&typeof P.tank.roll==='number'&&Math.abs(P.tank.roll)<12)r=P.tank.roll;}catch(e){}return _bodyRollV=r;}
+/* 1.3.1: the hour The Patch's day starts comes from its shared summary (the latest day that carries it, since The Patch 1.3.0), never from
+   The Patch's own storage, which this instrument doesn't open. With none, The Patch's default: 4 a.m. */
+function _bodyRoll(){if(_bodyRollV!=null)return _bodyRollV;let r=4;try{const T=JSON.parse(localStorage.getItem(BODY_SHARED)||'{}');let last='';for(const k in T){const x=T[k]&&T[k].patch;if(x&&typeof x.roll==='number'&&Math.abs(x.roll)<12&&/^\d{4}-\d{2}-\d{2}$/.test(k)&&k>last){last=k;r=x.roll;}}}catch(e){}return _bodyRollV=r;}
 function bodyDayKey(ts,back){const t=new Date(ts),r=_bodyRoll(),h=t.getHours();if(r>0&&h<r)t.setDate(t.getDate()-1);else if(r<0&&h>=24+r)t.setDate(t.getDate()+1);if(back)t.setDate(t.getDate()-back);return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');}
 const _bodyHM=x=>(typeof x==='string'&&/^\d{1,2}:\d{2}$/.test(x.slice(0,5)))?x.slice(0,5):null;
 // The few fields used, from one day summary of The Patch.
@@ -1615,7 +1617,7 @@ function bodyDays(){
   if(now!==raw&&(Object.keys(sorted).length||raw)){try{localStorage.setItem(BODY_KEY,now);}catch(e){}}
   return _bodyCache=sorted;
 }
-window.addEventListener('storage',e=>{if(!e.key||e.key===BODY_SHARED||e.key===BODY_KEY||e.key===BODY_PATCH){_bodyCache=null;_bodyRollV=null;}});
+window.addEventListener('storage',e=>{if(!e.key||e.key===BODY_SHARED||e.key===BODY_KEY){_bodyCache=null;_bodyRollV=null;}});
 function bodyFacts(ts){const D=bodyDays(),d0=D[bodyDayKey(ts,0)]||null,d1=D[bodyDayKey(ts,1)]||null;return(d0||d1)?{d0,d1}:null;}
 // true / false / null (not logged). A day set aside in The Patch (sick, travel, something different) is left out of every split.
 function bodyConds(ts){
