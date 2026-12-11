@@ -15,6 +15,7 @@ const TESTS = [
   ['apps/load.test.js', true, 'every page and app loads, with no script error and no request to another site'],
   ['apps/site.test.js', true, 'the site as a whole: one language for every page, previews, addresses, sitemap, contact'],
   ['sollum/lock.test.js', true, 'Sollum: the optional PIN, the backup that never carries it, and the request to keep the data'],
+  ['sollum/share.test.js', true, 'Sollum shares a summary of its sessions on the phone only when asked: recounted, never the habit, the same shape for every habit, backups keep the phone\'s choice'],
   ['patch/needs.test.js', true, 'The Patch: the daily needs of 131 made-up people, unchanged'],
   ['patch/wrench.test.js', true, 'The Patch: the wrench above the Nutrition bars, and the answers shared on the phone'],
   ['patch/history.test.js', true, 'The Patch: History compares days fairly, and its sections and Ask an AI agree'],
