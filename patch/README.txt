@@ -1,4 +1,4 @@
-THE PATCH — website folder (app v1.3.0)
+THE PATCH — website folder (app v1.3.1)
 
 WHERE IT GOES
 Upload this whole "patch" folder to the top of your v3ktor.org site, so the addresses are:
@@ -34,7 +34,8 @@ Menu ☰ → "Share my days on this phone". The screen says what it's for, what 
 and shows the summary itself.
   - Day summary: in this browser's shared table v3k.days.v1, under "patch" for each day of the last 90:
     sleep, energy, caffeine, sugar, meals, drinks, crashes and their times, hunger, the ADHD pill,
-    whether the day was set aside, and "roll", the hour the day starts. Never the foods or the answers.
+    whether the day was set aside, "load" (light, usual or heavy, when given; since 1.3.1), and
+    "roll", the hour the day starts. Never the foods or the answers.
   - The answers the needs are worked out from (v3k.profile.v1), shared both ways with the Threshold
     Log and the Food Trial Log.
   - Turning it on rebuilds the summary from every logged day; turning it off removes it (the answers
