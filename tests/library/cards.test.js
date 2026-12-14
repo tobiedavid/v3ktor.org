@@ -102,5 +102,10 @@ SIGNS.forEach(([s, hs], k) => {
   ok('the source list is found', s > 0 && e > s && keys.length === Object.keys(SRC).length, keys.length + ' written, ' + Object.keys(SRC).length + ' kept');
   ok('no source key is written twice', !dup.length, dup.join(', ')); }
 
+// the front page says how many cards there are, in both languages: a card added here changes that number there
+{ const home = fs.readFileSync(path.join(__dirname, '..', '..', 'index.html'), 'utf8');
+  const en = (/(\d+) picture cards/.exec(home) || [])[1], fr = (/(\d+) cartes en images/.exec(home) || [])[1];
+  ok('the front page gives the number of cards, in English and in French', +en === CARDS.length && +fr === CARDS.length, `the Library has ${CARDS.length} cards; the front page says ${en} and ${fr}`); }
+
 console.log(fail ? `${fail} failed, ${pass} passed` : `ok ${pass} checks, ${CARDS.length} cards, ${CARDS.reduce((n, c) => n + c.f.length, 0)} pictures`);
 process.exit(fail ? 1 : 0);
