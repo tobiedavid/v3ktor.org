@@ -20,7 +20,7 @@ function fxDay(e,roll){ const k=dayKey(e.t,roll); return e.c==='sleep'?keyAdd(k,
    the kinds of fat and sugar, sorbitol, mannitol and excess fructose in g; the rest in portions, where no figure is entered */
 /* NUTR: the kinds of fat and sugar, and the two minerals. Rows of their own, but not "compounds" in the counts of compounds a meal held. */
 const NUTR=['sat','mono','poly','frs','gluc','sucr','malt','gal','na','se'];
-const COMPS=['caf','theo','nit','tyr','ox','ga','cap','fru','gos','sorb','mann','fruc','sulph','nitr','swt','flav','glu','pur'].concat(NUTR);
+const COMPS=['caf','theo','nit','tyr','ox','ga','cap','fru','gos','sorb','mann','fruc','sulph','nitr','swt','flav','cmc','psb','carr','emul','glu','pur'].concat(NUTR);
 const ZERO=()=>{ const a={kcal:0,fat:0,prot:0,cplx:0,sug:0,sugo:0,lact:0,fib:0,unk:0,alc:0,hist:0,histN:0,histUnk:0,noNum:0,mic:null,x:null}; for(const k of COMPS) a[k]=0; return a; };
 function amounts(f,q){ const a=ZERO(); if(!f||f.none){ a.noNum=q; return a; }
   const avail=Math.max(0,f.carb-f.fib);
@@ -117,8 +117,8 @@ function bar(I,b,mode,sel,all){ const r=mode==='day'?dayUnits(I,b):mealUnits(I,b
 
 /* ---------- the data view: every counted meal or day, on one side if the picked effects were reported for it, on the other if not ----------
    Nothing is averaged. A line carries how many there were on each side, how many of them held the thing at all, and the lowest and highest amount. */
-const FAMS=[['base',['fat','sat','mono','poly','cplx','sug','frs','gluc','sucr','malt','gal','lact','fib']],['ac',['alc','caf']],['amine',['hist','tyr']],['plant',['ox','nit','ga','cap']],['ferm',['fru','gos','sorb','mann','fruc']],['added',['sulph','nitr','swt','flav']],['other',['glu','pur','theo']],['min',['na','se']]];
-const TAGS=['ga','cap','fru','gos','sulph','nitr','swt','flav','glu'];     /* counted in portions */
+const FAMS=[['base',['fat','sat','mono','poly','cplx','sug','frs','gluc','sucr','malt','gal','lact','fib']],['ac',['alc','caf']],['amine',['hist','tyr']],['plant',['ox','nit','ga','cap']],['ferm',['fru','gos','sorb','mann','fruc']],['added',['sulph','nitr','swt','flav','cmc','psb','carr','emul']],['other',['glu','pur','theo']],['min',['na','se']]];
+const TAGS=['ga','cap','fru','gos','sulph','nitr','swt','flav','cmc','psb','carr','emul','glu'];     /* counted in portions */
 /* the kinds of a thing sit under its row: each has its own mark, and the group stands where its best row would */
 const KIDS={fat:['sat','mono','poly'],sug:['frs','gluc','sucr','malt','gal','lact']}, PARENT={};
 for(const p in KIDS) for(const c of KIDS[p]) PARENT[c]=p;

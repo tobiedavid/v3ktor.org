@@ -9,7 +9,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Threshold Log — how much of each compound, before a negative effect</title>
-<meta name="description" content="Report your meals and your negative effects. The app tracks 35 compounds and nutrients in every meal and shows the amounts that came before an effect beside the amounts that didn’t. Free and private: your log stays on your phone.">
+<meta name="description" content="Report your meals and your negative effects. The app tracks 39 compounds and nutrients in every meal and shows the amounts that came before an effect beside the amounts that didn’t. Free and private: your log stays on your phone.">
 <meta name="theme-color" content="#c8481f">
 <link rel="canonical" href="https://v3ktor.org/threshold/">
 <link rel="icon" type="image/png" sizes="32x32" href="app/icons/favicon-32.png">
@@ -92,7 +92,7 @@ section{padding:42px 0;border-top:1px solid var(--line)}
   <div class="hero">
     <div>
       <h1>Why do my negative effects seem random?</h1>
-      <p class="sub">Report your meals and your negative effects. The app tracks 35 compounds and nutrients in every meal. For each one, you see the amounts that came before an effect beside the amounts that didn’t.</p>
+      <p class="sub">Report your meals and your negative effects. The app tracks 39 compounds and nutrients in every meal. For each one, you see the amounts that came before an effect beside the amounts that didn’t.</p>
       <div class="cta">
         <a class="btn" href="app/">Open the app</a>
         <a class="btn ghost" href="#install">Install on your phone</a>
@@ -124,7 +124,7 @@ section{padding:42px 0;border-top:1px solid var(--line)}
     <div class="text">
       <p><b>Foods that look unrelated fill the same bucket.</b> Cheddar, salami and red wine all hold tyramine. What builds up is the compound, not the food.</p>
       <p><b>A compound most people take without an effect can still pass your threshold.</b> A limit set for most people doesn’t say where yours is.</p>
-      <p><b>The app holds no thresholds.</b> It tracks 35 compounds and nutrients in every meal. For each one, you see the amounts that came before an effect beside the amounts that didn’t. The app doesn’t judge. It counts, and shows where things land.</p>
+      <p><b>The app holds no thresholds.</b> It tracks 39 compounds and nutrients in every meal. For each one, you see the amounts that came before an effect beside the amounts that didn’t. The app doesn’t judge. It counts, and shows where things land.</p>
     </div>
   </section>
 
@@ -244,7 +244,7 @@ section{padding:42px 0;border-top:1px solid var(--line)}
   <div class="hero">
     <div>
       <h1>Pourquoi mes effets négatifs semblent‑ils aléatoires?</h1>
-      <p class="sub">Rapportez vos repas et vos effets négatifs. L’application suit 35 composés et nutriments dans chaque repas. Pour chacun, vous voyez les quantités prises avant un effet à côté de celles où il n’y en a pas eu.</p>
+      <p class="sub">Rapportez vos repas et vos effets négatifs. L’application suit 39 composés et nutriments dans chaque repas. Pour chacun, vous voyez les quantités prises avant un effet à côté de celles où il n’y en a pas eu.</p>
       <div class="cta">
         <a class="btn" href="app/">Ouvrir l’application</a>
         <a class="btn ghost" href="#installer">Installer sur votre téléphone</a>
@@ -276,7 +276,7 @@ section{padding:42px 0;border-top:1px solid var(--line)}
     <div class="text">
       <p><b>Des aliments qui semblent sans lien remplissent le même seau.</b> Le cheddar, le salami et le vin rouge contiennent tous de la tyramine. Ce qui s’accumule, c’est le composé, pas l’aliment.</p>
       <p><b>Un composé que la plupart des gens prennent sans effet peut tout de même dépasser votre seuil.</b> Une limite établie pour la plupart des gens ne dit pas où se trouve la vôtre.</p>
-      <p><b>L’application ne contient aucun seuil.</b> Elle suit 35 composés et nutriments dans chaque repas. Pour chacun, vous voyez les quantités prises avant un effet à côté de celles où il n’y en a pas eu. L’application ne juge pas. Elle compte, et montre où les valeurs se situent.</p>
+      <p><b>L’application ne contient aucun seuil.</b> Elle suit 39 composés et nutriments dans chaque repas. Pour chacun, vous voyez les quantités prises avant un effet à côté de celles où il n’y en a pas eu. L’application ne juge pas. Elle compte, et montre où les valeurs se situent.</p>
     </div>
   </section>
 
@@ -408,7 +408,7 @@ section{padding:42px 0;border-top:1px solid var(--line)}
 /* One page, two languages. English is in the page as it loads, so it reads without JavaScript. The choice is the one the front page keeps. */
 (function(){ var KEY='v3ktor-lang', btn=document.getElementById('langBtn'), meta=document.querySelector('meta[name="description"]');
   var T={en:{title:'Threshold Log — how much of each compound, before a negative effect',desc:meta.getAttribute('content'),other:'Français',otherLang:'fr'},
-         fr:{title:'Threshold Log — combien de chaque composé, avant un effet négatif',desc:'Rapportez vos repas et vos effets négatifs. L’application suit 35 composés et nutriments dans chaque repas et montre les quantités prises avant un effet à côté des autres. Gratuit et privé\u00a0: votre journal reste sur votre téléphone.',other:'English',otherLang:'en'}};
+         fr:{title:'Threshold Log — combien de chaque composé, avant un effet négatif',desc:'Rapportez vos repas et vos effets négatifs. L’application suit 39 composés et nutriments dans chaque repas et montre les quantités prises avant un effet à côté des autres. Gratuit et privé\u00a0: votre journal reste sur votre téléphone.',other:'English',otherLang:'en'}};
   function show(l){ if(l!=='fr') l='en'; document.documentElement.lang=l==='fr'?'fr-CA':'en-CA';
     var all=document.querySelectorAll('[data-l]'); for(var i=0;i<all.length;i++) all[i].hidden=all[i].getAttribute('data-l')!==l;
     document.title=T[l].title; meta.setAttribute('content',T[l].desc); btn.textContent=T[l].other; btn.setAttribute('lang',T[l].otherLang); btn.setAttribute('data-to',T[l].otherLang); }

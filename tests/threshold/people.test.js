@@ -106,8 +106,8 @@ async function play(browser, base, person, table) {
   }
   // ...and the same counts as the lists show them: for any effect, then for the effect reported most often
   await page.click('[data-act=tab][data-v=thr]');
-  const KEYS = ['fat', 'sat', 'mono', 'poly', 'cplx', 'sug', 'frs', 'gluc', 'sucr', 'malt', 'gal', 'lact', 'fib', 'alc', 'caf', 'hist', 'tyr', 'ox', 'nit', 'ga', 'cap', 'fru', 'gos', 'sorb', 'mann', 'fruc', 'sulph', 'nitr', 'swt', 'flav', 'glu', 'pur', 'theo', 'na', 'se'], BASE = ['fat', 'cplx', 'sug', 'lact', 'fib'];
-  const PORTIONS = ['ga', 'cap', 'fru', 'gos', 'sulph', 'nitr', 'swt', 'flav', 'glu'];
+  const KEYS = ['fat', 'sat', 'mono', 'poly', 'cplx', 'sug', 'frs', 'gluc', 'sucr', 'malt', 'gal', 'lact', 'fib', 'alc', 'caf', 'hist', 'tyr', 'ox', 'nit', 'ga', 'cap', 'fru', 'gos', 'sorb', 'mann', 'fruc', 'sulph', 'nitr', 'swt', 'flav', 'cmc', 'psb', 'carr', 'emul', 'glu', 'pur', 'theo', 'na', 'se'], BASE = ['fat', 'cplx', 'sug', 'lact', 'fib'];
+  const PORTIONS = ['ga', 'cap', 'fru', 'gos', 'sulph', 'nitr', 'swt', 'flav', 'cmc', 'psb', 'carr', 'emul', 'glu'];
   // the kinds of fat and sugar sit under their row: the group stands where its first row would, its parent first, then its kinds in their own order
   const KIDS = { fat: ['sat', 'mono', 'poly'], sug: ['frs', 'gluc', 'sucr', 'malt', 'gal', 'lact'] }, parentOf = k => Object.keys(KIDS).find(p => KIDS[p].includes(k)) || k;
   const group = list => { const out = [], seen = new Set(); for (const k of list) { if (seen.has(k)) continue; const p = parentOf(k); for (const m of [p].concat(KIDS[p] || [])) if (list.includes(m) && !seen.has(m)) { out.push(m); seen.add(m); } } return out; };
@@ -199,7 +199,7 @@ async function play(browser, base, person, table) {
   // ---- Nutrition: the ring, the compounds, and a day's amounts beside the reference ----
   await page.click('[data-act=tab][data-v=nut]');
   const SL = { fat: 'fat', prot: 'prot', cplx: 'complex', lact: 'lactose', sugo: 'otherSugars', fib: 'fibre', unk: 'carbsUnlisted' };
-  const OTHERS = ['tyr', 'ox', 'nit', 'ga', 'cap', 'fru', 'gos', 'sorb', 'mann', 'fruc', 'sulph', 'nitr', 'swt', 'flav', 'glu', 'pur', 'theo', 'na', 'se'];
+  const OTHERS = ['tyr', 'ox', 'nit', 'ga', 'cap', 'fru', 'gos', 'sorb', 'mann', 'fruc', 'sulph', 'nitr', 'swt', 'flav', 'cmc', 'psb', 'carr', 'emul', 'glu', 'pur', 'theo', 'na', 'se'];
   for (const per of ['today', 'week', 'month']) { await page.click(`[data-act=nper][data-v=${per}]`); const w = R.period(per), div = Math.max(1, w.mealDays);
     // the ring, its key and its middle: a day on average
     const key = await page.locator('#app .card ul.key').first().locator('.keyrow').evaluateAll(els => els.map(e => [getComputedStyle(e.querySelector('.sw')).backgroundColor, e.querySelector('.am').textContent]));

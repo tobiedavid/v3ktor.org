@@ -12,7 +12,7 @@ const src = f => fs.readFileSync(path.join(__dirname, 'src', f), 'utf8').replace
 // the food table, from data/foods.csv: the rows marked in_threshold, in their order
 const { readCsv, CSV } = require(path.join(R, 'tools', 'foods', 'pack.js'));
 const MICRO = ['ca', 'fe', 'mg', 'k', 'zn', 'c', 'b1', 'b2', 'b3', 'b6', 'fol', 'b12', 'd', 'vk', 'va', 'mn', 'cu', 'e', 'se'];
-const MEAS = ['theo', 'nit', 'sat', 'mono', 'poly', 'frs', 'gluc', 'sucr', 'malt', 'gal', 'fruc'], MEAS2 = ['sorb', 'mann', 'tyr'], PORT = ['ga', 'cap', 'fru', 'gos', 'sulph', 'nitr', 'swt', 'glu', 'flav'];
+const MEAS = ['theo', 'nit', 'sat', 'mono', 'poly', 'frs', 'gluc', 'sucr', 'malt', 'gal', 'fruc'], MEAS2 = ['sorb', 'mann', 'tyr'], PORT = ['ga', 'cap', 'fru', 'gos', 'sulph', 'nitr', 'swt', 'glu', 'flav', 'cmc', 'psb', 'carr', 'emul'];
 const plain = t => t.replace(/ /g, ' '), list = t => t.trim() ? t.trim().split(/\s+/) : [], n = t => t === '' ? 0 : +t;
 function food(r) { const none = r.src === 'none', x = list(r.lack).filter(k => MICRO.includes(k) || k === 'fib').concat(list(r.no_figure)), b = list(r.ftl_gut_groups);
   const f = { id: +r.id, n: [r.ftl_name_en || plain(r.name_en), r.ftl_name_fr || plain(r.name_fr)], s: [r.ftl_serving_en || plain(r.serving_en), r.ftl_serving_fr || plain(r.serving_fr)], grp: r.group, b,
