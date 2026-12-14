@@ -172,7 +172,7 @@ html.locked,html.locked body{overflow:hidden}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1" aria-hidden="true"></div>
 <script>
 'use strict';
-const VER='0.8.1';
+const VER='0.8.2';
 /* ---------- the pool: ten twin duels, two per level; replaced by ./words.json when the site serves one ---------- */
 let POOL_VERSION='2026-11-08b';
 let POOL=[
@@ -219,7 +219,10 @@ const GOALS=[
 ];
 /* help lines — checked 8 Nov 2026. Addiction lines: the Canadian Centre on Substance Use and Addiction's list (ccsa.ca), plus each
    service's own pages for AB and QC. Gambling lines: the Responsible Gambling Council and provincial directories. Quit line: Health
-   Canada (1-866-366-3667 routes to the caller's own province). NORS: provincial 211 directories. tel: links, never dialled by the app. */
+   Canada (1-866-366-3667 routes to the caller's own province). NORS: provincial 211 directories. tel: links, never dialled by the app.
+   0.8.2 (14 Dec 2026): Manitoba's gambling line no longer carries the name of the Addictions Foundation of Manitoba, which is now part
+   of Shared Health. Same number, still 24 hours (Manitoba Liquor & Lotteries' help page, mbll.ca). Only this line was looked at again,
+   so HELP_CHECKED stays as it was. */
 const HELP_CHECKED='2026-11-08';
 const QUIT={n:['Quit line (Health Canada) — routes to your province','Ligne pour arrêter (Santé Canada) — vers ta province'],tel:'1-866-366-3667',h:['tobacco and vaping','tabac et vapotage']};
 const H811={n:['811','811'],tel:'811',h:['nurse and health line','ligne santé']};
@@ -232,7 +235,7 @@ const HELP={
  BC:{addiction:hl('Alcohol and Drug Information and Referral Service','Alcohol and Drug Information and Referral Service','1-800-663-1441'),
      gambling:hl('BC Problem Gambling Help Line','BC Problem Gambling Help Line','1-888-795-6111','24 h','24 h'),tobacco:QUIT,general:H811},
  MB:{addiction:hl('Manitoba Addictions Helpline','Ligne d’aide manitobaine pour la lutte contre les dépendances','1-855-662-6605','call or text','appel ou texto'),
-     gambling:hl('Problem gambling line (Addictions Foundation of Manitoba)','Ligne pour le jeu (Addictions Foundation of Manitoba)','1-800-463-1554','24 h','24 h'),tobacco:QUIT,general:H811},
+     gambling:hl('Problem Gambling Helpline (Manitoba)','Ligne d’aide pour le jeu (Manitoba)','1-800-463-1554','24 h','24 h'),tobacco:QUIT,general:H811},
  NB:{addiction:hl('Addiction and Mental Health Helpline (New Brunswick)','Ligne d’écoute en dépendances et santé mentale (Nouveau-Brunswick)','1-866-355-5550','24 h','24 h'),
      gambling:hl('Gambling Information Line','Ligne d’information sur le jeu','1-800-461-1234','24 h','24 h'),tobacco:QUIT,general:H811},
  NL:{addiction:hl('811 HealthLine — mental health and addictions','811 HealthLine — santé mentale et dépendances','811','24 h · navigator on weekdays: 1-877-999-7589','24 h · intervenant pivot en semaine\u00a0: 1-877-999-7589'),
