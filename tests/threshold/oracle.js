@@ -107,8 +107,8 @@ function recount(entries, roll, now) {
   // the mark of one line, counted the slow way: try every amount but the lowest, read it both ways (the meals with the effect from the mark up and the
   // others under it, or the reverse), count who is on the wrong side, and keep the lowest of the best, upward before downward.
   // up and under: how many with the effect, and how many without, are on their own side of the mark. It has to do better than a mark at either end, which leaves one whole side wrong.
-  function split(bar, mode, pick, all, hours) {
-    const list = units(bar, mode, pick, all, hours).list.map(x => ({ x: x.x > 0.005 ? x.x : 0, hit: x.fx.length > 0 })), hits = list.filter(u => u.hit), rest = list.filter(u => !u.hit);
+  function split(bar, mode, pick, all, hours) { return markOf(units(bar, mode, pick, all, hours).list.map(x => ({ x: x.x > 0.005 ? x.x : 0, hit: x.fx.length > 0 }))); }
+  function markOf(list) { const hits = list.filter(u => u.hit), rest = list.filter(u => !u.hit);
     const out = { at: null, dir: null, up: 0, under: 0, nHit: hits.length, nRest: rest.length, n: list.length, wrong: Math.min(hits.length, rest.length) }; if (!hits.length || !rest.length) return out;
     for (const c of [...new Set(list.map(u => u.x))].sort((a, b) => a - b).slice(1)) { const up = hits.filter(u => u.x >= c).length, under = rest.filter(u => u.x < c).length, wrong = hits.length - up + rest.length - under;
       if (wrong < out.wrong) Object.assign(out, { at: c, dir: 'up', up, under, wrong });
@@ -116,6 +116,19 @@ function recount(entries, roll, now) {
       if (other < out.wrong) Object.assign(out, { at: c, dir: 'down', up: low, under: high, wrong: other }); }
     return out;
   }
+  // the record of a mark, counted the slow way. Every meal (or day) is taken in the order it happened. The mark is drawn afresh from the earlier
+  // ones whose own reading was over by then: a meal whose hours had ended before this meal began, a day two days back or more (a day is read
+  // with the day after it, so the day just before shares its effects with this one). The new one is put on the side that mark points to, where
+  // the effect is expected, or on the other side. Nothing is placed until the earlier ones hold 3 with the effect, 3 without, and a mark.
+  function record(bar, mode, pick, all, hours) { const span = (hours || 4) * HOUR;
+    const list = units(bar, mode, pick, all, hours).list.map(x => ({ x: x.x > 0.005 ? x.x : 0, hit: x.fx.length > 0, t: x.meal ? x.meal.t : null, day: x.day || null }));
+    const out = { placed: 0, onSide: 0, onSideWith: 0, other: 0, otherWith: 0 };
+    for (const e of list) { const earlier = list.filter(o => mode === 'meal' ? o.t + span <= e.t : o.day <= dayPlus(e.day, -2));
+      if (earlier.filter(o => o.hit).length < 3 || earlier.filter(o => !o.hit).length < 3) continue;
+      const m = markOf(earlier); if (m.at === null) continue;
+      const expected = m.dir === 'up' ? e.x >= m.at : e.x < m.at;
+      out.placed++; if (expected) { out.onSide++; if (e.hit) out.onSideWith++; } else { out.other++; if (e.hit) out.otherWith++; } }
+    return out; }
   // eaten together: 3 or more portions of the aged and fermented foods, and alcohol with one of them
   function together(mode, pick, all, hours) {
     const o = { nHit: 0, nRest: 0, three: { hit: 0, rest: 0 }, both: { hit: 0, rest: 0 }, many: { hit: 0, rest: 0 } };
@@ -158,7 +171,17 @@ function recount(entries, roll, now) {
       if (seen.size) r.k++; for (const c of seen) r.any[c] = (r.any[c] || 0) + 1; }
     return { times, clean, rows: Object.values(rows).sort((a, b) => a.q - b.q), without, waiting };
   }
-  return { days, keys, complete: keys.filter(k => days[k].complete).length, cells, sides, split, together, period, todayList, before, outside, effects: allFx.slice().sort((a, b) => a.t - b.t), oneFood };
+  return { days, keys, complete: keys.filter(k => days[k].complete).length, cells, sides, split, record, together, period, todayList, before, outside, effects: allFx.slice().sort((a, b) => a.t - b.t), oneFood };
 }
 
-module.exports = { loadTable, holds, plus, nothing, recount, dayOf, dayPlus, dayBegins, MICRO, APP };
+// the word a record earns, worked out from the two shares themselves: their gap, set against the spread two shares of that size have when
+// both sides are drawn from one common share (the engine does it in whole numbers; this is the same rule written the other way round)
+//   yes: Suspect. lean: Possible suspect. no: Nothing points to it so far. early: Too early to tell.
+function word(r) { const least = Math.min(r.onSide, r.other); if (!least) return 'early';
+  const share = (r.onSideWith + r.otherWith) / r.placed, spread = Math.sqrt(share * (1 - share) * (1 / r.onSide + 1 / r.other)), gap = spread > 0 ? (r.onSideWith / r.onSide - r.otherWith / r.other) / spread : 0;
+  if (least >= 8 && gap >= 4.5) return 'yes';
+  if (least >= 5 && gap >= 3.5) return 'lean';
+  if (r.placed >= 20 && least >= 5 && gap < 1) return 'no';
+  return 'early'; }
+
+module.exports = { loadTable, holds, plus, nothing, recount, word, dayOf, dayPlus, dayBegins, MICRO, APP };

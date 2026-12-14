@@ -108,9 +108,11 @@ async function play(browser, base, person, table) {
   await page.click('[data-act=tab][data-v=thr]');
   const KEYS = ['fat', 'sat', 'mono', 'poly', 'cplx', 'sug', 'frs', 'gluc', 'sucr', 'malt', 'gal', 'lact', 'fib', 'alc', 'caf', 'hist', 'tyr', 'ox', 'nit', 'ga', 'cap', 'fru', 'gos', 'sorb', 'mann', 'fruc', 'sulph', 'nitr', 'swt', 'flav', 'cmc', 'psb', 'carr', 'emul', 'glu', 'pur', 'theo', 'na', 'se'], BASE = ['fat', 'cplx', 'sug', 'lact', 'fib'];
   const PORTIONS = ['ga', 'cap', 'fru', 'gos', 'sulph', 'nitr', 'swt', 'flav', 'cmc', 'psb', 'carr', 'emul', 'glu'];
-  // the kinds of fat and sugar sit under their row: the group stands where its first row would, its parent first, then its kinds in their own order
+  // the kinds of fat and sugar sit under their row when that row is in the same list: the group stands where its first row would, its parent first, then its
+  // kinds in the order the list has them. A kind whose parent is not in the list stands at its own place.
   const KIDS = { fat: ['sat', 'mono', 'poly'], sug: ['frs', 'gluc', 'sucr', 'malt', 'gal', 'lact'] }, parentOf = k => Object.keys(KIDS).find(p => KIDS[p].includes(k)) || k;
-  const group = list => { const out = [], seen = new Set(); for (const k of list) { if (seen.has(k)) continue; const p = parentOf(k); for (const m of [p].concat(KIDS[p] || [])) if (list.includes(m) && !seen.has(m)) { out.push(m); seen.add(m); } } return out; };
+  const group = list => { const out = [], seen = new Set(); for (const k of list) { if (seen.has(k)) continue; const p = parentOf(k); if (!list.includes(p)) { out.push(k); seen.add(k); continue; } for (const m of [p].concat(list.filter(x => parentOf(x) === p && x !== p))) if (!seen.has(m)) { out.push(m); seen.add(m); } } return out; };
+  const WORDS = { yes: ['Suspect', 'Suspect'], lean: ['Possible suspect', 'Suspect possible'], early: ['Too early to tell', 'Encore tôt pour le dire'], no: ['Nothing points to it so far', 'Rien ne l’indique jusqu’ici'] }, RANK = { yes: 0, lean: 1, early: 2, no: 3 };
   const tally = want.filter(e => e.k === 'fx').reduce((o, e) => (o[e.c] = (o[e.c] || 0) + 1, o), {}), ranked = Object.keys(tally).sort((x, y) => tally[y] - tally[x] || x.localeCompare(y)), most = ranked[0];
   const picks = [[]].concat(most ? [[most]] : [], ranked.length > 1 ? [ranked.slice(0, 2)] : []);      // any effect, the one reported most, and the two reported most together
   const dec = x => x < 1 ? 2 : x < 10 ? 1 : 0, near = (shown, real) => Math.abs(shown - real) <= 0.5 * Math.pow(10, -dec(real)) + 1e-9;
@@ -133,24 +135,29 @@ async function play(browser, base, person, table) {
     else { await setOpen(); same(N(`${tag}: there is no slider over a day`), await page.locator('#tWin').count(), 0); await sheetShut(); }
     // every row: one dot for each meal or day, on its own side; the mark and the counts under it; and the order of the rows
     const shown = await page.locator('#app .drow').evaluateAll(lis => lis.map(li => { const d = li.dataset, line = li.querySelector('.dm'), cx = q => { const p = li.querySelector('path.' + q.split('.').pop()); return p ? p.dataset.p.split(' ').flatMap(t => { const [x, k] = t.split(':'); return Array(+(k || 1)).fill(+x); }) : []; };      // a lane is one shape: data-p holds the place of each of its entries
-      return [d.k, { hit: +d.hit, rest: +d.rest, at: d.at === undefined ? null : +d.at, dir: d.dir || null, up: +(d.hitin || 0), under: +(d.restin || 0), dh: cx('circle.dh'), dr: cx('circle.dr'), lx: line ? +line.getAttribute('x1') : null, label: (li.querySelector('.dmk') || {}).textContent || '', text: ((li.querySelector('.dtx') || {}).textContent || '') }]; }));
+      return [d.k, { hit: +d.hit, rest: +d.rest, at: d.at === undefined ? null : +d.at, dir: d.dir || null, up: +(d.hitin || 0), under: +(d.restin || 0), st: d.st || null, rec: d.rec ? d.rec.split(',').map(Number) : null, word: ((li.querySelector('.stw') || {}).textContent || ''), dh: cx('circle.dh'), dr: cx('circle.dr'), lx: line ? +line.getAttribute('x1') : null, label: (li.querySelector('.dmk') || {}).textContent || '', text: ((li.querySelector('.dtx') || {}).textContent || '') }]; }));
     const lines = KEYS.map(k => [k, R.sides(k, mode, pick, all, hours), R.split(k, mode, pick, all, hours)]).filter(([k, s]) => s.hit.ate + s.rest.ate > 0);      // a row appears only when a counted meal or day held some of it
-    const marked = lines.filter(l => l[2].at !== null).sort((a, b) => a[2].wrong / a[2].n - b[2].wrong / b[2].n || KEYS.indexOf(a[0]) - KEYS.indexOf(b[0]));
-    same(N(`${tag}: the rows shown, the ones with a mark first by the share on its wrong side, then the others in their own order, each kind under its row`), shown.map(r => r[0]), group(marked.map(l => l[0])).concat(group(lines.filter(l => l[2].at === null).map(l => l[0]))));
+    // a row with a mark has a record, recounted the slow way, and the word that record earns
+    for (const l of lines) if (l[2].at !== null) { l[3] = R.record(l[0], mode, pick, all, hours); l[4] = O.word(l[3]); }
+    const marked = lines.filter(l => l[2].at !== null).sort((a, b) => RANK[a[4]] - RANK[b[4]] || a[2].wrong / a[2].n - b[2].wrong / b[2].n || KEYS.indexOf(a[0]) - KEYS.indexOf(b[0]));
+    same(N(`${tag}: the rows shown, the ones with a mark first by their word and then by the share on the mark's wrong side, then the others in their own order, each kind under its row`), shown.map(r => r[0]), group(marked.map(l => l[0])).concat(group(lines.filter(l => l[2].at === null).map(l => l[0]))));
     for (const [k, s, sp] of lines) { const row = (shown.find(r => r[0] === k) || [])[1]; if (!row) continue;
       same(N(`${tag}: ${k}, a filled dot for each with and an empty one for each without`), [row.dh.length, row.dr.length, row.hit, row.rest], [s.hit.n, s.rest.n, s.hit.n, s.rest.n]);
       same(N(`${tag}: ${k}, the mark and how many are on each side of it`), [row.at === null ? null : Math.abs(row.at - sp.at) < 1e-6, row.dir, row.up, row.under], [sp.at === null ? null : true, sp.dir, sp.up, sp.under]);
-      if (sp.at !== null) { same(N(`${tag}: ${k}, the picture agrees: each kind of dot on its own side of the line`), sp.dir === 'down' ? [row.dh.filter(x => x < row.lx).length, row.dr.filter(x => x > row.lx).length] : [row.dh.filter(x => x > row.lx).length, row.dr.filter(x => x < row.lx).length], [sp.up, sp.under]);
+      if (sp.at !== null) { const rc = (lines.find(l => l[0] === k) || [])[3], wd = (lines.find(l => l[0] === k) || [])[4];
+        same(N(`${tag}: ${k}, the record of its mark: how many were placed, and with the effect on each side`), row.rec, [rc.placed, rc.onSide, rc.onSideWith, rc.other, rc.otherWith]);
+        same(N(`${tag}: ${k}, the word that record earns, in words beside the row's name`), [row.st, row.word], [wd, WORDS[wd][fr ? 1 : 0]]);
+        same(N(`${tag}: ${k}, the picture agrees: each kind of dot on its own side of the line`), sp.dir === 'down' ? [row.dh.filter(x => x < row.lx).length, row.dr.filter(x => x > row.lx).length] : [row.dh.filter(x => x > row.lx).length, row.dr.filter(x => x < row.lx).length], [sp.up, sp.under]);
         ok(N(`${tag}: ${k}, the sentence starts on the side the meals with the effect are on`), (sp.dir === 'down' ? /^(Under|Sous) / : /^(From|À partir de) /).test(row.text), row.text);
         same(N(`${tag}: ${k}, the sentence under the row gives those counts`), (row.text.match(/\d+ (?:of|sur) \d+/g) || []).map(t => (t.match(/\d+/g) || []).map(Number)), [[sp.up, s.hit.n], [sp.under, s.rest.n]]);
         ok(N(`${tag}: ${k}, the mark is labelled with its amount`), row.label.length > 0 && row.text.includes(row.label), row.label + ' | ' + row.text); }
-      else same(N(`${tag}: ${k}, no mark: no line, no label, no sentence`), [row.lx, row.label, row.text], [null, '', '']); }
-    // the three views: Medium keeps the rows with a mark, Minimal those whose mark has more than half of each kind on its own side
+      else same(N(`${tag}: ${k}, no mark: no line, no label, no sentence, no word`), [row.lx, row.label, row.text, row.st, row.word], [null, '', '', null, '']); }
+    // the three views: Medium keeps the rows with a mark, Minimal the suspects and the possible suspects
     { const view = async v => { await setOpen(); await page.click(`#tView [data-act=tview][data-v=${v}]`); await sheetShut(); return page.locator('#app .drow').evaluateAll(lis => lis.map(li => li.dataset.k)); };
-      const clearMark = sp => sp.at !== null && sp.up * 2 > sp.nHit && sp.under * 2 > sp.nRest, rest = lines.filter(l => l[2].at === null).length;
+      const sus = l => l[4] === 'yes' || l[4] === 'lean', rest = lines.filter(l => l[2].at === null).length;
       same(N(`${tag}: Medium shows the rows with a mark`), await view('med'), group(marked.map(l => l[0])));
-      same(N(`${tag}: Minimal shows the rows with a clear mark`), await view('min'), group(marked.filter(l => clearMark(l[2])).map(l => l[0])));
-      same(N(`${tag}: the rows left out of Minimal are counted under it`), ((await page.locator('#thrMore').count()) ? (await page.locator('#thrMore').innerText()).match(/\d+/g) || [] : []).map(Number), [marked.filter(l => !clearMark(l[2])).length, rest].filter(x => x > 0));
+      same(N(`${tag}: Minimal shows the suspects and the possible suspects`), await view('min'), group(marked.filter(sus).map(l => l[0])));
+      same(N(`${tag}: the rows left out of Minimal are counted under it`), ((await page.locator('#thrMore').count()) ? (await page.locator('#thrMore').innerText()).match(/\d+/g) || [] : []).map(Number), [marked.filter(l => !sus(l)).length, rest].filter(x => x > 0));
       same(N(`${tag}: Full shows them all again`), (await view('all')).length, lines.length); }
     const G = R.together(mode, pick, all, hours), cell = (x, n) => n ? [Math.round(100 * x / n), x, n] : [], tog = await page.locator('#fam-tog tbody tr').evaluateAll(trs => trs.map(tr => [tr.cells[1].textContent, tr.cells[2].textContent].map(t => (t.match(/\d+/g) || []).map(Number))));
     same(N(`${tag}: eaten together`), tog, G.three.hit + G.three.rest + G.both.hit + G.both.rest + G.many.hit + G.many.rest > 0 ? [[cell(G.three.hit, G.nHit), cell(G.three.rest, G.nRest)], [cell(G.both.hit, G.nHit), cell(G.both.rest, G.nRest)], [cell(G.many.hit, G.nHit), cell(G.many.rest, G.nRest)]] : []);
