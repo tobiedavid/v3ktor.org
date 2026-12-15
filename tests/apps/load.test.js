@@ -8,8 +8,9 @@ let pass = 0, fail = 0;
 function ok(name, cond, detail) { if (cond) pass++; else { fail++; console.log('FAIL ' + name + (detail ? '\n     ' + String(detail).slice(0, 700) : '')); } }
 // every folder that holds an index.html is a page of the site
 function pages(dir, out) { for (const n of fs.readdirSync(dir, { withFileTypes: true })) { if (n.name.startsWith('.') || ['node_modules', 'tests', 'tools', 'docs'].includes(n.name)) continue; const p = path.join(dir, n.name); if (n.isDirectory()) pages(p, out); else if (n.name === 'index.html') out.push('/' + path.relative(ROOT, dir).split(path.sep).join('/') + (dir === ROOT ? '' : '/')); } return out; }
-// Sollum asks for a word list beside it and carries on with its own when the site serves none: that one missing file is by design
-const OPTIONAL = ['/sollum/app/words.json'];
+// No file may be missing. (Until December 2026 one was, by design: Sollum asks for a word list beside it, sollum/app/words.json, and carries on
+// with its own when there is none. The file is now there, with an empty list, so that opening Sollum no longer ends with a "404".)
+const OPTIONAL = [];
 const status = url => new Promise(res => http.get(url, r => { r.resume(); res(r.statusCode); }).on('error', () => res(0)));
 
 (async () => {

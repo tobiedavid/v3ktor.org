@@ -30,6 +30,7 @@ Not a diagnosis, and not medical advice. It shows a pattern in your own choices;
 ## How it's built
 - **`sollum/app/index.html` is the whole app.** HTML, CSS, JavaScript and the word list are in one file, with no build step.
 - **Install files:** `app/manifest.webmanifest`, `app/sw.js` (offline cache) and `app/icons/` make it installable.
+- **`app/words.json`** is the word list beside the app. The app asks for it each time it opens with a connection, and replaces its built-in words only when the file holds a list it accepts: 10 words or more, each with `id`, `en`, `fr`, a `level` the app knows, a `side` (`h` or `p`) and a `twin` in the list, plus a `version`. The file ships with an empty list, so the app keeps its own words. It is there so that opening Sollum does not end with a "404" in the browser's log (it did until December 2026). `tests/sollum/words.test.js` holds a list put there to the app's rule.
 - **`sollum/index.html`** is the website page; `img/` holds its screenshots.
 - **`sollum/sw.js`** only cleans up after the app's first address (`/sollum/`, 8 Nov 2026): it clears that offline copy and removes itself.
 - **Data:**
