@@ -119,12 +119,15 @@ function bar(I,b,mode,sel,all){ const r=mode==='day'?dayUnits(I,b):mealUnits(I,b
    Nothing is averaged. A line carries how many there were on each side, how many of them held the thing at all, and the lowest and highest amount. */
 const FAMS=[['base',['fat','sat','mono','poly','cplx','sug','frs','gluc','sucr','malt','gal','lact','fib']],['ac',['alc','caf']],['amine',['hist','tyr']],['plant',['ox','nit','ga','cap']],['ferm',['fru','gos','sorb','mann','fruc']],['added',['sulph','nitr','swt','flav','cmc','psb','carr','emul']],['other',['glu','pur','theo']],['min',['na','se']]];
 const TAGS=['ga','cap','fru','gos','sulph','nitr','swt','flav','cmc','psb','carr','emul','glu'];     /* counted in portions */
-/* the kinds of a thing sit under its row: each has its own mark, and the group stands where its best row would */
+/* the kinds of a thing sit under its row: each has its own mark. When that row is in the list too, the group stands where its best row would,
+   the parent first, then its kinds in the order the list gives them. A kind whose parent is not in the list stands at its own place: a
+   possible suspect is not held back by a sister row nothing points to. */
 const KIDS={fat:['sat','mono','poly'],sug:['frs','gluc','sucr','malt','gal','lact']}, PARENT={};
 for(const p in KIDS) for(const c of KIDS[p]) PARENT[c]=p;
 function grouped(list){ const out=[], done=new Set(), by={}; for(const r of list) by[r.b]=r;
   for(const r of list){ if(done.has(r.b)) continue; const p=PARENT[r.b]||r.b;
-    for(const b of [p].concat(KIDS[p]||[])) if(by[b]&&!done.has(b)){ out.push(by[b]); done.add(b); } }
+    if(!by[p]){ out.push(r); done.add(r.b); continue; }
+    out.push(by[p]); done.add(p); for(const k of list) if(PARENT[k.b]===p&&!done.has(k.b)){ out.push(k); done.add(k.b); } }
   return out; }
 function line(I,b,mode,sel,all){ const B=bar(I,b,mode,sel,all), side=()=>({n:0,ate:0,lo:null,hi:null}), hit=side(), rest=side();
   for(const u of B.units){ const s=u.fx.length?hit:rest; s.n++; if(u.x>ZEPS) s.ate++; if(s.lo==null||u.x<s.lo) s.lo=u.x; if(s.hi==null||u.x>s.hi) s.hi=u.x; }
@@ -137,23 +140,79 @@ function line(I,b,mode,sel,all){ const B=bar(I,b,mode,sel,all), side=()=>({n:0,a
    very bottom separates nothing: it leaves one whole side wrong. So a mark is kept only when it leaves fewer on the wrong side than the
    smaller of the two sides. hitIn and restIn: how many of each kind are on their own side. Nothing is tested and nothing is averaged. */
 function split(units){ let nHit=0, nRest=0; const v=u=>u.x>ZEPS?u.x:0; for(const u of units){ if(u.fx.length) nHit++; else nRest++; }
+  return splitIn(units.map(u=>[v(u),u.fx.length>0]).sort((p,q)=>p[0]-q[0]),nHit,nRest); }
+/* the same, from amounts already in order: a = [[amount, with the effect?], …], the least first */
+function splitIn(a,nHit,nRest){
   let best={at:null,below:null,dir:null,wrong:Math.min(nHit,nRest),hitIn:0,restIn:0,nHit,nRest}; if(!nHit||!nRest) return best;
   /* one pass over the entries in the order of their amounts: at each new amount, how many of each kind sit under it is already known */
-  const a=units.map(u=>[v(u),u.fx.length>0]).sort((p,q)=>p[0]-q[0]); let hb=0, rb=0, prev=null;
+  let hb=0, rb=0, prev=null;
   for(let i=0;i<a.length;){ const c=a[i][0];
     if(prev!==null){ const up=nHit-hb, under=rb, wUp=nHit-up+nRest-under, wDown=up+under;   /* below: the next amount down, so the mark can be drawn between the two */
       if(wUp<best.wrong) best={at:c,below:prev,dir:'up',wrong:wUp,hitIn:up,restIn:under,nHit,nRest};
       if(wDown<best.wrong) best={at:c,below:prev,dir:'down',wrong:wDown,hitIn:nHit-up,restIn:nRest-under,nHit,nRest}; }
     for(;i<a.length&&a[i][0]===c;i++){ if(a[i][1]) hb++; else rb++; } prev=c; }
   return best; }
-/* every line with its entries and its mark, in the order the tab shows them: first the lines with a mark, by the share of their entries on the
-   wrong side of it; then the lines with none. Ties, and the lines with no mark, keep the fixed order. This holds from the first meal on. */
-/* a clear mark: more than half of the entries with the effect are on their side of it, and more than half of those without on theirs */
-const clear=s=>s.at!=null&&s.hitIn*2>s.nHit&&s.restIn*2>s.nRest;
-function rows(I,mode,sel,all){ const out=[]; let i=0;
-  for(const [f,ks] of FAMS) for(const b of ks){ const B=bar(I,b,mode,sel,all); out.push({b,f,i:i++,units:B.units,max:B.max,w:B.w,left:B.left,n:B.n,any:B.units.some(u=>u.x>ZEPS),s:split(B.units)}); }
-  for(const r of out) r.clear=clear(r.s);
-  return out.sort((p,q)=>{ const a=p.s.at==null, c=q.s.at==null; if(a||c) return a-c||p.i-q.i; return p.s.wrong/p.n-q.s.wrong/q.n||p.i-q.i; }); }
+/* ---------- rule 10: the record of a mark, and the word it earns ----------
+   A mark is drawn from every entry at once, so it always fits the entries it was drawn from. Its record asks something else: where would it
+   have put an entry before that entry was read? The meals (or days) are walked in the order they happened. For each one, the mark is set from
+   the earlier entries only, and the new entry is placed: on the side that mark points to (where the effect is expected), or on the other.
+   Then what happened is noted. At the end there are two shares to set side by side, as in the row's own sentence, except that no entry
+   helped set the mark that placed it:
+     on the side the mark pointed to:  inK of inN with the effect
+     on the other side:                outK of outN with the effect
+   Only entries whose own reading was over count as earlier: a meal whose hours had ended before this meal began, a day two days back or more
+   (a day is read with the day after it, so the day just before shares its effects with this one). An entry is placed once those earlier
+   entries hold three with the effect and three without, and a mark. F is the number of entries placed.
+   These are counts of what happened. No number is put on luck (rule 9). */
+const REC={floor:3,yes:[8,20.25],lean:[5,12.25],no:20};
+/* the marks of the walk. Setting the mark afresh at every step would count every earlier entry again, and a year of meals would take seconds.
+   Here each amount of the row has a place, and each place holds how many entries a mark there would leave on the wrong side. An entry coming
+   in adds one to a run of places; the lowest count, at the lowest amount, is the mark. A place counts once an entry holds its amount, and
+   never the lowest such amount. tests/threshold/engine.test.js holds every mark of the walk to splitIn(). */
+function markTree(m){ let n=1; while(n<m) n*=2; const add=new Float64Array(2*n), mn=new Float64Array(2*n).fill(Infinity);
+  const fix=i=>{ for(i>>=1;i>=1;i>>=1) mn[i]=Math.min(mn[2*i],mn[2*i+1])+add[i]; };
+  return { plus(l,r){ if(l>r) return; let a=l+n, b=r+n; const a0=a, b0=b; for(;a<=b;a>>=1,b>>=1){ if(a&1){ add[a]++; mn[a]++; a++; } if(!(b&1)){ add[b]++; mn[b]++; b--; } } fix(a0); fix(b0); },
+    show(p){ mn[n+p]=add[n+p]; fix(n+p); }, min(){ return mn[1]; },
+    at(){ let i=1, t=mn[1]; while(i<n){ t-=add[i]; i*=2; if(mn[i]!==t) i++; } return i-n; } }; }
+function record(units,mode,win){ const v=u=>u.x>ZEPS?u.x:0, day=mode==='day', W=win||WIN;
+  const u=units.slice().sort((p,q)=>((p.t||0)-(q.t||0))||(p.id<q.id?-1:p.id>q.id?1:0));
+  const xs=[...new Set(u.map(v))].sort((p,q)=>p-q), place=new Map(xs.map((x,i)=>[x,i])), m=xs.length, up=markTree(m), dn=markTree(m), held=new Uint32Array(m);
+  let low=-1, nh=0, nr=0, j=0, F=0, inN=0, inK=0, outN=0, outK=0;
+  for(const e of u){ const lim=day?keyAdd(e.id,-2):null;
+    /* the earlier entries whose reading is over join the ones the mark is set from. wrong side, read "up": with the effect under the mark,
+       or without it at the mark or over; read "down": the reverse */
+    for(;j<u.length&&(day?u[j].id<=lim:u[j].t+W<=e.t);j++){ const p=place.get(v(u[j]));
+      if(u[j].fx.length){ nh++; up.plus(p+1,m-1); dn.plus(0,p); } else { nr++; up.plus(0,p); dn.plus(p+1,m-1); }
+      if(!held[p]++){ if(low<0) low=p; else if(p<low){ up.show(low); dn.show(low); low=p; } else { up.show(p); dn.show(p); } } }
+    if(nh<REC.floor||nr<REC.floor) continue;
+    const a=up.min(), b=dn.min(); if(Math.min(a,b)>=Math.min(nh,nr)) continue;   /* no mark from the earlier entries: nothing to place this one by */
+    const pu=a<=b?up.at():-1, pd=b<=a?dn.at():-1, isUp=pd<0||(pu>=0&&pu<=pd), at=xs[isUp?pu:pd];
+    const over=v(e)>=at, call=isUp?over:!over, hit=e.fx.length>0;
+    F++; if(call){ inN++; if(hit) inK++; } else { outN++; if(hit) outK++; } }
+  return {F,inN,inK,outN,outK}; }
+/* the word a record earns. The two shares are set against how far apart shares of that size commonly fall when the amount has no say:
+   with a = inK, b = inN - inK, c = outK, d = outN - outK, the gap counts as k times that when F·(a·d - b·c)² is at least k²·inN·outN·(a+c)·(b+d),
+   the share on the mark's side being the higher one.
+     yes    Suspect: 8 entries or more on each side, and k = 4.5 (k² = 20.25)
+     lean   Possible suspect: 5 or more on each side, and k = 3.5 (k² = 12.25)
+     no     Nothing points to it so far: 20 entries placed or more, 5 or more on each side, and the gap under k = 1, or the other way round
+     early  Too early to tell: anything else
+   tests/threshold/chance.test.js holds these numbers to what effects that have nothing to do with food earn. */
+function standing(r){ if(!r) return 'early'; const a=r.inK, b=r.inN-a, c=r.outK, d=r.outN-c, least=Math.min(r.inN,r.outN), det=a*d-b*c, den=r.inN*r.outN*(a+c)*(b+d);
+  const apart=k2=>det>0&&den>0&&r.F*det*det>=k2*den;
+  if(least>=REC.yes[0]&&apart(REC.yes[1])) return 'yes';
+  if(least>=REC.lean[0]&&apart(REC.lean[1])) return 'lean';
+  if(r.F>=REC.no&&least>=REC.lean[0]&&!apart(1)) return 'no';
+  return 'early'; }
+const ST_ORDER={yes:0,lean:1,early:2,no:3};
+/* every line with its entries, its mark, the mark's record and the word it earns, in the order the tab shows them: first the lines with a
+   mark, the suspects before the possible ones, then too early, then those nothing points to; within each, by the share of their entries on the
+   wrong side of the mark. Then the lines with no mark. Ties, and the lines with no mark, keep the fixed order. This holds from the first meal on.
+   A record is worked out once for an index, a reading and a set of effects, and kept: it walks every entry, so it is not done twice. */
+function rows(I,mode,sel,all){ const out=[]; let i=0; const memo=I._rec||(I._rec={}), mk=mode+'|'+(I.win||WIN)+'|'+(all?1:0)+'|'+(sel||[]).join(',')+'|'+I.now+'|';
+  for(const [f,ks] of FAMS) for(const b of ks){ const B=bar(I,b,mode,sel,all), s=split(B.units), rec=s.at==null?null:(memo[mk+b]||(memo[mk+b]=record(B.units,mode,I.win||WIN)));
+    out.push({b,f,i:i++,units:B.units,max:B.max,w:B.w,left:B.left,n:B.n,any:B.units.some(u=>u.x>ZEPS),s,rec,st:s.at==null?null:standing(rec)}); }
+  return out.sort((p,q)=>{ const a=p.s.at==null, c=q.s.at==null; if(a||c) return a-c||p.i-q.i; return ST_ORDER[p.st]-ST_ORDER[q.st]||p.s.wrong/p.n-q.s.wrong/q.n||p.i-q.i; }); }
 function table(I,mode,sel,all){ return FAMS.map(([f,ks])=>({f,rows:ks.map(b=>line(I,b,mode,sel,all))})); }
 /* eaten together: three or more portions of the aged and fermented foods, and alcohol with one of them */
 /* how many of the compounds a meal or a day held: alcohol, caffeine, histamine food and each of the other compounds, one each */
@@ -240,6 +299,6 @@ function common(outKeys,listKeys,food){ const cnt=(keys)=>{ const c={}; let n=0;
   const typ=[['lact',f=>amounts(f,1).lact],['fat',f=>f.fat],['sug',f=>f.sug==null?null:amounts(f,1).sug],['fib',f=>f.fib]].map(([k,fn])=>({k,o:med(outKeys,fn),l:med(listKeys,fn)})).filter(r=>r.o!=null&&r.l!=null);
   return {rows:rows.slice(0,5),typ,on:O.n,ln:L.n}; }
 
-return {H,WIN,WINS,STEPS,ZEPS,MANY,snap,groups,BUCKETS,COMPS,NUTR,FAMS,TAGS,KIDS,PARENT,grouped,line,table,split,clear,rows,together,waiting,SLICES,MICRO,dayKey,keyAdd,dayStart,fxDay,amounts,addInto,mealAmounts,ZERO,index,usable,mealUnits,dayUnits,stepWidth,steps,bar,foodReading,went,reportedDays,pie,gutBase,importGut,common};
+return {H,WIN,WINS,STEPS,ZEPS,MANY,snap,groups,BUCKETS,COMPS,NUTR,FAMS,TAGS,KIDS,PARENT,grouped,line,table,split,splitIn,record,standing,REC,rows,together,waiting,SLICES,MICRO,dayKey,keyAdd,dayStart,fxDay,amounts,addInto,mealAmounts,ZERO,index,usable,mealUnits,dayUnits,stepWidth,steps,bar,foodReading,went,reportedDays,pie,gutBase,importGut,common};
 })();
 if(typeof module!=='undefined') module.exports=TLE;

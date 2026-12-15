@@ -157,10 +157,8 @@ eq('the reading rules hold nothing that works out a luck number', ['luck', 'step
   days.forEach(([k, hit], i) => { const d = '2026-11-' + String(i + 1).padStart(2, '0'); ev.push(meal(d, '12:00', [[k, 1]]), hit ? fx(d, '13:00', 'head') : none(d)); });
   const R = E.rows(E.index({ roll: 0, ev }, k => W[k], NOW), 'meal');
   eq('the row with the fewest on the wrong side comes first, whatever its place in the fixed order', R.slice(0, 5).map(r => [r.b, r.s.at, r.s.dir, r.s.wrong]), [['fib', 9, 'up', 0], ['sug', 10, 'down', 1], ['lact', 10, 'down', 1], ['fat', 20, 'up', 2], ['sat', null, null, 3]]);   // the first row with no mark is the first in the fixed order: saturated fat, under fat
-  // a clear mark: more than half of each kind on its own side
-  eq('a mark is clear when more than half of the meals with the effect are on their side of it, and more than half of the others on theirs', [E.clear({ at: 1, hitIn: 21, restIn: 112, nHit: 27, nRest: 118 }), E.clear({ at: 8, hitIn: 17, restIn: 104, nHit: 46, nRest: 110 }), E.clear({ at: 3, hitIn: 40, restIn: 70, nHit: 46, nRest: 160 })], [true, false, false]);
-  eq('exactly half is not more than half, and no mark is not a clear mark', [E.clear({ at: 3, hitIn: 1, restIn: 2, nHit: 2, nRest: 2 }), E.clear({ at: 3, hitIn: 2, restIn: 1, nHit: 2, nRest: 2 }), E.clear({ at: null, hitIn: 0, restIn: 0, nHit: 2, nRest: 2 })], [false, false, false]);
-  eq('every row says whether its mark is clear', ['fib', 'sug', 'fat', 'cplx'].map(b => [b, R.find(r => r.b === b).clear]), [['fib', true], ['sug', true], ['fat', true], ['cplx', false]]);
+  // 0.8.0: a row with a mark carries its record and the word it earns; a row with none carries neither. Ten meals are too few for any word but "too early".
+  eq('every row with a mark carries a record and a word, and after ten meals the word is "too early" for all of them', [R.filter(r => r.s.at != null).every(r => r.rec && r.st === 'early'), R.filter(r => r.s.at == null).every(r => r.rec === null && r.st === null), 'clear' in E || R.some(r => 'clear' in r)], [true, true, false]);
   eq('with one effect picked that was never reported, nothing is on the "with" side and no row has a mark', E.rows(E.index({ roll: 0, ev }, k => W[k], NOW), 'meal', ['gut']).filter(r => r.s.at != null).length, 0); }
 
 // ---- a drink is an entry like any other: water alone is a meal that holds nothing, and a flavoured one holds a portion of flavouring ----
@@ -299,5 +297,50 @@ for (const am of [{ fat: 1, prot: 1, cplx: 1 }, { fat: 33.3, prot: 33.3, cplx: 3
   eq('the slider has eight stops, one hour apart', E.WINS, [1, 2, 3, 4, 5, 6, 7, 8]);
   const quiet = { roll: 0, ev: S.ev.filter(e => e.c !== 'lowen' && e.c !== 'edgy') }, soon = h => E.waiting(E.index(Object.assign({ twin: h }, quiet), food, T(d, '20:00')), 'meal').soon;
   eq('a meal waits until its own hours are over: at 8 p.m. the 5 p.m. meal has settled at 2 hours and is still waiting at 4', [soon(2), soon(4)], [0, 1]); }
+
+// ---- rule 10: the record of a mark, and the word it earns ----
+{ const H = E.H, U = (i, x, hit) => ({ id: 'm' + i, t: i * 6 * H, x, fx: hit ? ['head'] : [] }), W4 = 4 * H;
+  // the plain way, to hold the engine's quick one to: before each entry, the mark is drawn afresh by splitIn() from the earlier entries whose reading was over
+  const plain = (units, mode) => { const v = u => u.x > E.ZEPS ? u.x : 0, day = mode === 'day', u = units.slice().sort((p, q) => ((p.t || 0) - (q.t || 0)) || (p.id < q.id ? -1 : p.id > q.id ? 1 : 0)), o = { F: 0, inN: 0, inK: 0, outN: 0, outK: 0 };
+    for (const e of u) { const before = u.filter(q => day ? q.id <= E.keyAdd(e.id, -2) : q.t + W4 <= e.t), nh = before.filter(q => q.fx.length).length, nr = before.length - nh; if (nh < 3 || nr < 3) continue;
+      const s = E.splitIn(before.map(q => [v(q), q.fx.length > 0]).sort((p, q) => p[0] - q[0]), nh, nr); if (s.at == null) continue; const over = v(e) >= s.at, call = s.dir === 'up' ? over : !over;
+      o.F++; if (call) { o.inN++; if (e.fx.length) o.inK++; } else { o.outN++; if (e.fx.length) o.outK++; } }
+    return o; };
+  // twelve meals six hours apart: an effect after every meal with 5 or more, none after the others
+  const twelve = [1, 6, 2, 7, 1, 8, 3, 6, 2, 9, 1, 7].map((x, i) => U(i, x, x >= 5));
+  // the 7th meal is the first placed (3 with and 3 without are read by then); from there every meal falls on the side the mark expects
+  eq('a meal is placed once the meals before it hold 3 with the effect, 3 without, and a mark; here the last six are, all on the right side', E.record(twelve, 'meal', W4), { F: 6, inN: 3, inK: 3, outN: 3, outK: 0 });
+  eq('the order the entries are handed over in does not matter: they are walked in the order they happened', E.record(twelve.slice().reverse(), 'meal', W4), E.record(twelve, 'meal', W4));
+  eq('a meal whose hours were not over when the next one began does not help set the mark for it', E.record(twelve.map((u, i) => Object.assign({}, u, { t: i * 3 * H })), 'meal', W4).F, 5);   // meals three hours apart, four hours read: the meal just before is not in yet, so one meal fewer is placed
+  eq('an effect that comes with less of a thing is placed the same way, read downward', E.record(twelve.map(u => Object.assign({}, u, { fx: u.x < 5 ? ['head'] : [] })), 'meal', W4), { F: 6, inN: 3, inK: 3, outN: 3, outK: 0 });
+  eq('when every meal held the same amount, no mark can be set and nothing is placed', E.record(twelve.map(u => Object.assign({}, u, { x: 3 })), 'meal', W4), { F: 0, inN: 0, inK: 0, outN: 0, outK: 0 });
+  eq('no entry is placed while one side is short of three, or when there are none at all', [E.record(twelve.slice(0, 6), 'meal', W4).F, E.record([], 'meal', W4)], [0, { F: 0, inN: 0, inK: 0, outN: 0, outK: 0 }]);
+  // over a day: the day just before shares its effects with this one, so the mark is set from two days back and earlier
+  const key = i => '2026-10-' + String(i + 1).padStart(2, '0'), days = [1, 6, 2, 7, 1, 8, 3, 6, 2, 9, 1, 7].map((x, i) => ({ id: key(i), x, fx: x >= 5 ? ['head'] : [] }));
+  eq('over a day, the eighth day is the first placed: the day just before is left out of the mark', E.record(days, 'day', W4), { F: 5, inN: 3, inK: 3, outN: 2, outK: 0 });   // the days with 6, 2, 9, 1 and 7: three on the side the mark expects, two on the other
+  // the quick walk gives what the plain one gives, on 3,000 made-up rows of every shape: with a rule, with the reverse rule, with none, by meal and by day
+  { let a = 20261214; const rnd = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    let differ = 0, placed = 0;
+    for (let i = 0; i < 3000; i++) { const mode = i % 2 ? 'day' : 'meal', len = 1 + Math.floor(rnd() * 60), lv = 1 + Math.floor(rnd() * 12), rule = rnd(), units = [];
+      for (let k = 0; k < len; k++) { const x = rnd() < 0.25 ? 0 : Math.round(rnd() * lv) / 2, hit = rule < 0.3 ? rnd() < 0.4 : rule < 0.6 ? (x >= lv / 4 ? rnd() < 0.8 : rnd() < 0.15) : (x < lv / 4 ? rnd() < 0.8 : rnd() < 0.15);
+        units.push(mode === 'day' ? { id: E.keyAdd('2026-01-01', 2 * k + (rnd() < 0.1 ? 1 : 0)), x, fx: hit ? ['a'] : [] } : { id: 'm' + k, t: Math.floor(k * (1 + 5 * rnd()) * H), x, fx: hit ? ['a'] : [] }); }
+      const A = E.record(units, mode, W4), B = plain(units, mode); placed += A.F; if (JSON.stringify(A) !== JSON.stringify(B)) differ++; }
+    eq('the record is the same whether each mark is drawn afresh or kept up entry by entry (3,000 made-up rows)', [differ, placed > 40000], [0, true]); }
+  // the word: the two shares, set against the numbers in E.REC
+  const st = (inK, inN, outK, outN) => E.standing({ F: inN + outN, inN, inK, outN, outK });
+  eq('the numbers the words are held to', E.REC, { floor: 3, yes: [8, 20.25], lean: [5, 12.25], no: 20 });
+  eq('with every entry on its expected side: too early up to 12 placed, a possible suspect from 13, a suspect from 21', [st(5, 5, 0, 7), st(5, 5, 0, 8), st(8, 8, 0, 12), st(8, 8, 0, 13), st(10, 10, 0, 11)], ['early', 'lean', 'lean', 'yes', 'yes']);
+  eq('a side with too few entries holds the word back, however far apart the shares', [st(4, 4, 0, 40), st(7, 7, 0, 40), st(8, 8, 0, 40)], ['early', 'lean', 'yes']);
+  eq('20 of 28 against 20 of 107 is a suspect; 14 of 20 against 28 of 124 a possible one; 13 of 26 against 27 of 111 too early', [st(20, 28, 20, 107), st(14, 20, 28, 124), st(13, 26, 27, 111)], ['yes', 'lean', 'early']);
+  eq('nothing points to a row once 20 are placed, 5 or more on each side, and the share on the mark’s side is no higher, or barely', [st(8, 22, 9, 30), st(8, 20, 8, 20), st(5, 20, 12, 20), st(4, 9, 4, 10), st(2, 4, 10, 30), st(20, 20, 20, 20)], ['no', 'no', 'no', 'early', 'early', 'no']);
+  eq('no record, or nothing placed, is too early', [E.standing(null), st(0, 0, 0, 0)], ['early', 'early']);
+  // the rows: a suspect comes before a row whose mark fits better but has not been borne out
+  { const Z = { kcal: 0, fat: 0, prot: 0, carb: 0, fib: 0, sug: 0, lact: 0, alc: 0 }, K = { a: Object.assign({}, Z, { fat: 1 }), b: Object.assign({}, Z, { fib: 1 }) }, ev = [];
+    // 40 days, a meal at noon. Fat: an effect after every meal with 5 g or more. Fibre: 9 g on the last two days with an effect and 1 g before, so its mark fits all but a few and has placed almost nothing.
+    for (let i = 0; i < 40; i++) { const d = E.keyAdd('2026-10-01', i), fat = [1, 6, 2, 7][i % 4], hit = fat >= 5; ev.push(meal(d, '12:00', [['a', fat], ['b', i >= 37 && hit ? 9 : 1]]), hit ? fx(d, '13:00', 'head') : none(d)); }
+    const R = E.rows(E.index({ roll: 0, ev }, k => K[k], T('2026-11-20', '12:00')), 'meal'), fat = R.find(r => r.b === 'fat'), fib = R.find(r => r.b === 'fib');
+    eq('a row whose mark has been borne out is a suspect, and it comes first', [R[0].b, fat.st, fat.rec, fib.st, fib.s.at], ['fat', 'yes', { F: 34, inN: 17, inK: 17, outN: 17, outK: 0 }, 'early', 9]);
+    eq('the rows are in the order of their words, then of the share on the wrong side of the mark', R.filter(r => r.s.at != null).map(r => r.st).join(' ').replace(/(\w+)( \1)+/g, '$1'), 'yes early'); }
+  eq('a kind whose parent is not in the list stands at its own place; under its parent, the kinds follow in the list’s order', [E.grouped([{ b: 'hist' }, { b: 'lact' }, { b: 'se' }, { b: 'sucr' }]).map(r => r.b), E.grouped([{ b: 'poly' }, { b: 'hist' }, { b: 'sat' }, { b: 'fat' }]).map(r => r.b)], [['hist', 'lact', 'se', 'sucr'], ['fat', 'poly', 'sat', 'hist']]); }
 
 console.log(fail ? `\n${fail} FAILED, ${pass} passed` : `engine: all ${pass} checks passed`); process.exit(fail ? 1 : 0);
