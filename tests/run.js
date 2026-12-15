@@ -12,6 +12,7 @@ const TESTS = [
   ['../tools/stamp_cache.js', false, 'every app’s offline cache carries its file’s name', ['--check']],
   ['v3ktor/copy.test.js', false, 'The V3KTOR instrument here: safe beside the other tools, its files all here, built from a named V3KTOR commit'],
   ['library/cards.test.js', false, 'The Library: every card in both languages, its grades, its sources, and the words and voice it keeps'],
+  ['sollum/words.test.js', false, 'Sollum: the word list beside the app is there, and is empty or a list the app will take'],
   ['apps/load.test.js', true, 'every page and app loads, with no script error and no request to another site'],
   ['apps/site.test.js', true, 'the site as a whole: one language for every page, previews, addresses, sitemap, contact'],
   ['sollum/lock.test.js', true, 'Sollum: the optional PIN, the backup that never carries it, and the request to keep the data'],

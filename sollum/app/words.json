@@ -1,0 +1,4 @@
+{
+  "note": "Sollum asks for this file each time it opens. While the list below is empty, it uses the word list built into the app. A list of 10 words or more, in the shape the app checks (id, en, fr, level, side, twin), replaces it.",
+  "words": []
+}
