@@ -79,6 +79,13 @@ const days = (a, b) => { const o = []; for (let k = a; k <= b; k = keyAdd(k, 1))
       same(T + 'a day past the edge: one open arrow with its real value, no dot on the edge, lines clipped', await page.evaluate(() => { const ks = model().keys.slice(-10), d = model().days[ks[4]].patch, was = d.sleep; d.sleep = 30; const on = S.on; S.on = ['sleep'];
         const box = document.createElement('div'); box.innerHTML = overlapSvg(ks); const svg = box.firstElementChild; d.sleep = was; S.on = on;
         return [svg.querySelectorAll('path.off').length, /30 h/.test(svg.querySelector('path.off title').textContent), [...svg.querySelectorAll('circle')].filter(c => +c.getAttribute('cy') <= 0 || +c.getAttribute('cy') >= 220).length, svg.querySelectorAll('g[clip-path]').length]; }), [1, true, 0, 1]);
+      // the numbers under the chart (0.2.3): one row per day, newest first, with its group, the chosen lines in words
+      const nums = await page.evaluate(() => { const g = [...document.querySelectorAll('.grp')].find(x => /Over time|Dans le temps/.test(x.textContent)); const box = [...document.querySelectorAll('details.numsbox')].find(d => d.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_PRECEDING);
+        const li = [...box.querySelectorAll('li')].map(x => x.textContent); return [li.length, li[0], li[14]]; });
+      ok(T + 'the numbers: 15 days, newest first, each with its group and its lines in words', nums[0] === 15 && (fr ? /10 déc.*Après le 5 déc.*Sommeil 5 h/ : /Dec 10.*After Dec 5.*Sleep 5 h/).test(nums[1]) && (fr ? /26 nov.*Avant le 1 déc/ : /Nov 26.*Before Dec 1/).test(nums[2]), JSON.stringify(nums));
+      ok(T + 'a day with nothing logged says so in the numbers', await page.evaluate(() => { const box = document.createElement('div'); box.innerHTML = dayList(['2026-01-01'], [TR.sleep]); return /nothing logged|rien de noté/.test(box.textContent); }));
+      ok(T + 'an open list stays open when the screen is drawn again', await page.evaluate(async () => { const d = document.querySelector('details.numsbox'); d.open = true; await new Promise(r => setTimeout(r, 30)); render(); return document.querySelector('details.numsbox').open; }));
+      await page.evaluate(() => { UI.nums = false; render(); });
       same(T + 'a group with unlogged days says so', await page.evaluate(() => [logged({ days: ['2026-10-01', '2026-12-09', '2026-12-10'] }), logged({ days: ['2026-12-09', '2026-12-10'] })]), fr ? ['2 jours notés sur 3', '2 jours'] : ['logged 2 of 3 days', '2 days']);
       await page.click('[data-act="cmpspan"][data-v="7"]');
       same(T + '7 days on each side, as far as there are days', (await G()).slice(0, 3).map(x => x.days.length), [7, 5, 5]);

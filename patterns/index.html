@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<!--
+    Patterns — the website page on v3ktor.org. The app is in app/; the pictures come from tools/patterns/pictures.js.
+    Copyright (C) 2026  Tobie David
+    SPDX-License-Identifier: AGPL-3.0-or-later — see LICENSE at https://github.com/tobiedavid/v3ktor.org
+-->
+<html lang="en" class="l-en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Patterns — do your body and your mind move together?</title>
+<meta name="description" content="Your v3ktor.org tools on one timeline: sleep, crashes, gut and reactions beside the mind's lines, side by side, overlapped, or split into groups you choose. It shows lines and names no cause. Free, private, bilingual.">
+<meta name="theme-color" content="#24527a">
+<link rel="icon" type="image/png" sizes="192x192" href="app/icons/icon-192.png">
+<link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
+<meta property="og:title" content="Patterns">
+<meta property="og:description" content="Free, private, bilingual. Your body's lines and your mind's lines on one timeline. Everything stays on your phone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://v3ktor.org/patterns/">
+<meta property="og:image" content="https://v3ktor.org/patterns/app/icons/icon-512.png">
+<link rel="canonical" href="https://v3ktor.org/patterns/">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#14202b;--muted:#55626f;--line:#d3dae1;--accent:#24527a;--brass:#a8791f;--chip:#e9eef2;--warn-soft:#fbe9e7;--warn:#a3341c}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;-webkit-text-size-adjust:100%}
+h1,h2,h3{line-height:1.12;margin:0 0 .45em;letter-spacing:-.015em}
+h1{font-size:clamp(2.1rem,7.5vw,3.3rem);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(1.5rem,5vw,2rem);font-weight:800;margin-bottom:.7em}
+h3{font-size:1.15rem;font-weight:750}
+p{margin:0 0 .9em}
+a{color:var(--accent);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+.l-en .fr,.l-fr .en{display:none!important}
+header.top{display:flex;align-items:center;gap:10px;padding:14px 0}
+header.top .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;text-decoration:none;color:var(--ink)}
+header.top img{width:34px;height:34px;border-radius:8px}
+header.top .sp{flex:1}
+header.top .home{display:inline-flex;align-items:center;min-height:44px;padding:0 4px;font-size:.9rem;color:var(--muted);text-decoration:none}
+@media (max-width:379px){header.top .home{display:none}}
+.lang{display:inline-flex;background:var(--chip);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;font:600 14px system-ui,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.hero{display:grid;gap:28px;align-items:center;padding:28px 0 36px}
+@media(min-width:820px){.hero{grid-template-columns:1.15fr .85fr}}
+.lead{font-size:1.2rem;color:#26333f}
+.eyebrow{font:700 .78rem system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font:700 1rem system-ui,sans-serif;border-radius:14px;padding:14px 20px;border:2px solid var(--ink);color:var(--ink);background:transparent}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.small{font-size:.9rem;color:var(--muted)}
+.phone{justify-self:center;width:min(300px,78vw);border-radius:34px;border:10px solid #14202b;box-shadow:0 30px 60px -30px rgba(0,0,0,.45);overflow:hidden;background:#fff;aspect-ratio:1/2}
+.phone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top}
+section{padding:44px 0;border-top:1px solid var(--line)}
+@media(min-width:820px){section{padding:58px 0}.hero{padding:44px 0 60px}}
+section>p,section>.small{max-width:46em}
+.grid{display:grid;gap:14px}
+@media(min-width:720px){.grid.g2{grid-template-columns:1fr 1fr}.grid.g3{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 20px -10px rgba(0,0,0,.15)}
+.card p:last-child{margin:0}
+.door{border-left:5px solid var(--accent)}
+.door.b{border-left-color:var(--brass)}.door.w{border-left-color:var(--warn)}.door.k{border-left-color:var(--ink)}
+.shots{display:flex;gap:16px;overflow-x:auto;padding:6px 2px 14px;scroll-snap-type:x mandatory}
+.shots figure{margin:0;flex:0 0 220px;scroll-snap-align:start}
+.shots img{width:220px;height:auto;border-radius:22px;border:6px solid #14202b;display:block;aspect-ratio:1/2;object-fit:cover;object-position:top;background:#fff}
+.shots figcaption{font-size:.88rem;color:var(--muted);margin-top:8px;text-align:center}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0}
+.steps li{counter-increment:s;position:relative;padding:0 0 12px 40px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-1px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;font:700 .9rem/28px system-ui;text-align:center}
+.how-list{padding-left:1.1em;margin:0}.how-list li{margin:0 0 .75em}
+.share{list-style:none;padding:0;margin:0}
+.share li{padding:9px 0;border-top:1px solid var(--line)}
+.share li:first-child{border-top:0}
+.share b{display:block}
+.share span.small{display:block}
+footer{padding:28px 0 50px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+kbd{font:600 .85em system-ui;background:var(--chip);border-radius:6px;padding:1px 6px}
+@media (prefers-color-scheme:dark){
+:root{--bg:#12171c;--card:#1b222a;--ink:#e6ebef;--muted:#a3afbb;--line:#2e3843;--accent:#8fc1e8;--brass:#d9a441;--chip:#222b34;--warn-soft:#3a1f1c;--warn:#ff8a70}
+.lead{color:var(--ink)}
+.lang button[aria-pressed="true"],.steps li::before{color:var(--bg)}
+.btn.primary{color:#0d1a26}
+.phone,.shots img{border-color:#3a4552}
+.card{box-shadow:none;border:1px solid var(--line)}
+}
+/* what this tool shows, and what it cannot see: the same block on every tool's page */
+.gauge{margin:26px 0 0;padding:14px 16px;border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:12px;background:var(--card);font-size:.95rem;line-height:1.5;max-width:44em}
+.gauge p{margin:0}.gauge p+p{margin-top:6px}
+.gauge .gk{font-size:.74rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin-bottom:8px}
+.gauge .gk a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="app/icons/icon-192.png" alt=""><span>Patterns</span></a>
+    <span class="sp"></span>
+    <a class="home" href="/">v3ktor.org</a>
+    <span class="lang" role="group" aria-label="Language / Langue"><button type="button" data-l="fr">FR</button><button type="button" data-l="en">EN</button></span>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow"><span class="en">Body and mind · free, private, bilingual</span><span class="fr">Le corps et l’esprit · gratuit, privé, bilingue</span></div>
+      <h1><span class="en">Do your body and your mind move together?</span><span class="fr">Votre corps et votre esprit bougent-ils ensemble?</span></h1>
+      <p class="lead"><span class="en">Patterns puts the lines from your other tools on one timeline: sleep, energy and crashes from The Patch, your gut and your reactions from the Food Trial Log and the Threshold Log, and your mind from the V3KTOR instrument and Sollum. Side by side, on top of each other, or split into groups you choose.</span><span class="fr">Patterns met les lignes de vos autres outils sur une même ligne du temps&nbsp;: le sommeil, l’énergie et les crashs de La Patch, votre ventre et vos réactions du Food Trial Log et du Threshold Log, et votre esprit de l’instrument V3KTOR et de Sollum. Côte à côte, les unes sur les autres, ou séparées en groupes que vous choisissez.</span></p>
+      <div class="cta">
+        <a class="btn primary" href="app/"><span class="en">Open Patterns</span><span class="fr">Ouvrir Patterns</span></a>
+        <a class="btn" href="#start"><span class="en">How to start</span><span class="fr">Comment commencer</span></a>
+      </div>
+      <p class="small"><span class="en">No account. Nothing leaves your phone. It shows the lines; it doesn’t say what caused what.</span><span class="fr">Pas de compte. Rien ne sort de votre téléphone. Il montre les lignes; il ne dit pas ce qui a causé quoi.</span></p>
+    </div>
+    <div class="phone"><img class="en" src="img/overlap-en.webp" alt="Patterns, Overlap: the instrument’s share of yes, sleep and caffeine on one chart over 28 days, each against its own usual, for made-up days" width="780" height="1560"><img class="fr" src="img/overlap-fr.webp" alt="Patterns, Superposées&nbsp;: la part de oui de l’instrument, le sommeil et la caféine sur un seul graphique pendant 28 jours, chacun par rapport à son habituel, pour des jours inventés" width="780" height="1560"></div>
+  </div>
+
+  <aside class="gauge">
+    <p class="gk"><a href="/"><span class="en">V3KTOR Project</span><span class="fr">Projet V3KTOR</span></a> · <span class="en">not a gauge: where the five gauges meet</span><span class="fr">pas une jauge&nbsp;: là où les cinq jauges se rejoignent</span></p>
+    <p><b><span class="en">What it shows:</span><span class="fr">Ce qu’il montre :</span></b> <span class="en">the lines your other tools share with it, on one timeline, each against your own usual.</span><span class="fr">les lignes que vos autres outils lui partagent, sur une même ligne du temps, chacune par rapport à votre habituel.</span></p>
+    <p><b><span class="en">What it can’t see:</span><span class="fr">Ce qu’il ne voit pas :</span></b> <span class="en">a tool you haven’t turned sharing on in, a day nothing was logged, and what a line means. It names no cause.</span><span class="fr">un outil où vous n’avez pas activé le partage, un jour où rien n’a été noté, et ce qu’une ligne veut dire. Il ne nomme aucune cause.</span></p>
+  </aside>
+
+  <section>
+    <h2><span class="en">Three ways to look</span><span class="fr">Trois façons de regarder</span></h2>
+    <div class="grid g2">
+      <ol class="steps">
+        <li><span class="en"><b>Side by side.</b> Every line in its own units, one under the other, each with a dashed line for your usual: the middle of all the days your tools hold. Zoom from 90 days to one day, hour by hour.</span><span class="fr"><b>Côte à côte.</b> Chaque ligne dans ses propres unités, l’une sous l’autre, chacune avec un pointillé pour votre habituel&nbsp;: le milieu de tous les jours que vos outils contiennent. Zoom de 90 jours à une seule journée, heure par heure.</span></li>
+        <li><span class="en"><b>Overlap.</b> Up to three lines on one chart, each as its distance from your own usual, so sleep and a share of yes can sit on the same scale. A button mixes up the body lines’ days: if the lines still rise together, the timing isn’t what makes them match.</span><span class="fr"><b>Superposées.</b> Jusqu’à trois lignes sur un seul graphique, chacune comme sa distance à votre habituel, pour que le sommeil et une part de oui partagent la même échelle. Un bouton mélange les jours des lignes du corps&nbsp;: si les lignes montent encore ensemble, ce n’est pas le moment qui les fait coïncider.</span></li>
+        <li><span class="en"><b>Compare.</b> You pick two or three groups of days: before, during and after a change; short nights against the others; the day after a crash against the rest. The same lines are drawn for each group, over time and group by group, with how many days each one holds.</span><span class="fr"><b>Comparer.</b> Vous choisissez deux ou trois groupes de jours&nbsp;: avant, pendant et après un changement; les nuits courtes contre les autres; le lendemain d’un crash contre le reste. Les mêmes lignes sont tracées pour chaque groupe, dans le temps et groupe par groupe, avec le nombre de jours de chacun.</span></li>
+      </ol>
+      <div class="shots">
+        <figure><img class="en" src="img/side-en.webp" alt="Side by side: the instrument, Sollum, sleep, energy and caffeine over 28 days, each with its usual, for made-up days" loading="lazy" width="780" height="1560"><img class="fr" src="img/side-fr.webp" alt="Côte à côte&nbsp;: l’instrument, Sollum, le sommeil, l’énergie et la caféine sur 28 jours, chacun avec son habituel, pour des jours inventés" loading="lazy" width="780" height="1560"><figcaption><span class="en">Side by side (made-up days)</span><span class="fr">Côte à côte (jours inventés)</span></figcaption></figure>
+        <figure><img class="en" src="img/compare-en.webp" alt="Compare, over time: before, during and after a change, shaded in three colours under three lines, for made-up days" loading="lazy" width="780" height="1560"><img class="fr" src="img/compare-fr.webp" alt="Comparer, dans le temps&nbsp;: avant, pendant et après un changement, ombrés en trois couleurs sous trois lignes, pour des jours inventés" loading="lazy" width="780" height="1560"><figcaption><span class="en">Compare (made-up days)</span><span class="fr">Comparer (jours inventés)</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="en">The bench</span><span class="fr">L’établi</span></h2>
+    <div class="grid g2">
+      <div>
+        <p><span class="en">Testing a change? Mark it on the bench, in your own words: “no caffeine after noon”, “histamine out”. It shows as a band on every line, and Compare can set before, during and after side by side. When it ends, one tap says so.</span><span class="fr">Vous testez un changement? Marquez-le sur l’établi, dans vos propres mots&nbsp;: «&nbsp;pas de caféine après midi&nbsp;», «&nbsp;histamine retirée&nbsp;». Il paraît comme une bande sur chaque ligne, et Comparer peut mettre l’avant, le pendant et l’après côte à côte. Quand il se termine, une touche suffit à le dire.</span></p>
+        <p><span class="en">What you noticed along the way goes under it as “What I saw”, dated and kept as you wrote it. Nothing rewrites it into a result.</span><span class="fr">Ce que vous avez remarqué en chemin va dessous, sous «&nbsp;Ce que j’ai vu&nbsp;», daté et gardé tel que vous l’avez écrit. Rien ne le transforme en résultat.</span></p>
+        <p class="small"><span class="en">Before a change is marked, the bench shows a few facts about safety: a food that caused signs of allergy isn’t put back at home, prescribed medication isn’t changed because of a chart, and heavy drinking isn’t stopped all at once without a doctor.</span><span class="fr">Avant qu’un changement soit marqué, l’établi montre quelques faits de sécurité&nbsp;: un aliment qui a donné des signes d’allergie ne se réintroduit pas à la maison, un médicament prescrit ne se change pas à cause d’un graphique, et une forte consommation d’alcool ne s’arrête pas d’un coup sans médecin.</span></p>
+      </div>
+      <div class="shots">
+        <figure><img class="en" src="img/bench-en.webp" alt="The bench: Histamine out, from Nov 20 to Dec 4, with a note under What I saw, for made-up days" loading="lazy" width="780" height="1560"><img class="fr" src="img/bench-fr.webp" alt="L’établi&nbsp;: Histamine retirée, du 20 novembre au 4 décembre, avec une note sous Ce que j’ai vu, pour des jours inventés" loading="lazy" width="780" height="1560"><figcaption><span class="en">The bench (made-up days)</span><span class="fr">L’établi (jours inventés)</span></figcaption></figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="en">What it won’t do, and why</span><span class="fr">Ce qu’il ne fait pas, et pourquoi</span></h2>
+    <div class="grid g2">
+      <div class="card door">
+        <h3><span class="en">It shows; you judge</span><span class="fr">Il montre; vous jugez</span></h3>
+        <ul class="how-list">
+          <li><span class="en">No cause, no suspect, no score, and no word on how strong a match is. If your mind line and your body line move together, the chart shows that, and what it means is yours to work out.</span><span class="fr">Aucune cause, aucun suspect, aucune note, et aucun mot sur la force d’une correspondance. Si votre ligne de l’esprit et votre ligne du corps bougent ensemble, le graphique le montre, et ce que cela veut dire, c’est à vous de le trouver.</span></li>
+          <li><span class="en">Each tool judges its own things, with its own rule. The Threshold Log’s “Suspect” comes from a fixed rule tested against chance. Patterns doesn’t repeat it or judge again.</span><span class="fr">Chaque outil juge ses propres choses, avec sa propre règle. Le «&nbsp;Suspect&nbsp;» du Threshold Log vient d’une règle fixe, testée contre le hasard. Patterns ne le répète pas et ne juge pas à nouveau.</span></li>
+        </ul>
+      </div>
+      <div class="card door b">
+        <h3><span class="en">What the lines can’t tell apart</span><span class="fr">Ce que les lignes ne distinguent pas</span></h3>
+        <ul class="how-list">
+          <li><span class="en">Two lines can move together because of a third thing: a heavy shift brings short sleep and caffeine at once. A before and after moves with everything else that changed in those weeks.</span><span class="fr">Deux lignes peuvent bouger ensemble à cause d’une troisième chose&nbsp;: un gros quart amène à la fois peu de sommeil et de la caféine. Un avant et après bouge avec tout ce qui a changé ces semaines-là.</span></li>
+          <li><span class="en">A day with nothing logged stays a gap, drawn dotted. It isn’t counted as a good day or a bad one. A group with unlogged days says how many of its days were logged.</span><span class="fr">Un jour sans rien de noté reste un trou, tracé en pointillé. Il ne compte ni comme un bon jour ni comme un mauvais. Un groupe avec des jours non notés dit combien de ses jours l’ont été.</span></li>
+          <li><span class="en">A few days can show a shape worth following. Small groups are drawn with their count, and no warning: you decide whether to keep going.</span><span class="fr">Quelques jours peuvent montrer une forme qui vaut la peine d’être suivie. Les petits groupes sont tracés avec leur nombre de jours, sans avertissement&nbsp;: c’est vous qui décidez de continuer.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="start">
+    <h2><span class="en">How to start</span><span class="fr">Comment commencer</span></h2>
+    <div class="grid g2">
+      <ol class="steps">
+        <li><span class="en"><b>Use the tools first.</b> To see body and mind side by side, two are enough: <a href="/patch/">The Patch</a> for the body’s day and the <a href="/v3ktor/">V3KTOR instrument</a> for the mind, a few minutes a day each. Add another tool when you have a question it answers.</span><span class="fr"><b>Utilisez d’abord les outils.</b> Pour voir le corps et l’esprit côte à côte, deux suffisent&nbsp;: <a href="/patch/">La Patch</a> pour la journée du corps et l’<a href="/v3ktor/">instrument V3KTOR</a> pour l’esprit, quelques minutes par jour chacun. Ajoutez un autre outil quand vous avez une question à laquelle il répond.</span></li>
+        <li><span class="en"><b>Turn sharing on in each one.</b> It’s off until you do, and it stays on your phone. Turning it on late loses nothing: each tool rebuilds its summary from what you already logged.</span><span class="fr"><b>Activez le partage dans chacun.</b> Il est désactivé tant que vous ne l’activez pas, et il reste sur votre téléphone. L’activer tard ne fait rien perdre&nbsp;: chaque outil refait son résumé à partir de ce que vous avez déjà noté.</span></li>
+        <li><span class="en"><b>Open Patterns on the same phone, in the same browser.</b> To see it before you have days of your own, it can show made-up example days.</span><span class="fr"><b>Ouvrez Patterns sur le même téléphone, dans le même navigateur.</b> Pour le voir avant d’avoir vos propres jours, il peut montrer des jours d’exemple inventés.</span></li>
+      </ol>
+      <div class="card">
+        <h3><span class="en">Where sharing is, in each tool</span><span class="fr">Où se trouve le partage, dans chaque outil</span></h3>
+        <ul class="share">
+          <li><b><span class="en">The Patch</span><span class="fr">La Patch</span></b><span class="small"><span class="en">Menu → Share my days on this phone</span><span class="fr">Menu → Partager mes journées sur ce téléphone</span></span></li>
+          <li><b><span class="en">V3KTOR instrument</span><span class="fr">Instrument V3KTOR</span></b><span class="small"><span class="en">Settings → Share my sessions on this phone</span><span class="fr">Réglages → Partager mes sessions sur ce téléphone</span></span></li>
+          <li><b>Sollum</b><span class="small"><span class="en">Settings → Share my sessions on this phone</span><span class="fr">Réglages → Partager mes sessions sur ce téléphone</span></span></li>
+          <li><b>Food Trial Log</b><span class="small"><span class="en">Menu → Share my days on this phone</span><span class="fr">Menu → Partager mes journées sur ce téléphone</span></span></li>
+          <li><b>Threshold Log</b><span class="small"><span class="en">Menu → Share my days on this phone</span><span class="fr">Menu → Partager mes journées sur ce téléphone</span></span></li>
+        </ul>
+        <p class="small" style="margin-top:10px"><span class="en">The instrument never shares a word or an answer, and Sollum never names the habit you watch.</span><span class="fr">L’instrument ne partage jamais un mot ni une réponse, et Sollum ne nomme jamais l’habitude que vous surveillez.</span></p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="en">Your data</span><span class="fr">Vos données</span></h2>
+    <p><span class="en">Patterns reads the summaries your other tools keep in this browser, and changes none of them. What it keeps of its own (your dated events, the changes on the bench and what you saw) stays in this browser too. Nothing is sent anywhere, and there is no account. Clearing the browser’s data erases it.</span><span class="fr">Patterns lit les résumés que vos autres outils gardent dans ce navigateur, et n’en change aucun. Ce qu’il garde lui-même (vos événements datés, les changements sur l’établi et ce que vous avez vu) reste aussi dans ce navigateur. Rien n’est envoyé nulle part, et il n’y a pas de compte. Effacer les données du navigateur l’efface.</span></p>
+    <p class="small"><span class="en">Why it was built this way, and the question behind the whole project: <a href="/how-and-why/">How it works, and why it exists</a>.</span><span class="fr">Pourquoi il a été fait ainsi, et la question derrière tout le projet&nbsp;: <a href="/how-and-why/">Comment ça marche, et pourquoi ça existe</a>.</span></p>
+  </section>
+
+  <section id="install">
+    <h2><span class="en">Put it on your phone</span><span class="fr">Le mettre sur votre téléphone</span></h2>
+    <p><span class="en">It installs from the browser, with no app store. It gets its own icon, opens full screen and works offline. Install it from the same browser as your other tools, so it can read what they share.</span><span class="fr">Il s’installe à partir du navigateur, sans magasin d’applis. Il a sa propre icône, s’ouvre en plein écran et fonctionne hors ligne. Installez-le à partir du même navigateur que vos autres outils, pour qu’il puisse lire ce qu’ils partagent.</span></p>
+    <div class="grid g2">
+      <div class="card">
+        <h3>Android (Chrome)</h3>
+        <ol class="steps">
+          <li><span class="en">Tap <a href="app/">Open Patterns</a>.</span><span class="fr">Appuyez sur <a href="app/">Ouvrir Patterns</a>.</span></li>
+          <li><span class="en">Open Chrome’s menu <kbd>⋮</kbd> and choose <b>Install app</b> or <b>Add to Home screen</b>.</span><span class="fr">Ouvrez le menu de Chrome <kbd>⋮</kbd> et choisissez <b>Installer l’application</b> ou <b>Ajouter à l’écran d’accueil</b>.</span></li>
+          <li><span class="en">Open it from the new icon from now on.</span><span class="fr">Ouvrez-le avec la nouvelle icône à partir de maintenant.</span></li>
+        </ol>
+      </div>
+      <div class="card">
+        <h3>iPhone (Safari)</h3>
+        <ol class="steps">
+          <li><span class="en">Tap <a href="app/">Open Patterns</a>.</span><span class="fr">Appuyez sur <a href="app/">Ouvrir Patterns</a>.</span></li>
+          <li><span class="en">Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.</span><span class="fr">Appuyez sur le bouton <b>Partager</b>, puis sur <b>Sur l’écran d’accueil</b>.</span></li>
+          <li><span class="en">Open it from the new icon from now on.</span><span class="fr">Ouvrez-le avec la nouvelle icône à partir de maintenant.</span></li>
+        </ol>
+      </div>
+    </div>
+    <p class="small" style="margin-top:14px"><span class="en">English and French are in one copy: the language button in the app switches it, and your days stay the same.</span><span class="fr">L’anglais et le français sont dans une seule copie&nbsp;: le bouton de langue de l’appli change la langue, et vos journées restent les mêmes.</span></p>
+  </section>
+</div>
+<footer><div class="wrap"><span class="en">Patterns · free, no ads, no account · made by Tobie and Claude. Free software under the <a href="https://github.com/tobiedavid/v3ktor.org/blob/main/LICENSE">GNU AGPL-3.0-or-later</a>. Part of the <a href="/">V3KTOR™ Project</a>. Questions, or something that looks wrong: <a href="mailto:hello@v3ktor.app">hello@v3ktor.app</a>.</span><span class="fr">Patterns · gratuit, sans pub, sans compte · fait par Tobie et Claude. Logiciel libre sous licence <a href="https://github.com/tobiedavid/v3ktor.org/blob/main/LICENSE">GNU AGPL-3.0 ou ultérieure</a>. Fait partie du <a href="/">projet V3KTOR™</a>. Une question, ou quelque chose qui semble faux&nbsp;: <a href="mailto:hello@v3ktor.app">hello@v3ktor.app</a>.</span></div></footer>
+<script>
+(function(){
+  /* one language for the whole site, kept under one key ('v3ktor-lang'): the last one chosen on any page; before that, the phone's */
+  var site=null; try{ site=localStorage.getItem('v3ktor-lang'); }catch(e){}
+  var ok=function(l){ return l==='fr'||l==='en'; };
+  var lang=ok(site)?site:((navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en');
+  function set(l){ document.documentElement.className='l-'+l; document.documentElement.lang=l==='fr'?'fr-CA':'en-CA';
+    document.title=l==='fr'?'Patterns — votre corps et votre esprit bougent-ils ensemble?':'Patterns — do your body and your mind move together?';
+    document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.l===l)); });
+  }
+  /* a language picked here is a choice for the whole site */
+  document.querySelectorAll('.lang button').forEach(function(b){ b.onclick=function(){ set(b.dataset.l); try{ localStorage.setItem('v3ktor-lang',b.dataset.l); }catch(e){} }; });
+  set(lang);
+})();
+</script>
+</body>
+</html>
