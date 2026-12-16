@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<!--
+    Patterns — a bilingual (EN/FR) web app that reads what the other v3ktor.org tools share on the same phone
+    and lays them side by side, each against the person's own usual. It changes none of them.
+    Copyright (C) 2026  Tobie David
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU Affero General Public License as published
+    by the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU Affero General Public License for more details.
+
+    You should have received a copy of the GNU Affero General Public License
+    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+
+    SPDX-License-Identifier: AGPL-3.0-or-later
+    Source code: https://github.com/tobiedavid/v3ktor.org
+
+    Additional terms under section 7 of the GNU AGPL, for this file and every
+    copy or changed version of it:
+      (b) Keep this attribution, word for word, in the About screen (the
+          Appropriate Legal Notices) of every copy and changed version, in
+          English, French or both:
+            "Made by Tobie and Claude. Free version at v3ktor.org/patterns."
+            "Fait par Tobie et Claude. Version gratuite sur v3ktor.org/patterns."
+      (c) Don't present a changed version as the original Patterns.
+          A changed version must also show, right next to the attribution
+          above, who changed it and when, in English, French or both:
+            "Changed by [name] on [date]. Not checked by the original authors."
+            "Modifié par [nom] le [date]. Non vérifié par les auteurs d’origine."
+    In plain words: you can sell a copy, but the app has to say where the free
+    version is, and a changed copy has to say who changed it.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f6f8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Patterns</title>
+<meta name="description" content="Patterns: your v3ktor.org tools side by side on one timeline, each against your own usual. Free, private, bilingual. Everything stays on your phone.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--ink:#14202b;--mute:#55626f;--line:#d3dae1;--blue:#24527a;--brass:#a8791f;--brass-ink:#7a5a14;--soft:#e9eef2;--warn:#a3341c;--r:14px}
+@media (prefers-color-scheme:dark){:root{--bg:#12171c;--card:#1b222a;--ink:#e6ebef;--mute:#a3afbb;--line:#2e3843;--blue:#8fc1e8;--brass:#d9a441;--brass-ink:#e2b65f;--soft:#222b34;--warn:#ff8a70}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
+#app{max-width:640px;margin:0 auto;padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+h1{font-size:2rem;margin:18px 0 4px;line-height:1.15}h2{font-size:1.15rem;margin:0 0 6px}h3{font-size:1rem;margin:0 0 4px}
+p{margin:0 0 8px}.small{font-size:.875rem}.muted{color:var(--mute)}
+a{color:var(--blue)}
+.top{position:sticky;top:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:6px;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px;padding:calc(4px + env(safe-area-inset-top)) 8px 4px}
+.top .ttl{font-weight:800}
+.top button{border:0;background:transparent;color:var(--ink);font:inherit;font-weight:700;padding:8px 10px;border-radius:10px;min-height:44px;min-width:44px;cursor:pointer}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.top .lang button{font-size:.85rem;color:var(--mute);padding:6px 12px;border-radius:0}
+.top .lang button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:12px 0}
+.band{background:var(--brass);color:#fff;border-radius:var(--r);padding:10px 14px;margin:12px 0;font-weight:600;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.band button{background:#fff;color:var(--ink);border:0;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;min-height:40px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;min-height:44px;cursor:pointer;margin:4px 6px 4px 0}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.warn{color:var(--warn)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:4px 0 10px}
+.seg button{flex:1;border:0;background:var(--card);color:var(--ink);font:inherit;font-size:.875rem;font-weight:600;min-height:40px;cursor:pointer;padding:0 4px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.cov{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:.9rem}
+.cov .n{text-align:right;color:var(--mute);white-space:nowrap}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem;margin:4px 0}
+.nav button{width:44px;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:1.1rem;cursor:pointer}
+.nav button:disabled{opacity:.35;cursor:default}
+.trk{margin:8px 0 2px}.trk .lab{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;color:var(--mute)}
+.trk .lab b{color:var(--ink);font-weight:600}
+.trk svg{display:block;width:100%;height:auto;cursor:pointer}
+.grp{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:999px;padding:0 12px;min-height:38px;font:inherit;font-size:.82rem;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--card);border-color:var(--ink)}
+.chip i{display:inline-block;width:14px;height:3px;border-radius:2px}
+.leg{display:flex;flex-direction:column;gap:4px;font-size:.82rem;margin:6px 0}
+.leg div{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.leg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px}
+.msg{color:var(--brass-ink);font-size:.85rem}
+.hours{font-size:.85rem}.hours li{margin:2px 0}
+.ev{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0;font-size:.9rem}
+details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:.9rem;font-weight:600}
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none}.sheetbg.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto;z-index:21;display:none}
+.sheet.on{display:block}
+.sheet label{display:block;font-size:.9rem;margin:10px 0 4px;font-weight:600}
+.sheet input,.sheet select{width:100%;font:inherit;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+.radio{display:flex;flex-wrap:wrap;gap:6px}
+.raw{width:100%;min-height:160px;font:12px/1.4 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--bg);color:var(--ink)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="sheetbg" id="sheetbg"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true"></div>
+<script>
+'use strict';
+const VER='0.1.0', KEY='v3k.patterns.v1', H=36e5, DAYMS=864e5, MAXLINES=3;
+const COL={v3k:'#24527a',sol:'#a8791f',sleep:'#14202b',energy:'#2f7d62',caf:'#b4542d',drinks:'#6b4fa0',sugar:'#c2417a',load:'#55626f',kcal:'#7a6a2f',thrphys:'#8a3b12',thrpsy:'#3b5f8a'};
+/* the Threshold Log's names and units for what it totals, copied from its app (tests/patterns/read.test.js checks they match) */
+const CNAME={"fat":["Fat","Gras","g"],"cplx":["Complex carbs","Glucides complexes","g"],"sug":["Sugars","Sucres","g"],"lact":["Lactose","Lactose","g"],"fib":["Fibre","Fibres","g"],"hist":["Histamine, estimated","Histamine, estimée","mg"],"alc":["Alcohol","Alcool","g"],"caf":["Caffeine","Caféine","mg"],"theo":["Theobromine","Théobromine","mg"],"nit":["Nitrate, estimated","Nitrate, estimé","mg"],"tyr":["Tyramine, estimated","Tyramine, estimée","mg"],"ox":["Oxalates","Oxalates","mg"],"ga":["Glycoalkaloids","Glycoalcaloïdes","p"],"cap":["Capsaicin","Capsaïcine","p"],"fru":["Fructans","Fructanes","p"],"gos":["Galacto-oligosaccharides","Galacto-oligosaccharides","p"],"sorb":["Sorbitol","Sorbitol","g"],"mann":["Mannitol","Mannitol","g"],"fruc":["Excess fructose","Fructose en excès","g"],"sulph":["Sulphites","Sulfites","p"],"nitr":["Nitrites, added","Nitrites ajoutés","p"],"swt":["Sweeteners","Édulcorants","p"],"flav":["Flavourings","Arômes","p"],"cmc":["Cellulose gum (CMC)","Gomme de cellulose (CMC)","p"],"psb":["Polysorbate 80","Polysorbate 80","p"],"carr":["Carrageenan","Carraghénane","p"],"emul":["Other gums or emulsifiers","Autres gommes ou émulsifiants","p"],"glu":["Gluten","Gluten","p"],"pur":["Purines","Purines","mg"],"sat":["Saturated fat","Gras saturés","g"],"mono":["Monounsaturated fat","Gras monoinsaturés","g"],"poly":["Polyunsaturated fat","Gras polyinsaturés","g"],"frs":["Fructose","Fructose","g"],"gluc":["Glucose","Glucose","g"],"sucr":["Sucrose","Saccharose","g"],"malt":["Maltose","Maltose","g"],"gal":["Galactose","Galactose","g"],"na":["Sodium","Sodium","mg"],"se":["Selenium","Sélénium","µg"]};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function firstLang(){let fp=null;try{fp=localStorage.getItem('v3ktor-lang')}catch(e){}return (fp==='fr'||fp==='en')?fp:((navigator.language||'').toLowerCase().startsWith('fr')?'fr':'en')}
+const EVK=['ill','med','vax','other'];
+function okEv(e){return e&&typeof e.id==='string'&&EVK.includes(e.kind)&&/^\d{4}-\d{2}-\d{2}$/.test(e.from)&&(e.to==null||(/^\d{4}-\d{2}-\d{2}$/.test(e.to)&&e.to>=e.from))&&(e.note==null||typeof e.note==='string')}
+function load(){let o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){o={}}
+  const on=Array.isArray(o.on)?o.on.filter(x=>typeof x==='string').slice(0,MAXLINES):['v3k','sleep','caf'];
+  return {lang:(o.lang==='fr'||o.lang==='en')?o.lang:firstLang(),events:Array.isArray(o.events)?o.events.filter(okEv):[],on,
+    flip:(o.flip&&typeof o.flip==='object'&&!Array.isArray(o.flip))?Object.fromEntries(Object.entries(o.flip).filter(([k,v])=>v===true)):{},
+    mode:o.mode==='overlap'?'overlap':'side',zoom:[90,28,7,1].includes(o.zoom)?o.zoom:28,example:o.example===true}}
+let S=load();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const L=(en,fr)=>S.lang==='fr'?fr:en, P=a=>Array.isArray(a)?(S.lang==='fr'?a[1]:a[0]):a;
+let UI={end:null,day:null,shuf:false,msg:'',raw:false};
+
+/* ---------- reading what the tools share on this phone ---------- */
+const SOURCES=[
+ {id:'v3ktor',name:['V3KTOR instrument','Instrument V3KTOR'],keys:['v3k.slot.v3ktor.v1','v3k.slot.v3ktor.fr.v1'],how:['Settings → SHARE MY SESSIONS ON THIS PHONE','Réglages → PARTAGER MES SESSIONS SUR CE TÉLÉPHONE']},
+ {id:'sollum',name:['Sollum','Sollum'],keys:['v3k.slot.sollum.v1'],how:['Settings → Share my sessions on this phone','Réglages → Partager mes sessions sur ce téléphone']},
+ {id:'patch',name:['The Patch','La Patch'],keys:['v3k.days.v1'],how:['Menu → Share my days on this phone','Menu → Partager mes journées sur ce téléphone']},
+ {id:'gut',name:['Food Trial Log','Food Trial Log'],keys:['v3k.slot.gut.v1','v3k.slot.gut.fr.v1'],how:['Menu → Share my days on this phone','Menu → Partager mes journées sur ce téléphone']},
+ {id:'threshold',name:['Threshold Log','Threshold Log'],keys:['v3k.slot.threshold.v1'],how:['Menu → Share my days on this phone','Menu → Partager mes journées sur ce téléphone']}];
+function readJSON(k){try{const s=localStorage.getItem(k);return s?JSON.parse(s):null}catch(e){return null}}
+const isDay=k=>/^\d{4}-\d{2}-\d{2}$/.test(k);
+/* the raw summaries: both language copies of a tool are read and merged, the newer one winning a day or a session they both hold */
+function readShared(){
+  const R={v3ktor:null,sollum:null,patch:null,gut:null,threshold:null};
+  const vs=new Map(); for(const k of SOURCES[0].keys){const o=readJSON(k); if(o&&Array.isArray(o.sessions)) for(const s of o.sessions) if(s&&typeof s.t==='number') vs.set(s.t,s);}
+  if(vs.size) R.v3ktor={sessions:[...vs.values()].sort((a,b)=>a.t-b.t)};
+  const so=readJSON(SOURCES[1].keys[0]); if(so&&Array.isArray(so.sessions)) R.sollum={sessions:so.sessions.filter(s=>s&&typeof s.t==='number'),incidents:Array.isArray(so.incidents)?so.incidents:[],roll:so.roll};
+  const T=readJSON('v3k.days.v1'); if(T&&typeof T==='object'){const days={}; for(const k in T) if(isDay(k)&&T[k]&&T[k].patch&&typeof T[k].patch==='object') days[k]=T[k].patch; if(Object.keys(days).length) R.patch={days};}
+  for(const id of ['gut','threshold']){const src=SOURCES.find(s=>s.id===id), days={}; let roll=null, t=0;
+    for(const k of src.keys){const o=readJSON(k); if(!o||!o.days||typeof o.days!=='object') continue; const newer=(o.t||0)>=t;
+      for(const d in o.days) if(isDay(d)&&o.days[d]&&(newer||!days[d])) days[d]=o.days[d]; if(newer){t=o.t||0; if(typeof o.roll==='number') roll=o.roll;}}
+    if(Object.keys(days).length) R[id]={days,roll};}
+  return R;}
+/* one rule for what a day is: The Patch's day-start hour (the latest day that carries it), else the logs', else 4 a.m. */
+function benchRoll(R){
+  if(R.patch){let last='',r=null; for(const k in R.patch.days){const x=R.patch.days[k].roll; if(typeof x==='number'&&Math.abs(x)<12&&k>last){last=k;r=x}} if(r!=null) return r;}
+  for(const id of ['threshold','gut']) if(R[id]&&typeof R[id].roll==='number'&&Math.abs(R[id].roll)<12) return R[id].roll;
+  return 4;}
+const pad=n=>String(n).padStart(2,'0');
+const fmtD=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+function dayOf(t,roll){return fmtD(new Date(t-roll*H))}
+function keyAdd(k,n){const [y,m,d]=k.split('-').map(Number);return fmtD(new Date(y,m-1,d+n,12))}
+function dayStart(k,roll){const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d,0,0,0).getTime()+roll*H}
+
+/* ---------- the day table: one row per day, what each tool says about it ---------- */
+let MODEL=null;
+function model(){ if(MODEL) return MODEL;
+  const R=S.example?exampleShared():readShared(), roll=benchRoll(R), days={};
+  const D=k=>days[k]||(days[k]={});
+  if(R.v3ktor) for(const s of R.v3ktor.sessions){ if(!(s.n>=10)) continue; const d=D(dayOf(s.t,roll)); const v=d.v3k||(d.v3k={yes:0,no:0,n:0,exp:0,expN:0,t:[]});
+    v.yes+=s.yes||0; v.no+=s.no||0; v.n+=s.n; v.t.push([s.t,s.yes,s.n]); if(s.expect&&s.expect.exp!=null&&s.expect.n){v.exp+=s.expect.exp; v.expN+=s.expect.n;} }
+  if(R.sollum){ for(const s of R.sollum.sessions){ const d=D(dayOf(s.t,roll)); const v=d.sol||(d.sol={p:0,n:0,t:[]}); if(s.pull&&s.pull.n){v.p+=s.pull.p; v.n+=s.pull.n;} v.t.push(s.t); }
+    for(const x of R.sollum.incidents) if(x&&isDay(x.date)){ const d=D(x.date); (d.inc||(d.inc=[])).push(x); } }
+  if(R.patch) for(const k in R.patch.days) D(k).patch=R.patch.days[k];
+  if(R.gut) for(const k in R.gut.days) D(k).gut=R.gut.days[k];
+  if(R.threshold) for(const k in R.threshold.days) D(k).thr=R.threshold.days[k];
+  const found={}; for(const s of SOURCES) found[s.id]=!!R[s.id];
+  const keys=Object.keys(days).sort();
+  MODEL={R,roll,days,keys,found,last:keys.length?keys[keys.length-1]:null};
+  return MODEL;}
+function invalidate(){MODEL=null}
+
+/* ---------- the tracks ---------- */
+const num=x=>typeof x==='number'&&isFinite(x)?x:null;
+const LOADV={light:0,usual:1,heavy:2};
+const TRACKS=[
+ {id:'v3k',src:'v3ktor',g:'mind',kind:'line',t:['V3KTOR: share of yes','V3KTOR : part de oui'],u:'%',val:d=>d.v3k&&(d.v3k.yes+d.v3k.no)?100*d.v3k.yes/(d.v3k.yes+d.v3k.no):null,ref:d=>d.v3k&&d.v3k.expN?100*d.v3k.exp/d.v3k.expN:null},
+ {id:'sol',src:'sollum',g:'mind',kind:'line',t:['Sollum: duels to the pull side','Sollum : duels du côté qui tire'],u:'%',val:d=>d.sol&&d.sol.n?100*d.sol.p/d.sol.n:null},
+ {id:'inc',src:'sollum',g:'mind',kind:'mark',t:['Sollum: incidents','Sollum : incidents'],val:d=>d.inc&&d.inc.length?1:(d.sol?0:null)},
+ {id:'sleep',src:'patch',g:'body',kind:'line',t:['Sleep','Sommeil'],u:'h',val:d=>d.patch?num(d.patch.sleep):null},
+ {id:'energy',src:'patch',g:'body',kind:'line',t:['Energy (1 to 5)','Énergie (1 à 5)'],u:'',val:d=>d.patch?num(d.patch.energy):null},
+ {id:'caf',src:'patch',g:'body',kind:'line',t:['Caffeine','Caféine'],u:'mg',val:d=>d.patch&&d.patch.caffeine?num(d.patch.caffeine.mg):null},
+ {id:'drinks',src:'patch',g:'body',kind:'line',t:['Drinks','Verres d’alcool'],u:'',val:d=>d.patch&&d.patch.alcohol?num(d.patch.alcohol.drinks):null},
+ {id:'sugar',src:'patch',g:'body',kind:'line',t:['Sugar, servings','Sucre, portions'],u:'',val:d=>d.patch&&d.patch.sugar?num(d.patch.sugar.servings):null},
+ {id:'load',src:'patch',g:'body',kind:'line',t:['How heavy the day was','Journée lourde'],u:'',val:d=>d.patch&&d.patch.load in LOADV?LOADV[d.patch.load]:null},
+ {id:'kcal',src:'patch',g:'body',kind:'line',t:['Calories','Calories'],u:'kcal',val:d=>d.patch&&d.patch.meals?num(d.patch.meals.kcal):null},
+ {id:'crash',src:'patch',g:'body',kind:'mark',t:['Crashes','Crashs'],val:d=>d.patch?(d.patch.crash?1:0):null},
+ {id:'gutbad',src:'gut',g:'gut',kind:'mark',t:['Food Trial Log: bad days','Food Trial Log : mauvaises journées'],val:d=>d.gut?(d.gut.v==='bad'?1:(d.gut.v==='calm'?0:null)):null},
+ {id:'thrphys',src:'threshold',g:'gut',kind:'line',t:['Threshold Log: physical effects','Threshold Log : effets physiques'],u:'',val:d=>d.thr&&Array.isArray(d.thr.fx)?d.thr.fx.filter(f=>f[1]==='phys').length:null},
+ {id:'thrpsy',src:'threshold',g:'gut',kind:'line',t:['Threshold Log: psychological effects','Threshold Log : effets psychologiques'],u:'',val:d=>d.thr&&Array.isArray(d.thr.fx)?d.thr.fx.filter(f=>f[1]==='psy').length:null}
+].concat(Object.keys(CNAME).map(k=>({id:'c:'+k,src:'threshold',g:'comp',kind:'line',t:[CNAME[k][0],CNAME[k][1]],u:CNAME[k][2]==='p'?['portions','portions']:CNAME[k][2],
+   val:d=>d.thr&&d.thr.am&&typeof d.thr.am==='object'?(num(d.thr.am[k])||0):null})));
+const TR=Object.fromEntries(TRACKS.map(t=>[t.id,t]));
+const GRP={mind:['Mind','L’esprit'],body:['Body · The Patch','Le corps · La Patch'],gut:['Gut and effects','L’intestin et les effets'],comp:['Compounds, estimated · Threshold Log','Composés, estimés · Threshold Log']};
+function colOf(id){return COL[id]||'#2f7d62'}
+function unitOf(t){return P(t.u)||''}
+function withUnit(x,t){const u=unitOf(t); return fmtN(x)+(u?(u==='%'&&S.lang==='en'?'':(u==='%'?'\u00a0':' '))+u:'');}
+
+/* the window on screen: its last day and how many days */
+function windowKeys(){const M=model(), n=S.zoom===1?1:S.zoom, end=UI.end||M.last||fmtD(new Date(Date.now()-M.roll*H)); const ks=[]; for(let i=n-1;i>=0;i--) ks.push(keyAdd(end,-i)); return ks;}
+function values(t,ks){const M=model(); return ks.map(k=>M.days[k]?t.val(M.days[k]):null);}
+function covered(t,ks){return values(t,ks).filter(v=>v!=null).length;}
+const median=a=>{const s=a.slice().sort((x,y)=>x-y),m=s.length>>1;return s.length?(s.length%2?s[m]:(s[m-1]+s[m])/2):null};
+/* the person's own usual for a track: the median of every day the tools hold, and the typical distance from it */
+function usual(t){const M=model(), v=M.keys.map(k=>t.val(M.days[k])).filter(x=>x!=null); if(v.length<3) return null; const m=median(v), mad=median(v.map(x=>Math.abs(x-m)));
+  let sc=mad*1.4826; if(!(sc>0)){const mean=v.reduce((a,b)=>a+b,0)/v.length, sd=Math.sqrt(v.reduce((a,b)=>a+(b-mean)*(b-mean),0)/v.length); sc=sd>0?sd:1;}
+  return {m,sc,n:v.length};}
+
+/* ---------- drawing ---------- */
+const W=340;
+function xOf(i,n){return n<=1?W/2:8+i*(W-16)/(n-1)}
+function fmtDay(k,long){const [y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-1,d,12);return dt.toLocaleDateString(S.lang==='fr'?'fr-CA':'en-CA',long?{weekday:'short',month:'short',day:'numeric'}:{month:'short',day:'numeric'})}
+function evBands(ks,h){let s='';const n=ks.length; for(const e of shownEvents()){const a=ks.indexOf(e.from<=ks[0]?ks[0]:e.from), to=e.to||e.from, b=ks.indexOf(to>=ks[n-1]?ks[n-1]:to); if(a<0||b<0||e.from>ks[n-1]||to<ks[0]) continue;
+  if(!e.to){ const x=xOf(a,n).toFixed(1); s+=`<line x1="${x}" x2="${x}" y1="0" y2="${h}" stroke="var(--brass)" stroke-width="1.5" stroke-dasharray="2 3" opacity=".8"/>`; continue; }
+  const x1=xOf(a,n)-5, x2=xOf(b,n)+5; s+=`<rect x="${x1.toFixed(1)}" y="0" width="${(x2-x1).toFixed(1)}" height="${h}" fill="var(--brass)" opacity=".14"/>`;} return s;}
+function strip(t,ks){const n=ks.length, v=values(t,ks), c=colOf(t.id);
+  if(t.kind==='mark'){const h=22; let s=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(P(t.t))}" data-act="pickday">`+evBands(ks,h)+`<line x1="0" y1="${h/2}" x2="${W}" y2="${h/2}" stroke="var(--line)"/>`;
+    v.forEach((x,i)=>{ if(x==null) return; s+=x?`<circle cx="${xOf(i,n).toFixed(1)}" cy="${h/2}" r="${n>40?3.5:5}" fill="${c}"/>`:`<circle cx="${xOf(i,n).toFixed(1)}" cy="${h/2}" r="${n>40?1.6:2.4}" fill="var(--mute)" opacity=".5"/>`; }); return s+'</svg>';}
+  const h=46, got=v.filter(x=>x!=null), us=usual(t); let lo=Math.min(...got), hi=Math.max(...got); if(us){lo=Math.min(lo,us.m);hi=Math.max(hi,us.m);} if(!(hi>lo)){lo-=1;hi+=1;}
+  const Y=x=>(h-6-(x-lo)/(hi-lo)*(h-12)).toFixed(1);
+  let s=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(P(t.t))}" data-act="pickday">`+evBands(ks,h);
+  if(us) s+=`<line x1="0" y1="${Y(us.m)}" x2="${W}" y2="${Y(us.m)}" stroke="var(--mute)" stroke-dasharray="3 3" stroke-width="1"/>`;
+  if(t.ref){const rv=ks.map(k=>model().days[k]?t.ref(model().days[k]):null); rv.forEach((x,i)=>{ if(x!=null&&x>=lo&&x<=hi) s+=`<line x1="${(xOf(i,n)-4).toFixed(1)}" x2="${(xOf(i,n)+4).toFixed(1)}" y1="${Y(x)}" y2="${Y(x)}" stroke="${c}" stroke-width="1.5" opacity=".45"/>`; });}
+  s+=segs(v,n,Y).map(p=>p.indexOf(' ')>0?`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`:'').join('');
+  v.forEach((x,i)=>{ if(x!=null) s+=`<circle cx="${xOf(i,n).toFixed(1)}" cy="${Y(x)}" r="${n>40?1.6:2.6}" fill="${c}"/>`; });
+  return s+'</svg>';}
+function segs(v,n,Y){const out=[];let cur=[];v.forEach((x,i)=>{ if(x==null){ if(cur.length) out.push(cur.join(' ')); cur=[]; return;} cur.push(xOf(i,n).toFixed(1)+','+Y(x)); }); if(cur.length) out.push(cur.join(' ')); return out;}
+function axis(ks){const n=ks.length;return `<div class="nav small muted" style="margin:2px 0 0"><span>${esc(fmtDay(ks[0]))}</span><span>${esc(fmtDay(ks[Math.floor((n-1)/2)]))}</span><span>${esc(fmtDay(ks[n-1]))}</span></div>`}
+
+/* the overlap: up to three lines on one chart, each as its distance from its own usual; up means more of it unless flipped */
+function shuffled(arr){const n=arr.length, idx=arr.map((_,i)=>i); let seed=7; for(let i=n-1;i>0;i--){seed=(seed*9301+49297)%233280; const j=Math.floor(seed/233280*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]];} return idx.map(i=>arr[i]);}
+function overlapSvg(ks){const n=ks.length,h=220,lo=-3,hi=3,Y=x=>(h-(Math.max(lo,Math.min(hi,x))-lo)/(hi-lo)*h).toFixed(1);
+  let s=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(L('The chosen lines on one chart, each against its own usual','Les lignes choisies sur un seul graphique, chacune par rapport à ton habituel'))}" data-act="pickday">`+evBands(ks,h);
+  s+=`<rect x="0" y="${Y(1)}" width="${W}" height="${(Y(-1)-Y(1)).toFixed(1)}" fill="var(--soft)"/><line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="var(--mute)"/>`;
+  s+=`<text x="${W-4}" y="${(+Y(1)-4).toFixed(1)}" font-size="10" fill="var(--mute)" text-anchor="end">${esc(L('band: your usual range','bande : ta plage habituelle'))}</text><text x="4" y="12" font-size="10" fill="var(--mute)">↑ ${esc(L('more','plus'))}</text><text x="4" y="${h-4}" font-size="10" fill="var(--mute)">↓ ${esc(L('less','moins'))}</text>`;
+  for(const id of S.on){const t=TR[id]; if(!t) continue; const us=usual(t); if(!us) continue; let v=values(t,ks).map(x=>x==null?null:(x-us.m)/us.sc*(S.flip[id]?-1:1)); if(UI.shuf&&t.g!=='mind') v=shuffled(v);
+    const c=colOf(id); s+=segs(v,n,Y).map(p=>p.indexOf(' ')>0?`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${t.g==='mind'?2.6:1.8}" stroke-linejoin="round"/>`:'').join('');
+    v.forEach((x,i)=>{ if(x!=null) s+=`<circle cx="${xOf(i,n).toFixed(1)}" cy="${Y(x)}" r="${n>40?1.5:2.4}" fill="${c}"/>`; });}
+  return s+'</svg>';}
+
+/* one day, hour by hour, from the day's start to the next */
+function hourItems(k){const M=model(), d=M.days[k]||{}, st=dayStart(k,M.roll), en=st+24*H, it=[]; const add=(t,src,txt)=>{ if(typeof t==='number'&&t>=st&&t<en) it.push({t,src,txt}); };
+  if(d.v3k) for(const [t,y,n] of d.v3k.t) add(t,'v3ktor',L(`V3KTOR session: yes to ${y} of ${n} words`,`Session V3KTOR : oui à ${y} mots sur ${n}`));
+  if(d.sol) for(const t of d.sol.t) add(t,'sollum',L('Sollum session','Session Sollum'));
+  if(d.inc) for(const x of d.inc){ if(typeof x.start==='string'&&/^\d{2}:\d{2}$/.test(x.start)){const [hh,mm]=x.start.split(':').map(Number); let t=new Date(...k.split('-').map((v,i)=>i===1?+v-1:+v),hh,mm).getTime(); if(t<st) t+=DAYMS; add(t,'sollum',L('Sollum incident','Incident Sollum')+(x.end?' → '+x.end:''));} }
+  if(d.patch){ const p=d.patch; if(p.caffeine) add(p.caffeine.last,'patch',L(`Last caffeine (day: ${p.caffeine.mg} mg)`,`Dernière caféine (journée : ${p.caffeine.mg} mg)`)); if(p.meals) add(p.meals.last,'patch',L('Last meal','Dernier repas')); (p.crashAt||[]).forEach(t=>add(t,'patch',L('Crash','Crash'))); }
+  if(d.thr){ (d.thr.meals||[]).forEach(t=>add(t,'threshold',L('Meal · Threshold Log','Repas · Threshold Log'))); (d.thr.fx||[]).forEach(f=>add(f[2],'threshold',f[1]==='psy'?L('Psychological effect','Effet psychologique'):L('Physical effect','Effet physique'))); }
+  if(d.gut){ (d.gut.st||[]).forEach(x=>add(x[2],'gut',L(`Stool, type ${x[0]}`,`Selle, type ${x[0]}`)+(x[1]?L(', urgent',', urgente'):''))); (d.gut.sym||[]).forEach(x=>add(x[1],'gut',L('Gut symptom','Symptôme intestinal'))); }
+  return it.sort((a,b)=>a.t-b.t);}
+const SRCOL={v3ktor:'#24527a',sollum:'#a8791f',patch:'#14202b',threshold:'#8a3b12',gut:'#2f7d62'};
+function dayView(k){const M=model(), d=M.days[k]||{}, st=dayStart(k,M.roll), it=hourItems(k), h=150, rows=['v3ktor','sollum','patch','threshold','gut'];
+  const X=t=>(8+(t-st)/(24*H)*(W-16)).toFixed(1), hh=t=>new Date(t).toLocaleTimeString(S.lang==='fr'?'fr-CA':'en-CA',{hour:'2-digit',minute:'2-digit'}), hr=t=>new Date(t).toLocaleTimeString(S.lang==='fr'?'fr-CA':'en-CA',{hour:'numeric'});
+  let s=`<svg viewBox="0 0 ${W} ${h+20}" role="img" aria-label="${esc(L('The day hour by hour','La journée heure par heure'))}">`;
+  rows.forEach((r,i)=>{const y=24+i*28; s+=`<text x="0" y="${y-7}" font-size="9.5" fill="var(--mute)">${esc(P(SOURCES.find(x=>x.id===r).name))}</text><line x1="0" y1="${y}" x2="${W}" y2="${y}" stroke="var(--line)"/>`; it.filter(x=>x.src===r).forEach(x=>s+=`<circle cx="${X(x.t)}" cy="${y}" r="5" fill="${SRCOL[r]}"/>`);});
+  for(let q=0;q<=4;q++){const t=st+q*6*H; s+=`<text x="${X(t)}" y="${h+14}" font-size="10" fill="var(--mute)" text-anchor="${q===0?'start':q===4?'end':'middle'}">${esc(hr(t))}</text>`;}
+  s+='</svg>';
+  const vals=[]; const p=d.patch; if(p){ if(p.sleep!=null) vals.push(L(`slept ${p.sleep} h`,`dormi ${p.sleep} h`)); if(p.caffeine) vals.push(`${p.caffeine.mg} mg ${L('caffeine','de caféine')}`); if(p.alcohol&&p.alcohol.drinks!=null) vals.push(L(`${p.alcohol.drinks} drinks`,`${p.alcohol.drinks} verres`)); if(p.load) vals.push(P({light:['light day','journée légère'],usual:['usual day','journée habituelle'],heavy:['heavy day','journée lourde']}[p.load]||['',''])); if(p.energy!=null) vals.push(L(`energy ${p.energy}/5`,`énergie ${p.energy}/5`)); }
+  if(d.gut&&d.gut.v) vals.push('Food Trial Log : '.replace(' : ',L(': ',' : '))+P({calm:['calm','calme'],bad:['bad day','mauvaise journée'],warning:['a warning sign','un signe d’alerte'],open:['open','en cours'],missing:['nothing reported','rien de noté']}[d.gut.v]||['','']));
+  return `<p class="small muted">${esc(L(`From ${hh(st)} to ${hh(st+24*H)}, the day as The Patch counts it.`,`De ${hh(st)} à ${hh(st+24*H)}, la journée comme La Patch la compte.`))}</p>${s}
+   ${vals.length?`<p class="small">${esc(vals.join(' · '))}</p>`:''}
+   ${it.length?`<ul class="hours">${it.map(x=>`<li><b>${esc(hh(x.t))}</b> ${esc(x.txt)}</li>`).join('')}</ul>`:`<p class="small muted">${esc(L('Nothing with a time on this day.','Rien avec une heure ce jour-là.'))}</p>`}`;}
+
+/* ---------- dated events (kept here, on this phone) ---------- */
+const EVN={ill:['Illness','Maladie'],med:['New medication or supplement','Nouveau médicament ou supplément'],vax:['Vaccine','Vaccin'],other:['Other','Autre']};
+function shownEvents(){return S.example?EXAMPLE_EVENTS():S.events}
+
+/* ---------- screens ---------- */
+function vTop(){return `<div class="top"><button type="button" data-act="menu" aria-label="${esc(L('Menu','Menu'))}">☰</button><span class="ttl">Patterns</span>
+ <span class="lang" role="group" aria-label="${esc(L('Language','Langue'))}"><button type="button" data-act="lang" data-v="en" aria-pressed="${S.lang==='en'}">EN</button><button type="button" data-act="lang" data-v="fr" aria-pressed="${S.lang==='fr'}">FR</button></span></div>`}
+function vCoverage(){const M=model(), ks=[];for(let i=27;i>=0;i--) ks.push(keyAdd(M.last||fmtD(new Date()),-i));
+  const rows=SOURCES.map(s=>{ if(!M.found[s.id]) return `<span>${esc(P(s.name))}</span><span class="n">${esc(L('not shared here','pas partagé ici'))}</span>`;
+    const n=ks.filter(k=>{const d=M.days[k]; if(!d) return false; return s.id==='v3ktor'?!!d.v3k:s.id==='sollum'?!!(d.sol||d.inc):s.id==='patch'?!!d.patch:s.id==='gut'?!!d.gut:!!d.thr;}).length;
+    return `<span>${esc(P(s.name))}</span><span class="n">${esc(L(`${n} of the last 28 days`,`${n} des 28 derniers jours`))}</span>`; }).join('');
+  const off=SOURCES.filter(s=>!M.found[s.id]);
+  return `<div class="card"><h2>${esc(L('What it can see','Ce qu’il peut voir'))}</h2><div class="cov">${rows}</div>
+   ${off.length&&!S.example?`<details><summary>${esc(L('How to share a tool here','Comment partager un outil ici'))}</summary><p class="small">${esc(L('Each tool shares only when you turn it on, on this phone. Nothing is sent anywhere. Turning it on late loses nothing: each tool rebuilds its summary from what you logged.','Chaque outil partage seulement quand tu l’actives, sur ce téléphone. Rien n’est envoyé nulle part. L’activer tard ne fait rien perdre : chaque outil refait son résumé à partir de ce que tu as noté.'))}</p><ul class="small">${off.map(s=>`<li><b>${esc(P(s.name))}</b> · ${esc(P(s.how))}</li>`).join('')}</ul></details>`:''}
+   <p class="small muted" style="margin:6px 0 0">${esc(L(`A day is counted from ${rollAt(M.roll)}${M.found.patch?', as in The Patch':''}. A day with nothing logged stays a gap.`,`Une journée se compte à partir de ${rollAt(M.roll)}${M.found.patch?', comme dans La Patch':''}. Un jour sans rien de noté reste un trou.`))}</p></div>`;}
+function rollAt(r){const h=r<0?24+r:r; return S.lang==='fr'?h+'\u00a0h':new Date(2000,0,1,h).toLocaleTimeString('en-CA',{hour:'numeric'})}
+function vEmpty(){return `<div class="card"><h2>${esc(L('Nothing shared on this phone yet','Rien de partagé sur ce téléphone pour l’instant'))}</h2>
+  <p class="small">${esc(L('Patterns reads what your other v3ktor.org tools share on this phone, and only when you turn sharing on in each one.','Patterns lit ce que tes autres outils de v3ktor.org partagent sur ce téléphone, et seulement quand tu actives le partage dans chacun.'))}</p>
+  <ul class="small">${SOURCES.map(s=>`<li><b>${esc(P(s.name))}</b> · ${esc(P(s.how))}</li>`).join('')}</ul>
+  <button type="button" class="btn pri" data-act="example">${esc(L('See it with example days','Le voir avec des jours d’exemple'))}</button></div>`}
+function vZoom(ks){const z=[[90,['90 days','90 jours']],[28,['28 days','28 jours']],[7,['7 days','7 jours']],[1,['1 day','1 jour']]], M=model();
+  const atEnd=(UI.end||M.last)>=M.last;
+  return `<div class="seg" role="group" aria-label="${esc(L('Zoom','Zoom'))}">${z.map(([n,l])=>`<button type="button" data-act="zoom" data-v="${n}" aria-pressed="${S.zoom===n}">${esc(P(l))}</button>`).join('')}</div>
+  <div class="nav"><button type="button" data-act="pan" data-v="-1" aria-label="${esc(L('Earlier','Plus tôt'))}">‹</button><b>${esc(S.zoom===1?fmtDay(ks[0],true):fmtDay(ks[0])+' – '+fmtDay(ks[ks.length-1]))}</b><button type="button" data-act="pan" data-v="1" aria-label="${esc(L('Later','Plus tard'))}" ${atEnd?'disabled':''}>›</button></div>`;}
+function vPicture(){const M=model(), ks=windowKeys();
+  let h=`<div class="card"><h2>${esc(L('The picture','L’image'))}</h2>
+   <div class="seg" role="group" aria-label="${esc(L('View','Vue'))}"><button type="button" data-act="mode" data-v="side" aria-pressed="${S.mode==='side'}">${esc(L('Side by side','Côte à côte'))}</button><button type="button" data-act="mode" data-v="overlap" aria-pressed="${S.mode==='overlap'}">${esc(L('Overlap','Superposées'))}</button></div>
+   ${vZoom(ks)}`;
+  if(S.zoom===1) return h+dayView(ks[0])+'</div>';
+  if(S.mode==='side'){
+    h+=`<p class="small muted">${esc(L('Each line in its own units. The dashed line is your usual: the middle of all the days your tools hold. Shaded: your dated events. Tap a day to see its hours.','Chaque ligne dans ses propres unités. Le pointillé est ton habituel : le milieu de tous les jours que tes outils contiennent. En ombré : tes événements datés. Touche un jour pour voir ses heures.'))}</p>`;
+    let any=false;
+    for(const g of ['mind','body','gut','comp']){ const ts=TRACKS.filter(t=>t.g===g&&covered(t,ks)>0&&!(g==='comp'&&!values(t,ks).some(v=>v>0))); if(!ts.length) continue; any=true;
+      const inner=ts.map(t=>{const c=covered(t,ks), us=t.kind==='line'?usual(t):null; return `<div class="trk"><div class="lab"><b>${esc(P(t.t))}</b><span>${esc(L(`${c} of ${ks.length} days`,`${c} jours sur ${ks.length}`))}${us?' · '+esc(L('usual','habituel'))+' '+esc(withUnit(us.m,t)):''}</span></div>${strip(t,ks)}</div>`;}).join('');
+      h+= g==='comp'?`<details><summary>${esc(P(GRP[g]))} (${ts.length})</summary>${inner}</details>`:`<div class="grp">${esc(P(GRP[g]))}</div>${inner}`;}
+    if(!any) h+=`<p class="small muted">${esc(L('Nothing in these days. Try a wider zoom, or go earlier.','Rien dans ces jours. Essaie un zoom plus large, ou va plus tôt.'))}</p>`;
+    return h+axis(ks)+'</div>';}
+  /* overlap */
+  const avail=TRACKS.filter(t=>t.kind==='line'&&usual(t)&&covered(t,ks)>0);
+  const chip=t=>{const on=S.on.includes(t.id); return `<button type="button" class="chip" data-act="line" data-v="${esc(t.id)}" aria-pressed="${on}"><i style="background:${colOf(t.id)}"></i>${esc(P(t.t))}</button>`;};
+  const main=avail.filter(t=>t.g!=='comp'), comp=avail.filter(t=>t.g==='comp'&&values(t,ks).some(v=>v>0));
+  h+=`<p class="small muted">${esc(L(`Up to ${MAXLINES} lines, each as its distance from your own usual. Up means more of it; flip a line to read it the other way.`,`Jusqu’à ${MAXLINES} lignes, chacune comme sa distance à ton habituel. En haut veut dire plus; inverse une ligne pour la lire dans l’autre sens.`))}</p>
+   <div class="chips">${main.map(chip).join('')}</div>${comp.length?`<details><summary>${esc(P(GRP.comp))} (${comp.length})</summary><div class="chips">${comp.map(chip).join('')}</div></details>`:''}
+   ${UI.msg?`<p class="msg" role="status">${esc(UI.msg)}</p>`:''}
+   ${overlapSvg(ks)}${axis(ks)}
+   <div class="leg">${S.on.filter(id=>TR[id]).map(id=>`<div><span><i style="background:${colOf(id)}"></i>${esc(P(TR[id].t))}${S.flip[id]?' '+esc(L('(flipped: up means less)','(inversée : en haut veut dire moins)')):''}</span><button type="button" class="btn" style="min-height:36px;padding:4px 10px" data-act="flip" data-v="${esc(id)}" aria-pressed="${!!S.flip[id]}">${esc(L('Flip','Inverser'))}</button></div>`).join('')}</div>
+   <button type="button" class="btn" data-act="shuffle" aria-pressed="${UI.shuf}">${esc(UI.shuf?L('Put the body lines back in time','Remettre les lignes du corps dans le temps'):L('Mix up the body lines’ days','Mélanger les jours des lignes du corps'))}</button>
+   <p class="small muted">${esc(L('Mixed up: the same body lines with their days mixed up, the mind lines left where they are. Compare the two. If the lines rise together in real time and not when mixed up, the timing is part of it. If they rise together both ways, the timing isn’t what makes them match.','Mélangées : les mêmes lignes du corps avec leurs jours mélangés, les lignes de l’esprit laissées en place. Compare les deux. Si les lignes montent ensemble dans le vrai temps et pas une fois mélangées, le moment en fait partie. Si elles montent ensemble dans les deux cas, ce n’est pas le moment qui les fait coïncider.'))}</p>`;
+  return h+'</div>';}
+const fmtN=x=>x==null?'':(Math.abs(x)>=100?Math.round(x):Math.round(x*10)/10).toLocaleString(S.lang==='fr'?'fr-CA':'en-CA');
+function vEvents(){const ev=shownEvents().slice().sort((a,b)=>a.from<b.from?1:-1);
+  return `<div class="card"><h2>${esc(L('Dated events','Événements datés'))}</h2><p class="small muted">${esc(L('An illness, a new medication or supplement, a vaccine: logged when it happens, so it shows on the picture. They stay here, on this phone.','Une maladie, un nouveau médicament ou supplément, un vaccin : notés quand ça arrive, pour qu’ils paraissent sur l’image. Ils restent ici, sur ce téléphone.'))}</p>
+   ${ev.map(e=>`<div class="ev"><span><b>${esc(P(EVN[e.kind]))}</b> · ${esc(fmtDay(e.from))}${e.to&&e.to!==e.from?' – '+esc(fmtDay(e.to)):''}${e.note?'<br><span class="muted">'+esc(e.note)+'</span>':''}</span>${S.example?'':`<button type="button" class="btn warn" style="min-height:36px" data-act="evdel" data-v="${esc(e.id)}" aria-label="${esc(L('Remove','Retirer')+' '+P(EVN[e.kind]))}">${esc(L('Remove','Retirer'))}</button>`}</div>`).join('')}
+   ${S.example?'':`<button type="button" class="btn" data-act="evadd">${esc(L('Add an event','Ajouter un événement'))}</button>`}</div>`;}
+function render(){const M=model(), a=document.getElementById('app'); document.documentElement.lang=S.lang==='fr'?'fr-CA':'en-CA';
+  const anyData=SOURCES.some(s=>M.found[s.id]);
+  let h=vTop();
+  if(S.example) h+=`<div class="band" role="status"><span>${esc(L('Example days. Made up, not yours.','Des jours d’exemple. Inventés, pas les tiens.'))}</span><button type="button" data-act="example">${esc(L('Back to my days','Revenir à mes jours'))}</button></div>`;
+  h+=`<h1>Patterns</h1><p class="muted">${esc(L('Your tools side by side, against your own usual. It reads what they share on this phone and changes none of them.','Tes outils côte à côte, par rapport à ton habituel. Il lit ce qu’ils partagent sur ce téléphone et ne change rien dans aucun.'))}</p>
+   <p class="small muted">${esc(L('Choosing a target, the suspects and the bench, where one thing is tested at a time, are being built.','Le choix d’une cible, les suspects et l’établi, où une seule chose est testée à la fois, sont en construction.'))}</p>`;
+  if(!anyData) h+=vEmpty(); else h+=vCoverage()+vPicture()+vEvents();
+  h+=`<p class="small muted" style="margin-top:18px">${esc(L('It reports what was recorded and how it compares. It doesn’t say what caused what.','Il rapporte ce qui a été noté et comment ça se compare. Il ne dit pas ce qui a causé quoi.'))}</p>`;
+  a.innerHTML=h;}
+
+/* ---------- sheets ---------- */
+const sheet=document.getElementById('sheet'), sheetbg=document.getElementById('sheetbg'); let opener=null;
+function openSheet(html){opener=document.activeElement; sheet.innerHTML=html; sheet.classList.add('on'); sheetbg.classList.add('on'); sheet.setAttribute('aria-hidden','false'); const f=sheet.querySelector('button,input,select'); if(f) try{f.focus({preventScroll:true})}catch(e){}}
+function closeSheet(){sheet.classList.remove('on'); sheetbg.classList.remove('on'); sheet.setAttribute('aria-hidden','true'); sheet.innerHTML=''; if(opener&&document.body.contains(opener)) try{opener.focus({preventScroll:true})}catch(e){} opener=null;}
+sheetbg.addEventListener('click',closeSheet); document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&sheet.classList.contains('on')) closeSheet(); });
+function evSheet(){const today=fmtD(new Date(Date.now()-model().roll*H));
+  openSheet(`<h3 id="sheetTitle">${esc(L('Add an event','Ajouter un événement'))}</h3>
+   <label>${esc(L('What','Quoi'))}</label><div class="radio" role="radiogroup">${EVK.map((k,i)=>`<button type="button" class="chip" role="radio" data-act="evkind" data-v="${k}" aria-checked="${i===0}" aria-pressed="${i===0}">${esc(P(EVN[k]))}</button>`).join('')}</div>
+   <label for="evfrom">${esc(L('From','Du'))}</label><input type="date" id="evfrom" value="${today}" max="${today}">
+   <label for="evto">${esc(L('To (leave empty for one day or still going)','Au (vide pour une journée ou si ça continue)'))}</label><input type="date" id="evto" max="${today}">
+   <label for="evnote">${esc(L('A note, if you want (stays on this phone)','Une note, si tu veux (reste sur ce téléphone)'))}</label><input type="text" id="evnote" maxlength="80">
+   <p class="msg" id="evmsg" role="status"></p>
+   <button type="button" class="btn pri" data-act="evsave">${esc(L('Save','Enregistrer'))}</button><button type="button" class="btn" data-act="close">${esc(L('Cancel','Annuler'))}</button>`);}
+function menuSheet(){openSheet(`<h3 id="sheetTitle">Patterns</h3>
+   <button type="button" class="btn" data-act="example">${esc(S.example?L('Back to my days','Revenir à mes jours'):L('See it with example days','Le voir avec des jours d’exemple'))}</button>
+   <button type="button" class="btn" data-act="raw">${esc(L('Show exactly what it reads','Voir exactement ce qu’il lit'))}</button>
+   <button type="button" class="btn warn" data-act="erase">${esc(L('Erase this app’s events and settings','Effacer les événements et réglages de cette appli'))}</button>
+   <h3 style="margin-top:14px">${esc(L('About','À propos'))}</h3>
+   <p class="small">${esc(L('Patterns reads the summaries the other v3ktor.org tools share on this phone, when sharing is on in each. It keeps only your dated events and its own settings. Nothing is sent anywhere.','Patterns lit les résumés que les autres outils de v3ktor.org partagent sur ce téléphone, quand le partage est activé dans chacun. Il garde seulement tes événements datés et ses propres réglages. Rien n’est envoyé nulle part.'))}</p>
+   <p class="small">${esc(L('Made by Tobie and Claude. Free version at v3ktor.org/patterns.','Fait par Tobie et Claude. Version gratuite sur v3ktor.org/patterns.'))}</p>
+   <p class="small muted">${esc(L('Version','Version'))} ${VER} · AGPL-3.0-or-later · <a href="https://github.com/tobiedavid/v3ktor.org">${esc(L('source code','code source'))}</a></p>
+   <button type="button" class="btn" data-act="close">${esc(L('Close','Fermer'))}</button>`);}
+function rawSheet(){const R=S.example?exampleShared():readShared();
+  openSheet(`<h3 id="sheetTitle">${esc(L('What it reads','Ce qu’il lit'))}</h3><p class="small muted">${esc(L('The summaries as the tools shared them, merged by tool.','Les résumés tels que les outils les ont partagés, regroupés par outil.'))}</p><textarea class="raw" readonly aria-label="${esc(L('What it reads','Ce qu’il lit'))}">${esc(JSON.stringify(R,null,1))}</textarea><button type="button" class="btn" data-act="close">${esc(L('Close','Fermer'))}</button>`);}
+
+/* ---------- actions ---------- */
+function act(a,v,el){switch(a){
+  case 'lang': S.lang=v; try{localStorage.setItem('v3ktor-lang',v)}catch(e){} save(); render(); break;
+  case 'menu': menuSheet(); break;
+  case 'close': closeSheet(); break;
+  case 'example': S.example=!S.example; UI.end=null; save(); invalidate(); closeSheet(); render(); break;
+  case 'raw': rawSheet(); break;
+  case 'erase': if(sheet.dataset.sure!=='1'){ sheet.dataset.sure='1'; el.textContent=L('Tap again to erase','Touche encore pour effacer'); return; }
+    sheet.dataset.sure=''; const lang=S.lang; try{localStorage.removeItem(KEY)}catch(e){} S=load(); S.lang=lang; S.events=[]; save(); invalidate(); closeSheet(); render(); break;
+  case 'mode': S.mode=v; UI.msg=''; save(); render(); break;
+  case 'zoom': S.zoom=+v; save(); render(); break;
+  case 'pan': { const M=model(), step=S.zoom===1?1:Math.max(1,Math.round(S.zoom/2)), end=UI.end||M.last; if(!end) break; let ne=keyAdd(end,+v*step); if(M.last&&ne>M.last) ne=M.last; UI.end=ne===M.last?null:ne; render(); break; }
+  case 'line': { const on=S.on.includes(v); if(on){ S.on=S.on.filter(x=>x!==v); UI.msg=''; } else if(S.on.length>=MAXLINES){ UI.msg=L(`Up to ${MAXLINES} lines at a time, so the picture stays readable. Turn one off first.`,`Jusqu’à ${MAXLINES} lignes à la fois, pour que l’image reste lisible. Enlèves-en une d’abord.`); } else { S.on=S.on.concat(v); UI.msg=''; } save(); render(); break; }
+  case 'flip': if(S.flip[v]) delete S.flip[v]; else S.flip[v]=true; save(); render(); break;
+  case 'shuffle': UI.shuf=!UI.shuf; render(); break;
+  case 'evadd': evSheet(); break;
+  case 'evkind': sheet.querySelectorAll('[data-act="evkind"]').forEach(b=>{const on=b.dataset.v===v; b.setAttribute('aria-checked',on); b.setAttribute('aria-pressed',on);}); break;
+  case 'evsave': { const k=(sheet.querySelector('[data-act="evkind"][aria-checked="true"]')||{}).dataset; const from=sheet.querySelector('#evfrom').value, to=sheet.querySelector('#evto').value||null, note=sheet.querySelector('#evnote').value.trim()||null;
+    const e={id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:k?k.v:'ill',from,to,note};
+    if(!okEv(e)){ sheet.querySelector('#evmsg').textContent=L('Check the dates: “to” can’t be before “from”.','Vérifie les dates : « au » ne peut pas être avant « du ».'); return; }
+    S.events.push(e); save(); closeSheet(); render(); break; }
+  case 'evdel': S.events=S.events.filter(e=>e.id!==v); save(); render(); break;
+}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
+  if(a==='pickday'){ const svg=b, r=svg.getBoundingClientRect(), ks=windowKeys(), n=ks.length, x=(e.clientX-r.left)/r.width*W; let best=0,bd=1e9; ks.forEach((k,i)=>{const dd=Math.abs(xOf(i,n)-x); if(dd<bd){bd=dd;best=i}}); UI.end=ks[best]>=model().last?null:ks[best]; S.zoom=1; save(); render(); return; }
+  act(a,b.dataset.v,b);});
+window.addEventListener('storage',e=>{ if(!e.key||/^v3k\./.test(e.key)){ invalidate(); render(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ invalidate(); render(); } });
+
+/* ---------- example days: made up, never written to any tool ---------- */
+function rnd(i,k){const x=Math.sin(i*12.9898+k*78.233)*43758.5453;return x-Math.floor(x)}
+let EXC=null;
+function exampleShared(){ if(EXC&&EXC.at===fmtD(new Date())) return EXC.R;
+  const roll=4, N=90, today=fmtD(new Date(Date.now()-roll*H)), R={v3ktor:{sessions:[]},sollum:{sessions:[],incidents:[]},patch:{days:{}},gut:{days:{},roll},threshold:{days:{},roll}};
+  for(let i=0;i<N;i++){ const k=keyAdd(today,-(N-1-i)), st=dayStart(k,roll), ep=(i%7===5)||(i%7===4&&rnd(i,1)>.55), before=(i%7===4||i%7===3)&&rnd(i,3)>.15&&i<77, flu=i>=50&&i<=52;
+    const sleep=flu?10:before?4.5+rnd(i,6):7+rnd(i,6)*1.2, caf=flu?0:i>=77?60+Math.round(rnd(i,7)*40):before?380+Math.round(rnd(i,7)*120):160+Math.round(rnd(i,7)*80);
+    R.patch.days[k]={v:1,day:k,roll,sleep:Math.round(sleep*2)/2,energy:flu?1:before?2:3+Math.round(rnd(i,8)),caffeine:{mg:caf,servings:Math.round(caf/95),last:st+(before?12.5:6)*H},sugar:{servings:Math.round(rnd(i,9)*3)},meals:{count:3,last:st+15*H,complete:true,kcal:1900+Math.round(rnd(i,10)*600)},alcohol:{drinks:rnd(i,11)>.85?3:0,level:null},crash:before&&rnd(i,12)>.5,load:i%7===2||i%7===3?'heavy':'usual',finished:true};
+    if(R.patch.days[k].crash) R.patch.days[k].crashAt=[st+11.6*H];
+    if(rnd(i,13)>.18&&!flu){ const n=40, yes=Math.round(n*(ep&&(i<77||rnd(i,2)>.7)?.62+rnd(i,4)*.1:.4+rnd(i,4)*.08)); R.v3ktor.sessions.push({t:st+17.2*H,n,yes,no:n-yes,expect:{n,exp:Math.round(n*.43*10)/10,known:n}}); }
+    if(rnd(i,14)>.15&&!flu){ const n=12, p=ep?7+Math.round(rnd(i,5)*3):2+Math.round(rnd(i,5)*3); R.sollum.sessions.push({t:st+8*H,date:k,pull:{n,p}}); }
+    if(ep&&rnd(i,15)>.6&&i<77) R.sollum.incidents.push({date:k,start:'21:30',end:'23:00',cost:null});
+    R.gut.days[k]={v:rnd(i,16)>.85?'bad':'calm',st:[[2+Math.round(rnd(i,17)),false,st+3.5*H]],sym:[],nostool:false,test:null};
+    if(rnd(i,18)>.4) R.threshold.days[k]={meals:[st+4*H,st+9*H,st+15*H],fx:before&&rnd(i,19)>.5?[['head','phys',st+13*H]]:[],am:{hist:Math.round(20+rnd(i,20)*60),caf,na:1800+Math.round(rnd(i,21)*900)},closed:true}; }
+  EXC={at:fmtD(new Date()),R}; return R;}
+function EXAMPLE_EVENTS(){const today=fmtD(new Date(Date.now()-4*H)); return [{id:'x1',kind:'ill',from:keyAdd(today,-39),to:keyAdd(today,-37),note:L('Flu','Grippe')},{id:'x2',kind:'med',from:keyAdd(today,-12),to:null,note:L('Magnesium','Magnésium')}];}
+
+render();
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(function(){})}
+</script>
+</body>
+</html>

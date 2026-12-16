@@ -15,7 +15,7 @@ const status = url => new Promise(res => http.get(url, r => { r.resume(); res(r.
 
 (async () => {
   const srv = await serve(ROOT), base = srv.url, browser = await chromium.launch(), list = pages(ROOT, []).sort().concat(['/404.html']);
-  ok('the site has the pages it is known to have', ['/', '/gut/', '/gut/app/', '/gut/fr/', '/gut/fr/app/', '/library/', '/library/app/', '/library/fr/', '/patch/', '/patch/app/', '/sollum/', '/sollum/app/', '/threshold/', '/threshold/app/', '/threshold/how-soon/', '/v3ktor/', '/v3ktor/app/', '/v3ktor/fr/app/'].every(p => list.includes(p)), list.join(' '));
+  ok('the site has the pages it is known to have', ['/', '/gut/', '/gut/app/', '/gut/fr/', '/gut/fr/app/', '/library/', '/library/app/', '/library/fr/', '/patch/', '/patch/app/', '/patterns/app/', '/sollum/', '/sollum/app/', '/threshold/', '/threshold/app/', '/threshold/how-soon/', '/v3ktor/', '/v3ktor/app/', '/v3ktor/fr/app/'].every(p => list.includes(p)), list.join(' '));
   try { const links = new Map();
     for (const p of list) for (const lang of ['en-CA', 'fr-CA']) {
       const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: lang, serviceWorkers: 'block' }), page = await ctx.newPage(), errors = [], outside = [], missing = [];
@@ -47,6 +47,6 @@ const status = url => new Promise(res => http.get(url, r => { r.resume(); res(r.
   await browser.close(); await srv.close();
   // the offline caches
   let out = ''; try { out = execFileSync(process.execPath, [path.join(ROOT, 'tools', 'stamp_cache.js'), '--check'], { encoding: 'utf8' }); ok('every app’s offline cache carries its file’s name', true); } catch (e) { out = String(e.stdout || e); ok('every app’s offline cache carries its file’s name', false, out); }
-  ok('eight offline copies: six tools, with the Food Trial Log and the V3KTOR instrument in two languages each', (out.match(/^ok /gm) || []).length === 8, out);
+  ok('nine offline copies: seven tools (Patterns since December 2026), with the Food Trial Log and the V3KTOR instrument in two languages each', (out.match(/^ok /gm) || []).length === 9, out);
   console.log(fail ? `\n${fail} FAILED, ${pass} passed` : `apps: all ${pass} checks passed`); process.exit(fail ? 1 : 0);
 })();

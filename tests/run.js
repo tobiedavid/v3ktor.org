@@ -21,6 +21,7 @@ const TESTS = [
   ['patch/wrench.test.js', true, 'The Patch: the wrench above the Nutrition bars, and the answers shared on the phone'],
   ['patch/share.test.js', true, 'The Patch shares its day summary only when asked: a new phone starts off, the screen, rebuilt with the day-start hour, Sollum and the instrument read nothing else of The Patch'],
   ['patch/load.test.js', true, 'The Patch: the day\'s load, one optional tap in the check-in; never blocks finishing; shared as a word, never guessed'],
+  ['patterns/read.test.js', true, 'Patterns reads what the five tools share on the phone, changes none of it: coverage, the day rule, both copies, each line recounted, overlap, zoom, the day\'s hours, dated events'],
   ['patch/history.test.js', true, 'The Patch: History compares days fairly, and its sections and Ask an AI agree'],
   ['patch/restore.test.js', true, 'The Patch: a backup file cannot put markup on the restore screen'],
   ['gut/nutrition.test.js', true, 'Food Trial Log: Nutrition on the shared rules, the wrench, and the answers shared with The Patch'],
