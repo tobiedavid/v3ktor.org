@@ -1,8 +1,8 @@
 # Patterns
 
-Your v3ktor.org tools side by side on one timeline, each against your own usual. It reads what the other tools share **on the same phone**, and changes none of them. Bilingual (EN/FR, « tu » inside the app). Version 0.1.0, the first of three parts (see `claude/PLAN-PATTERNS.md` in the project): this part is the reading and the picture. Choosing a target, the suspects, and the bench (where one thing is tested at a time) come next.
+Your v3ktor.org tools side by side on one timeline, each against your own usual. It reads what the other tools share **on the same phone**, and changes none of them. Bilingual (EN/FR, « tu » inside the app). Version 0.2.2. Patterns shows lines and doesn't judge (plan version 4, 16 December 2026): it names no suspect, ranks nothing, and puts no word on how strong anything is. Each tool judges its own things. The person looks, compares, and decides what to test.
 
-The app is at `/patterns/app/`. It isn't on the home page yet; it will be once the target and suspects are in.
+The app is at `/patterns/app/`. It isn't on the home page yet.
 
 ## What it reads
 
@@ -18,7 +18,7 @@ Nothing unless the person turned sharing on in a tool. Each key is the tool's ow
 
 Both language copies of a tool are read. Sessions are merged by their time; for days both copies hold, the copy written last wins.
 
-**It writes** only its own key, `v3k.patterns.v1`: the dated events, the lines chosen for the overlap and which are flipped, the view, the zoom, the language, and whether example days are on. Erase in the menu removes it. `tests/patterns/read.test.js` checks that no tool's key is ever changed.
+**It writes** only its own key, `v3k.patterns.v1`: the dated events and changes being tested (with what the person saw), the lines chosen for the overlap and which are flipped, the Compare choices, the view, the zoom, the language, and whether example days are on. Erase in the menu removes it. `tests/patterns/read.test.js` checks that no tool's key is ever changed.
 
 ## One rule for a day
 
@@ -45,6 +45,29 @@ A day starts at The Patch's day-start hour (the latest day that carries it), els
 - **Zoom:** 90, 28 or 7 days, or one day. One day shows every timed entry from the five tools, hour by hour, from the day's start to the next, with the day's values.
 - **Dated events:** an illness, a new medication or supplement, a vaccine, other; from, to (optional), a note. Kept in this app only.
 - **Example days:** made up, labelled at the top of every screen, written into no tool.
+
+## Compare (0.2.0)
+
+The person picks how to split the days, and the same lines are drawn for each group: one dot per day, a bar at the middle (the median), and the number of days. Colours only tell the groups apart. A small group is drawn like any other, with its count and no warning.
+
+- **A date or a change:** before, from it on (or during a change), and after a change that ended. Days on each side: auto (the shorter side, up to 28), 7, 14, 28 or all.
+- **A condition:** any line, under a cut the person sets (it starts at their usual) against at or over it.
+- **A mark:** a crash, a heavy day, a bad gut day, a Sollum incident, or any dated event, against the other days.
+- **The same day or the next day,** for a condition or a mark. The line that makes the split is always read on its own days and says so; the other lines are read on the days chosen. A day after the last day held is never counted.
+- **Leave out days during an illness:** off at first; when on, the screen says how many days it left out.
+- One line of limits, as a fact: a before and after moves with everything else that changed in those weeks; a condition and the lines beside it can have a third thing in common.
+
+### Over time (0.2.1)
+
+Above the group-by-group dots, Compare draws the chosen lines over time on one chart, the same up-to-three lines as Overlap, each as its distance from the person's own usual. For a date or a change, the before, during and after days are shaded in the groups' colours; for a condition or a mark, a coloured tick under each day shows its group. It covers the groups' days, at most the last 90. Tapping it opens nothing.
+
+**Days with nothing logged.** Everywhere a line is drawn (Side by side, Overlap, Compare over time), the line goes thin and dotted across days with nothing logged: the two ends are real, nothing between them is. A group with unlogged days says "logged 9 of 15 days" instead of "15 days". There is no warning and no guess about what an unlogged day was.
+
+**Past the edge (0.2.2).** Overlap and Compare's chart run from 3 typical spreads below the usual to 3 above. A day beyond that isn't laid flat along the edge, which would read as a value it didn't have: the line runs off the chart, and the day gets an open arrow at the edge pointing the way it went, with its real value in the arrow's title.
+
+## The bench (0.2.0)
+
+"Mark a change" records a change the person is testing: a name in their own words, and a start; "It stopped today" sets its end. It is shaded on every line in blue. Its "Compare" opens before, during and after. "What I saw" keeps the person's own words, dated; Patterns adds nothing to them and computes no result. Marking a change shows, once, some facts about safety: allergy signs, prescribed medication, stopping heavy drinking, a substance someone is trying to stop.
 
 ## Wording
 

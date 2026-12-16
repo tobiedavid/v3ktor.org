@@ -107,19 +107,26 @@ details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;f
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true"></div>
 <script>
 'use strict';
-const VER='0.1.0', KEY='v3k.patterns.v1', H=36e5, DAYMS=864e5, MAXLINES=3;
+const VER='0.2.2', KEY='v3k.patterns.v1', H=36e5, DAYMS=864e5, MAXLINES=3;
 const COL={v3k:'#24527a',sol:'#a8791f',sleep:'#14202b',energy:'#2f7d62',caf:'#b4542d',drinks:'#6b4fa0',sugar:'#c2417a',load:'#55626f',kcal:'#7a6a2f',thrphys:'#8a3b12',thrpsy:'#3b5f8a'};
 /* the Threshold Log's names and units for what it totals, copied from its app (tests/patterns/read.test.js checks they match) */
 const CNAME={"fat":["Fat","Gras","g"],"cplx":["Complex carbs","Glucides complexes","g"],"sug":["Sugars","Sucres","g"],"lact":["Lactose","Lactose","g"],"fib":["Fibre","Fibres","g"],"hist":["Histamine, estimated","Histamine, estimée","mg"],"alc":["Alcohol","Alcool","g"],"caf":["Caffeine","Caféine","mg"],"theo":["Theobromine","Théobromine","mg"],"nit":["Nitrate, estimated","Nitrate, estimé","mg"],"tyr":["Tyramine, estimated","Tyramine, estimée","mg"],"ox":["Oxalates","Oxalates","mg"],"ga":["Glycoalkaloids","Glycoalcaloïdes","p"],"cap":["Capsaicin","Capsaïcine","p"],"fru":["Fructans","Fructanes","p"],"gos":["Galacto-oligosaccharides","Galacto-oligosaccharides","p"],"sorb":["Sorbitol","Sorbitol","g"],"mann":["Mannitol","Mannitol","g"],"fruc":["Excess fructose","Fructose en excès","g"],"sulph":["Sulphites","Sulfites","p"],"nitr":["Nitrites, added","Nitrites ajoutés","p"],"swt":["Sweeteners","Édulcorants","p"],"flav":["Flavourings","Arômes","p"],"cmc":["Cellulose gum (CMC)","Gomme de cellulose (CMC)","p"],"psb":["Polysorbate 80","Polysorbate 80","p"],"carr":["Carrageenan","Carraghénane","p"],"emul":["Other gums or emulsifiers","Autres gommes ou émulsifiants","p"],"glu":["Gluten","Gluten","p"],"pur":["Purines","Purines","mg"],"sat":["Saturated fat","Gras saturés","g"],"mono":["Monounsaturated fat","Gras monoinsaturés","g"],"poly":["Polyunsaturated fat","Gras polyinsaturés","g"],"frs":["Fructose","Fructose","g"],"gluc":["Glucose","Glucose","g"],"sucr":["Sucrose","Saccharose","g"],"malt":["Maltose","Maltose","g"],"gal":["Galactose","Galactose","g"],"na":["Sodium","Sodium","mg"],"se":["Selenium","Sélénium","µg"]};
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function firstLang(){let fp=null;try{fp=localStorage.getItem('v3ktor-lang')}catch(e){}return (fp==='fr'||fp==='en')?fp:((navigator.language||'').toLowerCase().startsWith('fr')?'fr':'en')}
-const EVK=['ill','med','vax','other'];
-function okEv(e){return e&&typeof e.id==='string'&&EVK.includes(e.kind)&&/^\d{4}-\d{2}-\d{2}$/.test(e.from)&&(e.to==null||(/^\d{4}-\d{2}-\d{2}$/.test(e.to)&&e.to>=e.from))&&(e.note==null||typeof e.note==='string')}
+const EVK=['ill','med','vax','other','test'], DRE=/^\d{4}-\d{2}-\d{2}$/;
+/* an event; a change being tested ('test') must carry its name, and may carry what the person saw, in their own words */
+function okEv(e){return e&&typeof e.id==='string'&&EVK.includes(e.kind)&&DRE.test(e.from)&&(e.to==null||(DRE.test(e.to)&&e.to>=e.from))&&(e.note==null||typeof e.note==='string')
+  &&(e.kind!=='test'||(typeof e.note==='string'&&e.note.trim().length>0))&&(e.saw==null||(Array.isArray(e.saw)&&e.saw.every(x=>x&&DRE.test(x.d)&&typeof x.t==='string'&&x.t.length<=600)))}
+const CMP0={by:'date',ev:null,date:null,span:null,line:'sleep',cut:null,mark:'crash',lag:1,noIll:false};
+function okCmp(c){const o=Object.assign({},CMP0); if(!c||typeof c!=='object') return o;
+  if(['date','cond','mark'].includes(c.by)) o.by=c.by; if(typeof c.ev==='string') o.ev=c.ev; if(typeof c.date==='string'&&DRE.test(c.date)) o.date=c.date;
+  if([7,14,28,0].includes(c.span)) o.span=c.span; if(typeof c.line==='string') o.line=c.line; if(typeof c.cut==='number'&&isFinite(c.cut)) o.cut=c.cut;
+  if(typeof c.mark==='string') o.mark=c.mark; if(c.lag===0||c.lag===1) o.lag=c.lag; o.noIll=c.noIll===true; return o;}
 function load(){let o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){o={}}
   const on=Array.isArray(o.on)?o.on.filter(x=>typeof x==='string').slice(0,MAXLINES):['v3k','sleep','caf'];
   return {lang:(o.lang==='fr'||o.lang==='en')?o.lang:firstLang(),events:Array.isArray(o.events)?o.events.filter(okEv):[],on,
     flip:(o.flip&&typeof o.flip==='object'&&!Array.isArray(o.flip))?Object.fromEntries(Object.entries(o.flip).filter(([k,v])=>v===true)):{},
-    mode:o.mode==='overlap'?'overlap':'side',zoom:[90,28,7,1].includes(o.zoom)?o.zoom:28,example:o.example===true}}
+    mode:['overlap','compare'].includes(o.mode)?o.mode:'side',cmp:okCmp(o.cmp),zoom:[90,28,7,1].includes(o.zoom)?o.zoom:28,example:o.example===true}}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const L=(en,fr)=>S.lang==='fr'?fr:en, P=a=>Array.isArray(a)?(S.lang==='fr'?a[1]:a[0]):a;
@@ -216,8 +223,9 @@ const W=340;
 function xOf(i,n){return n<=1?W/2:8+i*(W-16)/(n-1)}
 function fmtDay(k,long){const [y,m,d]=k.split('-').map(Number);const dt=new Date(y,m-1,d,12);return dt.toLocaleDateString(S.lang==='fr'?'fr-CA':'en-CA',long?{weekday:'short',month:'short',day:'numeric'}:{month:'short',day:'numeric'})}
 function evBands(ks,h){let s='';const n=ks.length; for(const e of shownEvents()){const a=ks.indexOf(e.from<=ks[0]?ks[0]:e.from), to=e.to||e.from, b=ks.indexOf(to>=ks[n-1]?ks[n-1]:to); if(a<0||b<0||e.from>ks[n-1]||to<ks[0]) continue;
-  if(!e.to){ const x=xOf(a,n).toFixed(1); s+=`<line x1="${x}" x2="${x}" y1="0" y2="${h}" stroke="var(--brass)" stroke-width="1.5" stroke-dasharray="2 3" opacity=".8"/>`; continue; }
-  const x1=xOf(a,n)-5, x2=xOf(b,n)+5; s+=`<rect x="${x1.toFixed(1)}" y="0" width="${(x2-x1).toFixed(1)}" height="${h}" fill="var(--brass)" opacity=".14"/>`;} return s;}
+  const col=e.kind==='test'?'var(--blue)':'var(--brass)';
+  if(!e.to&&e.kind!=='test'){ const x=xOf(a,n).toFixed(1); s+=`<line x1="${x}" x2="${x}" y1="0" y2="${h}" stroke="${col}" stroke-width="1.5" stroke-dasharray="2 3" opacity=".8"/>`; continue; }
+  const bb=e.to?b:n-1, x1=xOf(a,n)-5, x2=xOf(bb,n)+5; s+=`<rect x="${x1.toFixed(1)}" y="0" width="${(x2-x1).toFixed(1)}" height="${h}" fill="${col}" opacity=".12"/>`;} return s;}
 function strip(t,ks){const n=ks.length, v=values(t,ks), c=colOf(t.id);
   if(t.kind==='mark'){const h=22; let s=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(P(t.t))}" data-act="pickday">`+evBands(ks,h)+`<line x1="0" y1="${h/2}" x2="${W}" y2="${h/2}" stroke="var(--line)"/>`;
     v.forEach((x,i)=>{ if(x==null) return; s+=x?`<circle cx="${xOf(i,n).toFixed(1)}" cy="${h/2}" r="${n>40?3.5:5}" fill="${c}"/>`:`<circle cx="${xOf(i,n).toFixed(1)}" cy="${h/2}" r="${n>40?1.6:2.4}" fill="var(--mute)" opacity=".5"/>`; }); return s+'</svg>';}
@@ -226,21 +234,28 @@ function strip(t,ks){const n=ks.length, v=values(t,ks), c=colOf(t.id);
   let s=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(P(t.t))}" data-act="pickday">`+evBands(ks,h);
   if(us) s+=`<line x1="0" y1="${Y(us.m)}" x2="${W}" y2="${Y(us.m)}" stroke="var(--mute)" stroke-dasharray="3 3" stroke-width="1"/>`;
   if(t.ref){const rv=ks.map(k=>model().days[k]?t.ref(model().days[k]):null); rv.forEach((x,i)=>{ if(x!=null&&x>=lo&&x<=hi) s+=`<line x1="${(xOf(i,n)-4).toFixed(1)}" x2="${(xOf(i,n)+4).toFixed(1)}" y1="${Y(x)}" y2="${Y(x)}" stroke="${c}" stroke-width="1.5" opacity=".45"/>`; });}
-  s+=segs(v,n,Y).map(p=>p.indexOf(' ')>0?`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`:'').join('');
+  s+=bridges(v,n,Y,c)+segs(v,n,Y).map(p=>p.indexOf(' ')>0?`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`:'').join('');
   v.forEach((x,i)=>{ if(x!=null) s+=`<circle cx="${xOf(i,n).toFixed(1)}" cy="${Y(x)}" r="${n>40?1.6:2.6}" fill="${c}"/>`; });
   return s+'</svg>';}
+/* across days with nothing logged the line goes dotted and thin: the two ends are real, nothing between them is */
+function bridges(v,n,Y,c){let s='',p=-1; v.forEach((x,i)=>{ if(x==null) return; if(p>=0&&i-p>1) s+=`<line x1="${xOf(p,n).toFixed(1)}" y1="${Y(v[p])}" x2="${xOf(i,n).toFixed(1)}" y2="${Y(x)}" stroke="${c}" stroke-width="1.2" stroke-dasharray="1.5 3.5" stroke-linecap="round" opacity=".75"/>`; p=i; }); return s;}
 function segs(v,n,Y){const out=[];let cur=[];v.forEach((x,i)=>{ if(x==null){ if(cur.length) out.push(cur.join(' ')); cur=[]; return;} cur.push(xOf(i,n).toFixed(1)+','+Y(x)); }); if(cur.length) out.push(cur.join(' ')); return out;}
 function axis(ks){const n=ks.length;return `<div class="nav small muted" style="margin:2px 0 0"><span>${esc(fmtDay(ks[0]))}</span><span>${esc(fmtDay(ks[Math.floor((n-1)/2)]))}</span><span>${esc(fmtDay(ks[n-1]))}</span></div>`}
 
 /* the overlap: up to three lines on one chart, each as its distance from its own usual; up means more of it unless flipped */
 function shuffled(arr){const n=arr.length, idx=arr.map((_,i)=>i); let seed=7; for(let i=n-1;i>0;i--){seed=(seed*9301+49297)%233280; const j=Math.floor(seed/233280*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]];} return idx.map(i=>arr[i]);}
-function overlapSvg(ks){const n=ks.length,h=220,lo=-3,hi=3,Y=x=>(h-(Math.max(lo,Math.min(hi,x))-lo)/(hi-lo)*h).toFixed(1);
-  let s=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(L('The chosen lines on one chart, each against its own usual','Les lignes choisies sur un seul graphique, chacune par rapport à ton habituel'))}" data-act="pickday">`+evBands(ks,h);
+/* a value past 3 typical spreads from the usual: the line runs off the chart (clipped, never laid flat along the edge),
+   and the day gets an open arrow at the edge pointing the way it went. Nothing is drawn where the value isn't. */
+let CLIPN=0;
+function overlapSvg(ks,bg){const n=ks.length,h=220,lo=-3,hi=3,Y=x=>(h-(x-lo)/(hi-lo)*h).toFixed(1), cid='ovc'+(++CLIPN);
+  let s=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(L('The chosen lines on one chart, each against its own usual','Les lignes choisies sur un seul graphique, chacune par rapport à ton habituel'))}" data-act="pickday"><defs><clipPath id="${cid}"><rect x="0" y="0" width="${W}" height="${h}"/></clipPath></defs>`+(bg?bg(n,h):evBands(ks,h));
   s+=`<rect x="0" y="${Y(1)}" width="${W}" height="${(Y(-1)-Y(1)).toFixed(1)}" fill="var(--soft)"/><line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="var(--mute)"/>`;
-  s+=`<text x="${W-4}" y="${(+Y(1)-4).toFixed(1)}" font-size="10" fill="var(--mute)" text-anchor="end">${esc(L('band: your usual range','bande : ta plage habituelle'))}</text><text x="4" y="12" font-size="10" fill="var(--mute)">↑ ${esc(L('more','plus'))}</text><text x="4" y="${h-4}" font-size="10" fill="var(--mute)">↓ ${esc(L('less','moins'))}</text>`;
-  for(const id of S.on){const t=TR[id]; if(!t) continue; const us=usual(t); if(!us) continue; let v=values(t,ks).map(x=>x==null?null:(x-us.m)/us.sc*(S.flip[id]?-1:1)); if(UI.shuf&&t.g!=='mind') v=shuffled(v);
-    const c=colOf(id); s+=segs(v,n,Y).map(p=>p.indexOf(' ')>0?`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${t.g==='mind'?2.6:1.8}" stroke-linejoin="round"/>`:'').join('');
-    v.forEach((x,i)=>{ if(x!=null) s+=`<circle cx="${xOf(i,n).toFixed(1)}" cy="${Y(x)}" r="${n>40?1.5:2.4}" fill="${c}"/>`; });}
+  s+=`<text x="${W-4}" y="${(+Y(1)-4).toFixed(1)}" font-size="10" fill="var(--mute)" text-anchor="end">${esc(L('band: your usual range','bande : ta plage habituelle'))}</text><text x="4" y="12" font-size="10" fill="var(--mute)">↑ ${esc(L('more','plus'))}</text><text x="4" y="${h-8}" font-size="10" fill="var(--mute)">↓ ${esc(L('less','moins'))}</text>`;
+  for(const id of S.on){const t=TR[id]; if(!t) continue; const us=usual(t); if(!us) continue; const raw=values(t,ks); let idx=raw.map((_,i)=>i); let v=raw.map(x=>x==null?null:(x-us.m)/us.sc*(S.flip[id]?-1:1)); if(UI.shuf&&!bg&&t.g!=='mind'){ idx=shuffled(idx); v=idx.map(i=>v[i]); }
+    const c=colOf(id); s+=`<g clip-path="url(#${cid})">`+bridges(v,n,Y,c)+segs(v,n,Y).map(p=>p.indexOf(' ')>0?`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${t.g==='mind'?2.6:1.8}" stroke-linejoin="round"/>`:'').join('')+'</g>';
+    v.forEach((x,i)=>{ if(x==null) return; const cx=xOf(i,n);
+      if(x>hi||x<lo){ const up=x>hi, y=up?1:h-1, d=up?7:-7; s+=`<path class="off" d="M${(cx-4.5).toFixed(1)},${y+d} L${cx.toFixed(1)},${y} L${(cx+4.5).toFixed(1)},${y+d} Z" fill="var(--card)" stroke="${c}" stroke-width="1.6"><title>${esc(P(t.t)+' · '+withUnit(raw[idx[i]],t))}</title></path>`; return; }
+      s+=`<circle cx="${cx.toFixed(1)}" cy="${Y(x)}" r="${n>40?1.5:2.4}" fill="${c}"/>`; });}
   return s+'</svg>';}
 
 /* one day, hour by hour, from the day's start to the next */
@@ -266,7 +281,7 @@ function dayView(k){const M=model(), d=M.days[k]||{}, st=dayStart(k,M.roll), it=
    ${it.length?`<ul class="hours">${it.map(x=>`<li><b>${esc(hh(x.t))}</b> ${esc(x.txt)}</li>`).join('')}</ul>`:`<p class="small muted">${esc(L('Nothing with a time on this day.','Rien avec une heure ce jour-là.'))}</p>`}`;}
 
 /* ---------- dated events (kept here, on this phone) ---------- */
-const EVN={ill:['Illness','Maladie'],med:['New medication or supplement','Nouveau médicament ou supplément'],vax:['Vaccine','Vaccin'],other:['Other','Autre']};
+const EVN={ill:['Illness','Maladie'],med:['New medication or supplement','Nouveau médicament ou supplément'],vax:['Vaccine','Vaccin'],other:['Other','Autre'],test:['A change I’m testing','Un changement que je teste']};
 function shownEvents(){return S.example?EXAMPLE_EVENTS():S.events}
 
 /* ---------- screens ---------- */
@@ -291,8 +306,9 @@ function vZoom(ks){const z=[[90,['90 days','90 jours']],[28,['28 days','28 jours
   <div class="nav"><button type="button" data-act="pan" data-v="-1" aria-label="${esc(L('Earlier','Plus tôt'))}">‹</button><b>${esc(S.zoom===1?fmtDay(ks[0],true):fmtDay(ks[0])+' – '+fmtDay(ks[ks.length-1]))}</b><button type="button" data-act="pan" data-v="1" aria-label="${esc(L('Later','Plus tard'))}" ${atEnd?'disabled':''}>›</button></div>`;}
 function vPicture(){const M=model(), ks=windowKeys();
   let h=`<div class="card"><h2>${esc(L('The picture','L’image'))}</h2>
-   <div class="seg" role="group" aria-label="${esc(L('View','Vue'))}"><button type="button" data-act="mode" data-v="side" aria-pressed="${S.mode==='side'}">${esc(L('Side by side','Côte à côte'))}</button><button type="button" data-act="mode" data-v="overlap" aria-pressed="${S.mode==='overlap'}">${esc(L('Overlap','Superposées'))}</button></div>
-   ${vZoom(ks)}`;
+   <div class="seg" role="group" aria-label="${esc(L('View','Vue'))}"><button type="button" data-act="mode" data-v="side" aria-pressed="${S.mode==='side'}">${esc(L('Side by side','Côte à côte'))}</button><button type="button" data-act="mode" data-v="overlap" aria-pressed="${S.mode==='overlap'}">${esc(L('Overlap','Superposées'))}</button><button type="button" data-act="mode" data-v="compare" aria-pressed="${S.mode==='compare'}">${esc(L('Compare','Comparer'))}</button></div>`;
+  if(S.mode==='compare') return h+vCompare()+'</div>';
+  h+=vZoom(ks);
   if(S.zoom===1) return h+dayView(ks[0])+'</div>';
   if(S.mode==='side'){
     h+=`<p class="small muted">${esc(L('Each line in its own units. The dashed line is your usual: the middle of all the days your tools hold. Shaded: your dated events. Tap a day to see its hours.','Chaque ligne dans ses propres unités. Le pointillé est ton habituel : le milieu de tous les jours que tes outils contiennent. En ombré : tes événements datés. Touche un jour pour voir ses heures.'))}</p>`;
@@ -306,7 +322,7 @@ function vPicture(){const M=model(), ks=windowKeys();
   const avail=TRACKS.filter(t=>t.kind==='line'&&usual(t)&&covered(t,ks)>0);
   const chip=t=>{const on=S.on.includes(t.id); return `<button type="button" class="chip" data-act="line" data-v="${esc(t.id)}" aria-pressed="${on}"><i style="background:${colOf(t.id)}"></i>${esc(P(t.t))}</button>`;};
   const main=avail.filter(t=>t.g!=='comp'), comp=avail.filter(t=>t.g==='comp'&&values(t,ks).some(v=>v>0));
-  h+=`<p class="small muted">${esc(L(`Up to ${MAXLINES} lines, each as its distance from your own usual. Up means more of it; flip a line to read it the other way.`,`Jusqu’à ${MAXLINES} lignes, chacune comme sa distance à ton habituel. En haut veut dire plus; inverse une ligne pour la lire dans l’autre sens.`))}</p>
+  h+=`<p class="small muted">${esc(L(`Up to ${MAXLINES} lines, each as its distance from your own usual. Up means more of it; flip a line to read it the other way. An open arrow at the edge: that day went past the chart.`,`Jusqu’à ${MAXLINES} lignes, chacune comme sa distance à ton habituel. En haut veut dire plus; inverse une ligne pour la lire dans l’autre sens. Une flèche vide au bord : ce jour-là est sorti du graphique.`))}</p>
    <div class="chips">${main.map(chip).join('')}</div>${comp.length?`<details><summary>${esc(P(GRP.comp))} (${comp.length})</summary><div class="chips">${comp.map(chip).join('')}</div></details>`:''}
    ${UI.msg?`<p class="msg" role="status">${esc(UI.msg)}</p>`:''}
    ${overlapSvg(ks)}${axis(ks)}
@@ -315,17 +331,141 @@ function vPicture(){const M=model(), ks=windowKeys();
    <p class="small muted">${esc(L('Mixed up: the same body lines with their days mixed up, the mind lines left where they are. Compare the two. If the lines rise together in real time and not when mixed up, the timing is part of it. If they rise together both ways, the timing isn’t what makes them match.','Mélangées : les mêmes lignes du corps avec leurs jours mélangés, les lignes de l’esprit laissées en place. Compare les deux. Si les lignes montent ensemble dans le vrai temps et pas une fois mélangées, le moment en fait partie. Si elles montent ensemble dans les deux cas, ce n’est pas le moment qui les fait coïncider.'))}</p>`;
   return h+'</div>';}
 const fmtN=x=>x==null?'':(Math.abs(x)>=100?Math.round(x):Math.round(x*10)/10).toLocaleString(S.lang==='fr'?'fr-CA':'en-CA');
-function vEvents(){const ev=shownEvents().slice().sort((a,b)=>a.from<b.from?1:-1);
+function vEvents(){const ev=shownEvents().filter(e=>e.kind!=='test').sort((a,b)=>a.from<b.from?1:-1);
   return `<div class="card"><h2>${esc(L('Dated events','Événements datés'))}</h2><p class="small muted">${esc(L('An illness, a new medication or supplement, a vaccine: logged when it happens, so it shows on the picture. They stay here, on this phone.','Une maladie, un nouveau médicament ou supplément, un vaccin : notés quand ça arrive, pour qu’ils paraissent sur l’image. Ils restent ici, sur ce téléphone.'))}</p>
    ${ev.map(e=>`<div class="ev"><span><b>${esc(P(EVN[e.kind]))}</b> · ${esc(fmtDay(e.from))}${e.to&&e.to!==e.from?' – '+esc(fmtDay(e.to)):''}${e.note?'<br><span class="muted">'+esc(e.note)+'</span>':''}</span>${S.example?'':`<button type="button" class="btn warn" style="min-height:36px" data-act="evdel" data-v="${esc(e.id)}" aria-label="${esc(L('Remove','Retirer')+' '+P(EVN[e.kind]))}">${esc(L('Remove','Retirer'))}</button>`}</div>`).join('')}
    ${S.example?'':`<button type="button" class="btn" data-act="evadd">${esc(L('Add an event','Ajouter un événement'))}</button>`}</div>`;}
+/* ---------- Compare: two or three groups of days the person chooses; the same lines drawn for each. Nothing else is worked out. ---------- */
+const MARKS=[{id:'crash',t:['A crash · The Patch','Un crash · La Patch']},{id:'heavy',t:['A heavy day · The Patch','Une journée lourde · La Patch']},{id:'gutbad',t:['A bad day · Food Trial Log','Une mauvaise journée · Food Trial Log']},{id:'inc',t:['An incident · Sollum','Un incident · Sollum']}];
+function daysBetween(a,b){const o=[]; if(!a||!b||a>b) return o; for(let k=a;k<=b;k=keyAdd(k,1)) o.push(k); return o;}
+function eventsAll(){return shownEvents().slice().sort((a,b)=>a.from<b.from?-1:1)}
+function inEvent(e,k,last){return k>=e.from&&k<=(e.to||last||k)}
+function cmpGroups(){const M=model(), C=S.cmp, last=M.last, first=M.keys[0];
+  if(!last) return null;
+  let G=[], split=null;
+  if(C.by==='date'){
+    const e=C.ev?eventsAll().find(x=>x.id===C.ev):null, D=e?e.from:C.date;
+    if(!D) return {G:[],need:L('Pick a change, an event or a date.','Choisis un changement, un événement ou une date.')};
+    const end=e&&e.to?e.to:null, during=daysBetween(D,end||last);
+    const span=C.span===0?null:(C.span||Math.max(1,Math.min(during.length||1,28)));
+    const take=(arr,n)=>n==null?arr:arr.slice(0,n);
+    const before=span==null?daysBetween(first,keyAdd(D,-1)):daysBetween(keyAdd(D,-span),keyAdd(D,-1));
+    G.push({name:L(`Before ${fmtDay(D)}`,`Avant le ${fmtDay(D)}`),days:before});
+    G.push({name:end?L(`${fmtDay(D)} to ${fmtDay(end)}`,`Du ${fmtDay(D)} au ${fmtDay(end)}`):L(`Since ${fmtDay(D)}`,`Depuis le ${fmtDay(D)}`),days:take(during,span)});
+    if(end&&end<last) G.push({name:L(`After ${fmtDay(end)}`,`Après le ${fmtDay(end)}`),days:take(daysBetween(keyAdd(end,1),last),span)});
+  } else if(C.by==='cond'){
+    const t=TR[C.line]; if(!t) return {G:[],need:L('Pick a line.','Choisis une ligne.')}; const us=usual(t); const cut=C.cut!=null?C.cut:(us?Math.round(us.m*10)/10:0); split=t.id;
+    const A=[],B=[],As=[],Bs=[]; for(const k of M.keys){ const v=t.val(M.days[k]); if(v==null) continue; (v<cut?A:B).push(C.lag?keyAdd(k,1):k); (v<cut?As:Bs).push(k); }
+    const nm=P(t.t), cu=withUnit(cut,t), pre=C.lag?L('The day after: ','Le lendemain : '):'';
+    G=[{name:pre+L(`${nm} under ${cu}`,`${nm} sous ${cu}`),days:A,src:As},{name:pre+L(`${nm} ${cu} or more`,`${nm} ${cu} ou plus`),days:B,src:Bs}];
+  } else {
+    const A=[],B=[], ev=C.mark.startsWith('ev:')?eventsAll().find(x=>'ev:'+x.id===C.mark):null, mk=MARKS.find(m=>m.id===C.mark);
+    if(!ev&&!mk) return {G:[],need:L('Pick a mark.','Choisis une marque.')};
+    for(const k of M.keys){ const d=M.days[k]; let on=null;
+      if(ev) on=inEvent(ev,k,last); else if(C.mark==='heavy') on=d.patch&&d.patch.load?d.patch.load==='heavy':null; else { const v=TR[C.mark].val(d); on=v==null?null:!!v; }
+      if(on==null) continue; (on?A:B).push(C.lag?keyAdd(k,1):k); }
+    const nm=ev?P(EVN[ev.kind])+(ev.note?' · '+ev.note:''):P(mk.t);
+    G=C.lag?[{name:L(`The day after: ${nm}`,`Le lendemain : ${nm}`),days:A},{name:L('The day after another day','Le lendemain d’un autre jour'),days:B}]:[{name:L(`Days with: ${nm}`,`Jours avec : ${nm}`),days:A},{name:L('The other days','Les autres jours'),days:B}];
+  }
+  /* a day after the last day held doesn't exist yet: never counted */
+  G=G.map(g=>{ const keep=g.days.map(k=>k<=last); return {name:g.name,days:g.days.filter((k,i)=>keep[i]),src:g.src?g.src.filter((k,i)=>keep[i]):null}; });
+  let left=0;
+  if(C.noIll){ const ill=eventsAll().filter(e=>e.kind==='ill'); if(ill.length) G=G.map(g=>{ const keep=g.days.map(k=>!ill.some(e=>inEvent(e,k,last))); left+=keep.filter(x=>!x).length; return {name:g.name,days:g.days.filter((k,i)=>keep[i]),src:g.src?g.src.filter((k,i)=>keep[i]):null}; }); }
+  return {G,split,left};}
+const GCOL=['var(--blue)','var(--brass)','var(--mute)'];
+function cmpRow(t,G,own){const vs=G.map(g=>((own&&g.src)?g.src:g.days).map(k=>model().days[k]?t.val(model().days[k]):null).filter(v=>v!=null));
+  const n=vs.reduce((a,v)=>a+v.length,0); if(!n) return '';
+  const name=`<div class="lab"><b>${esc(P(t.t))}</b>${own?`<span>${esc(L('the split, on its own days','la séparation, sur ses propres jours'))}</span>`:''}</div>`;
+  if(t.kind==='mark') return `<div class="trk">${name}<div class="small">${G.map((g,i)=>`<span style="color:${GCOL[i]};font-weight:700">●</span> ${esc(L(`${vs[i].filter(v=>v).length} of ${vs[i].length} days`,`${vs[i].filter(v=>v).length} jours sur ${vs[i].length}`))}`).join(' · ')}</div></div>`;
+  const all=[].concat(...vs); let lo=Math.min(...all), hi=Math.max(...all); if(!(hi>lo)) hi=lo+1;
+  const X=v=>(10+(v-lo)/(hi-lo)*(W-96)).toFixed(1), rh=20, h=G.length*rh+16;
+  let s=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(P(t.t))}">`;
+  G.forEach((g,i)=>{const y=12+i*rh, seen={}; s+=`<line x1="6" x2="${W-82}" y1="${y}" y2="${y}" stroke="var(--line)"/>`;
+    vs[i].forEach(v=>{const kx=Math.round(+X(v)/3); seen[kx]=(seen[kx]||0)+1; const k=seen[kx]-1; s+=`<circle cx="${X(v)}" cy="${(y+((k%3)-1)*4.5).toFixed(1)}" r="3.4" fill="${GCOL[i]}" fill-opacity=".75"/>`;});
+    const m=median(vs[i]); if(m!=null) s+=`<line x1="${X(m)}" x2="${X(m)}" y1="${y-8}" y2="${y+8}" stroke="var(--ink)" stroke-width="2.5"/>`;
+    s+=`<text x="${W-76}" y="${y+4}" font-size="10.5" fill="var(--mute)">${esc(m==null?L('no days','aucun jour'):fmtN(m)+(unitOf(t)?(unitOf(t)==='%'&&S.lang==='en'?'':' ')+unitOf(t):''))} · ${vs[i].length}</text>`;});
+  s+=`<text x="8" y="${h-1}" font-size="9.5" fill="var(--mute)">${esc(withUnit(lo,t))}</text><text x="${W-82}" y="${h-1}" font-size="9.5" fill="var(--mute)" text-anchor="end">${esc(withUnit(hi,t))}</text></svg>`;
+  return `<div class="trk">${name}${s}</div>`;}
+/* how many of a group's days have anything logged at all; a day with nothing stays a gap */
+function logged(g){const M=model(), x=g.days.filter(k=>M.days[k]).length, y=g.days.length; return x===y?L(`${y} days`,`${y} jours`):L(`logged ${x} of ${y} days`,`${x} jours notés sur ${y}`);}
+/* Compare, over time: the chosen lines overlapped, each against its own usual, with the groups' days coloured underneath */
+function cmpTime(R){const M=model(), all=[].concat(...R.G.map(g=>g.days)).sort(); if(!all.length) return '';
+  let a=all[0], b=all[all.length-1]; const lim=keyAdd(b,-89); if(a<lim) a=lim; const ks=daysBetween(a,b), gi={};
+  R.G.forEach((g,i)=>g.days.forEach(k=>{ if(!(k in gi)) gi[k]=i; }));
+  const contiguous=S.cmp.by==='date';
+  const bg=(n,h)=>{let s=''; ks.forEach((k,i)=>{ if(!(k in gi)) return; const w=n>1?(W-16)/(n-1):W, x=xOf(i,n)-w/2, c=GCOL[gi[k]];
+      s+=contiguous?`<rect x="${x.toFixed(1)}" y="0" width="${(w+.4).toFixed(1)}" height="${h}" fill="${c}" opacity=".13"/>`:`<rect x="${(x+w*.15).toFixed(1)}" y="${h-4}" width="${(w*.7).toFixed(1)}" height="4" fill="${c}" opacity=".85"/>`; }); return s;};
+  const avail=TRACKS.filter(t=>t.kind==='line'&&usual(t)&&covered(t,ks)>0&&t.g!=='comp');
+  const chip=t=>{const on=S.on.includes(t.id); return `<button type="button" class="chip" data-act="line" data-v="${esc(t.id)}" aria-pressed="${on}"><i style="background:${colOf(t.id)}"></i>${esc(P(t.t))}</button>`;};
+  const cut=all[0]<a?`<p class="small muted">${esc(L('Over time: the last 90 days of these groups.','Dans le temps : les 90 derniers jours de ces groupes.'))}</p>`:'';
+  return `<div class="grp">${esc(L('Over time','Dans le temps'))}</div>
+   <p class="small muted">${esc(L(`Up to ${MAXLINES} lines on one chart, each as its distance from your own usual; the same lines as in Overlap. ${contiguous?'The shading shows':'The coloured ticks show'} which group each day is in. Where nothing was logged, the line goes dotted; an open arrow at the edge means that day went past the chart.`,`Jusqu’à ${MAXLINES} lignes sur un seul graphique, chacune comme sa distance à ton habituel; les mêmes lignes que dans Superposées. ${contiguous?'L’ombrage montre':'Les traits de couleur montrent'} dans quel groupe est chaque jour. Là où rien n’a été noté, la ligne devient pointillée; une flèche vide au bord veut dire que ce jour-là est sorti du graphique.`))}</p>${cut}
+   <div class="chips">${avail.map(chip).join('')}</div>${UI.msg?`<p class="msg" role="status">${esc(UI.msg)}</p>`:''}
+   ${overlapSvg(ks,bg).replace(' data-act="pickday"','')}${axis(ks)}
+   <div class="leg">${S.on.filter(id=>TR[id]&&TR[id].g!=='comp').map(id=>`<div><span><i style="background:${colOf(id)}"></i>${esc(P(TR[id].t))}${S.flip[id]?' '+esc(L('(flipped: up means less)','(inversée : en haut veut dire moins)')):''}</span><button type="button" class="btn" style="min-height:36px;padding:4px 10px" data-act="flip" data-v="${esc(id)}" aria-pressed="${!!S.flip[id]}">${esc(L('Flip','Inverser'))}</button></div>`).join('')}</div>
+   <div class="grp">${esc(L('Group by group','Groupe par groupe'))}</div>`;}
+function vCompare(){const M=model(), C=S.cmp, ev=eventsAll();
+  const seg=(act,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${esc(P(l))}</button>`).join('')}</div>`;
+  let h=`<p class="small muted">${esc(L('Pick two groups of days. The same lines are drawn for each, side by side. Each dot is a day; the bar is the middle of the group; the number is how many days it holds. Colours tell the groups apart, nothing more.','Choisis deux groupes de jours. Les mêmes lignes sont tracées pour chacun, côte à côte. Chaque point est un jour; la barre est le milieu du groupe; le nombre, combien de jours il contient. Les couleurs distinguent les groupes, rien de plus.'))}</p>`;
+  h+=seg('cmpby',[['date',['A date or a change','Une date ou un changement']],['cond',['A condition','Une condition']],['mark',['A mark','Une marque']]],C.by);
+  if(C.by==='date'){
+    h+=`<label class="sr" for="cmpev">${esc(L('Split at','Séparer à'))}</label><select id="cmpev" data-act="cmpev" class="btn" style="width:100%">${[['',L('A date I pick','Une date que je choisis')]].concat(ev.map(e=>[e.id,P(EVN[e.kind])+(e.note?' · '+e.note:'')+' · '+fmtDay(e.from)])).map(([v,l])=>`<option value="${esc(v)}" ${(C.ev||'')===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+    if(!C.ev) h+=`<label class="small" for="cmpdate">${esc(L('The date','La date'))}</label> <input type="date" id="cmpdate" data-act="cmpdate" value="${esc(C.date||'')}" max="${esc(M.last||'')}" class="btn">`;
+    h+=`<p class="small muted" style="margin:6px 0 0">${esc(L('Days on each side','Jours de chaque côté'))}</p>`+seg('cmpspan',[['',['Auto','Auto']],['7',['7','7']],['14',['14','14']],['28',['28','28']],['0',['All','Tous']]],C.span==null?'':C.span);
+  } else if(C.by==='cond'){
+    const lines=TRACKS.filter(t=>t.kind==='line'&&usual(t)); const t=TR[C.line]&&lines.includes(TR[C.line])?TR[C.line]:lines[0];
+    if(t&&C.line!==t.id) C.line=t.id;
+    const us=t?usual(t):null, cut=C.cut!=null?C.cut:(us?Math.round(us.m*10)/10:0);
+    h+=`<label class="sr" for="cmpline">${esc(L('The line','La ligne'))}</label><select id="cmpline" data-act="cmpline" class="btn" style="width:100%">${lines.map(x=>`<option value="${esc(x.id)}" ${t&&x.id===t.id?'selected':''}>${esc(P(x.t))}</option>`).join('')}</select>`;
+    if(t) h+=`<p class="small" style="margin:6px 0 0"><label for="cmpcut">${esc(L('Under','Sous'))}</label> <input type="number" id="cmpcut" data-act="cmpcut" step="any" value="${esc(cut)}" class="btn" style="width:110px"> ${esc(unitOf(t))} <span class="muted">${esc(L(`· your usual: ${withUnit(us.m,t)}`,`· ton habituel : ${withUnit(us.m,t)}`))}</span></p>`;
+  } else {
+    const opts=MARKS.map(m=>[m.id,P(m.t)]).concat(ev.map(e=>['ev:'+e.id,P(EVN[e.kind])+(e.note?' · '+e.note:'')]));
+    h+=`<label class="sr" for="cmpmark">${esc(L('The mark','La marque'))}</label><select id="cmpmark" data-act="cmpmark" class="btn" style="width:100%">${opts.map(([v,l])=>`<option value="${esc(v)}" ${C.mark===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  }
+  if(C.by!=='date') h+=seg('cmplag',[['0',['The same day','Le même jour']],['1',['The next day','Le lendemain']]],C.lag);
+  if(ev.some(e=>e.kind==='ill')) h+=`<label class="small" style="display:flex;gap:8px;align-items:center;min-height:40px"><input type="checkbox" data-act="cmpill" ${C.noIll?'checked':''} style="width:20px;height:20px"> ${esc(L('Leave out days during an illness','Laisser de côté les jours de maladie'))}</label>`;
+  const R=cmpGroups(); if(!R) return h; if(R.need) return h+`<p class="msg">${esc(R.need)}</p>`;
+  h+=`<div class="leg">${R.G.map((g,i)=>`<div><span><i style="background:${GCOL[i]};width:10px;height:10px;border-radius:50%"></i><b>${esc(g.name)}</b></span><span class="muted">${esc(logged(g))}</span></div>`).join('')}</div>`;
+  h+=cmpTime(R);
+  if(R.left) h+=`<p class="small muted">${esc(L(`${R.left} days during an illness left out.`,`${R.left} jours de maladie laissés de côté.`))}</p>`;
+  const order=TRACKS.filter(t=>t.g!=='comp'); if(R.split){ const i=order.findIndex(t=>t.id===R.split); if(i>0) order.unshift(order.splice(i,1)[0]); }
+  h+=order.map(t=>cmpRow(t,R.G,t.id===R.split)).join('');
+  const comp=TRACKS.filter(t=>t.g==='comp').map(t=>({t,html:cmpRow(t,R.G)})).filter(x=>x.html&&R.G.some(g=>g.days.some(k=>model().days[k]&&(t=>t.val(model().days[k]))(x.t)>0)));
+  if(comp.length) h+=`<details><summary>${esc(P(GRP.comp))} (${comp.length})</summary>${comp.map(x=>x.html).join('')}</details>`;
+  h+=`<p class="small muted">${esc(C.by==='date'?L('A before and after also moves with everything else that changed in those weeks: season, work, an illness. Your dated events show what you logged of them.','Un avant et après bouge aussi avec tout ce qui a changé ces semaines-là : la saison, le travail, une maladie. Tes événements datés montrent ce que tu en as noté.'):L('A condition and the lines beside it can have a third thing in common: a heavy shift brings short sleep and caffeine together.','Une condition et les lignes à côté peuvent avoir une troisième chose en commun : un gros quart amène ensemble peu de sommeil et de la caféine.'))}</p>`;
+  return h;}
+
+/* ---------- the bench: changes being tested, and what the person saw ---------- */
+function vBench(){const ts=shownEvents().filter(e=>e.kind==='test').sort((a,b)=>a.from<b.from?1:-1), today=fmtD(new Date(Date.now()-model().roll*H));
+  return `<div class="card"><h2>${esc(L('The bench','L’établi'))}</h2><p class="small muted">${esc(L('Mark a change you’re testing. It shows on every line, and Compare can set before, during and after side by side. What you saw stays in your own words.','Marque un changement que tu testes. Il paraît sur chaque ligne, et Comparer peut mettre l’avant, le pendant et l’après côte à côte. Ce que tu as vu reste dans tes mots.'))}</p>
+   ${ts.map(e=>`<div class="ev" style="flex-direction:column;align-items:stretch"><div><b>${esc(e.note)}</b> · ${esc(e.to?L(`${fmtDay(e.from)} to ${fmtDay(e.to)}`,`du ${fmtDay(e.from)} au ${fmtDay(e.to)}`):L(`since ${fmtDay(e.from)}`,`depuis le ${fmtDay(e.from)}`))}</div>
+     ${(e.saw||[]).map((x,i)=>`<div class="small"><span class="muted">${esc(L('What I saw','Ce que j’ai vu'))} · ${esc(fmtDay(x.d))}</span><br>${esc(x.t)}${S.example?'':` <button type="button" class="btn" style="min-height:32px;padding:2px 8px;font-size:.8rem" data-act="sawdel" data-v="${esc(e.id)}:${i}">${esc(L('Remove','Retirer'))}</button>`}</div>`).join('')}
+     <div><button type="button" class="btn" data-act="cmpopen" data-v="${esc(e.id)}">${esc(L('Compare','Comparer'))}</button>${S.example?'':`<button type="button" class="btn" data-act="saw" data-v="${esc(e.id)}">${esc(L('What I saw','Ce que j’ai vu'))}</button>${e.to?'':`<button type="button" class="btn" data-act="testend" data-v="${esc(e.id)}">${esc(L('It stopped today','Ça s’est arrêté aujourd’hui'))}</button>`}<button type="button" class="btn warn" data-act="evdel" data-v="${esc(e.id)}">${esc(L('Remove','Retirer'))}</button>`}</div></div>`).join('')}
+   ${S.example?'':`<button type="button" class="btn pri" data-act="testadd">${esc(L('Mark a change','Marquer un changement'))}</button>`}</div>`;}
+function testSheet(){const today=fmtD(new Date(Date.now()-model().roll*H));
+  openSheet(`<h3 id="sheetTitle">${esc(L('Mark a change','Marquer un changement'))}</h3>
+   <label for="tname">${esc(L('What you’re changing, in a few words','Ce que tu changes, en quelques mots'))}</label><input type="text" id="tname" maxlength="60" placeholder="${esc(L('No caffeine after noon','Pas de caféine après midi'))}">
+   <label for="tfrom">${esc(L('Since','Depuis'))}</label><input type="date" id="tfrom" value="${today}" max="${today}">
+   <p class="msg" id="tmsg" role="status"></p>
+   <div class="small" style="margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px"><b>${esc(L('Before you test, some facts about safety','Avant de tester, quelques faits de sécurité'))}</b><ul style="margin:6px 0 0;padding-left:18px">
+    <li>${esc(L('A food that brought signs of allergy (swelling of the lips or throat, hives, wheezing, fainting) isn’t put back at home. That goes to an allergist.','Un aliment qui a donné des signes d’allergie (enflure des lèvres ou de la gorge, urticaire, sifflement, évanouissement) ne se réintroduit pas à la maison. C’est pour un allergologue.'))}</li>
+    <li>${esc(L('Prescribed medication isn’t changed on the strength of a chart. A pattern around it goes to the prescriber.','Un médicament prescrit ne se change pas sur la foi d’un graphique. Un patron autour de lui va à la personne qui l’a prescrit.'))}</li>
+    <li>${esc(L('Heavy drinking isn’t stopped all at once on the strength of a chart. Withdrawal can be dangerous; a doctor can help.','Une forte consommation d’alcool ne s’arrête pas d’un coup sur la foi d’un graphique. Le sevrage peut être dangereux; un médecin peut aider.'))}</li>
+    <li>${esc(L('A substance you’re trying to stop isn’t put back to test it. Its line is something to watch.','Une substance que tu essaies d’arrêter ne se reprend pas pour la tester. Sa ligne est à surveiller.'))}</li></ul></div>
+   <button type="button" class="btn pri" data-act="testsave">${esc(L('Save','Enregistrer'))}</button><button type="button" class="btn" data-act="close">${esc(L('Cancel','Annuler'))}</button>`);}
+function sawSheet(id){const today=fmtD(new Date(Date.now()-model().roll*H)), e=S.events.find(x=>x.id===id); if(!e) return;
+  openSheet(`<h3 id="sheetTitle">${esc(L('What I saw','Ce que j’ai vu'))} · ${esc(e.note)}</h3><p class="small muted">${esc(L('In your own words. Patterns adds nothing to it.','Dans tes mots. Patterns n’y ajoute rien.'))}</p>
+   <label for="sawd">${esc(L('Date','Date'))}</label><input type="date" id="sawd" value="${today}" max="${today}">
+   <label for="sawt">${esc(L('What you saw','Ce que tu as vu'))}</label><textarea id="sawt" class="raw" style="min-height:110px;font:inherit" maxlength="600"></textarea>
+   <p class="msg" id="sawmsg" role="status"></p>
+   <button type="button" class="btn pri" data-act="sawsave" data-v="${esc(id)}">${esc(L('Save','Enregistrer'))}</button><button type="button" class="btn" data-act="close">${esc(L('Cancel','Annuler'))}</button>`);}
 function render(){const M=model(), a=document.getElementById('app'); document.documentElement.lang=S.lang==='fr'?'fr-CA':'en-CA';
   const anyData=SOURCES.some(s=>M.found[s.id]);
   let h=vTop();
   if(S.example) h+=`<div class="band" role="status"><span>${esc(L('Example days. Made up, not yours.','Des jours d’exemple. Inventés, pas les tiens.'))}</span><button type="button" data-act="example">${esc(L('Back to my days','Revenir à mes jours'))}</button></div>`;
   h+=`<h1>Patterns</h1><p class="muted">${esc(L('Your tools side by side, against your own usual. It reads what they share on this phone and changes none of them.','Tes outils côte à côte, par rapport à ton habituel. Il lit ce qu’ils partagent sur ce téléphone et ne change rien dans aucun.'))}</p>
-   <p class="small muted">${esc(L('Choosing a target, the suspects and the bench, where one thing is tested at a time, are being built.','Le choix d’une cible, les suspects et l’établi, où une seule chose est testée à la fois, sont en construction.'))}</p>`;
-  if(!anyData) h+=vEmpty(); else h+=vCoverage()+vPicture()+vEvents();
+`;
+  if(!anyData) h+=vEmpty(); else h+=vCoverage()+vPicture()+vBench()+vEvents();
   h+=`<p class="small muted" style="margin-top:18px">${esc(L('It reports what was recorded and how it compares. It doesn’t say what caused what.','Il rapporte ce qui a été noté et comment ça se compare. Il ne dit pas ce qui a causé quoi.'))}</p>`;
   a.innerHTML=h;}
 
@@ -370,6 +510,20 @@ function act(a,v,el){switch(a){
   case 'flip': if(S.flip[v]) delete S.flip[v]; else S.flip[v]=true; save(); render(); break;
   case 'shuffle': UI.shuf=!UI.shuf; render(); break;
   case 'evadd': evSheet(); break;
+  case 'testadd': testSheet(); break;
+  case 'testsave': { const name=sheet.querySelector('#tname').value.trim(), from=sheet.querySelector('#tfrom').value; const e={id:'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:'test',from,to:null,note:name||null,saw:[]};
+    if(!okEv(e)){ sheet.querySelector('#tmsg').textContent=name?L('Check the date.','Vérifie la date.'):L('Give the change a name.','Donne un nom au changement.'); return; }
+    S.events.push(e); save(); closeSheet(); render(); break; }
+  case 'testend': { const e=S.events.find(x=>x.id===v); if(e){ const t=fmtD(new Date(Date.now()-model().roll*H)); e.to=t<e.from?e.from:t; save(); render(); } break; }
+  case 'saw': sawSheet(v); break;
+  case 'sawsave': { const e=S.events.find(x=>x.id===v), d=sheet.querySelector('#sawd').value, t=sheet.querySelector('#sawt').value.trim(); if(!e) break;
+    if(!t||!DRE.test(d)){ sheet.querySelector('#sawmsg').textContent=L('Write what you saw, with a date.','Écris ce que tu as vu, avec une date.'); return; }
+    (e.saw||(e.saw=[])).push({d,t:t.slice(0,600)}); e.saw.sort((a,b)=>a.d<b.d?-1:1); save(); closeSheet(); render(); break; }
+  case 'sawdel': { const [id,i]=v.split(':'), e=S.events.find(x=>x.id===id); if(e&&e.saw){ e.saw.splice(+i,1); save(); render(); } break; }
+  case 'cmpopen': S.mode='compare'; S.cmp=Object.assign({},S.cmp,{by:'date',ev:v}); save(); render(); { const c=document.querySelector('.card h2'); const pic=[...document.querySelectorAll('.card h2')].find(x=>/picture|image/i.test(x.textContent)); if(pic) try{pic.scrollIntoView({block:'start'})}catch(e){} } break;
+  case 'cmpby': S.cmp.by=v; save(); render(); break;
+  case 'cmpspan': S.cmp.span=v===''?null:+v; save(); render(); break;
+  case 'cmplag': S.cmp.lag=+v; save(); render(); break;
   case 'evkind': sheet.querySelectorAll('[data-act="evkind"]').forEach(b=>{const on=b.dataset.v===v; b.setAttribute('aria-checked',on); b.setAttribute('aria-pressed',on);}); break;
   case 'evsave': { const k=(sheet.querySelector('[data-act="evkind"][aria-checked="true"]')||{}).dataset; const from=sheet.querySelector('#evfrom').value, to=sheet.querySelector('#evto').value||null, note=sheet.querySelector('#evnote').value.trim()||null;
     const e={id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:k?k.v:'ill',from,to,note};
@@ -377,9 +531,18 @@ function act(a,v,el){switch(a){
     S.events.push(e); save(); closeSheet(); render(); break; }
   case 'evdel': S.events=S.events.filter(e=>e.id!==v); save(); render(); break;
 }}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]'); if(!b||/^(SELECT|INPUT|OPTION|TEXTAREA)$/.test(b.tagName)) return; const a=b.dataset.act;
   if(a==='pickday'){ const svg=b, r=svg.getBoundingClientRect(), ks=windowKeys(), n=ks.length, x=(e.clientX-r.left)/r.width*W; let best=0,bd=1e9; ks.forEach((k,i)=>{const dd=Math.abs(xOf(i,n)-x); if(dd<bd){bd=dd;best=i}}); UI.end=ks[best]>=model().last?null:ks[best]; S.zoom=1; save(); render(); return; }
   act(a,b.dataset.v,b);});
+document.addEventListener('change',e=>{const el=e.target; if(!el||!el.dataset||!el.dataset.act) return; const a=el.dataset.act, C=S.cmp;
+  if(a==='cmpev'){ C.ev=el.value||null; }
+  else if(a==='cmpdate'){ C.date=DRE.test(el.value)?el.value:null; C.ev=null; }
+  else if(a==='cmpline'){ C.line=el.value; C.cut=null; }
+  else if(a==='cmpcut'){ const x=parseFloat(el.value); C.cut=isFinite(x)?x:null; }
+  else if(a==='cmpmark'){ C.mark=el.value; }
+  else if(a==='cmpill'){ C.noIll=el.checked; }
+  else return;
+  save(); render(); const back=document.getElementById(el.id); if(back) try{back.focus({preventScroll:true})}catch(x){} });
 window.addEventListener('storage',e=>{ if(!e.key||/^v3k\./.test(e.key)){ invalidate(); render(); } });
 document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ invalidate(); render(); } });
 
@@ -396,9 +559,9 @@ function exampleShared(){ if(EXC&&EXC.at===fmtD(new Date())) return EXC.R;
     if(rnd(i,14)>.15&&!flu){ const n=12, p=ep?7+Math.round(rnd(i,5)*3):2+Math.round(rnd(i,5)*3); R.sollum.sessions.push({t:st+8*H,date:k,pull:{n,p}}); }
     if(ep&&rnd(i,15)>.6&&i<77) R.sollum.incidents.push({date:k,start:'21:30',end:'23:00',cost:null});
     R.gut.days[k]={v:rnd(i,16)>.85?'bad':'calm',st:[[2+Math.round(rnd(i,17)),false,st+3.5*H]],sym:[],nostool:false,test:null};
-    if(rnd(i,18)>.4) R.threshold.days[k]={meals:[st+4*H,st+9*H,st+15*H],fx:before&&rnd(i,19)>.5?[['head','phys',st+13*H]]:[],am:{hist:Math.round(20+rnd(i,20)*60),caf,na:1800+Math.round(rnd(i,21)*900)},closed:true}; }
+    const hout=i>=63&&i<=77; if(rnd(i,18)>.4) R.threshold.days[k]={meals:[st+4*H,st+9*H,st+15*H],fx:(hout?rnd(i,19)>.85:rnd(i,19)>.55)?[['head','phys',st+13*H]]:[],am:{hist:Math.round(hout?4+rnd(i,20)*8:20+rnd(i,20)*60),caf,na:1800+Math.round(rnd(i,21)*900)},closed:true}; }
   EXC={at:fmtD(new Date()),R}; return R;}
-function EXAMPLE_EVENTS(){const today=fmtD(new Date(Date.now()-4*H)); return [{id:'x1',kind:'ill',from:keyAdd(today,-39),to:keyAdd(today,-37),note:L('Flu','Grippe')},{id:'x2',kind:'med',from:keyAdd(today,-12),to:null,note:L('Magnesium','Magnésium')}];}
+function EXAMPLE_EVENTS(){const today=fmtD(new Date(Date.now()-4*H)); return [{id:'x1',kind:'ill',from:keyAdd(today,-39),to:keyAdd(today,-37),note:L('Flu','Grippe')},{id:'x2',kind:'med',from:keyAdd(today,-8),to:null,note:L('Magnesium','Magnésium')},{id:'x3',kind:'test',from:keyAdd(today,-26),to:keyAdd(today,-12),note:L('Histamine out','Histamine retirée'),saw:[{d:keyAdd(today,-12),t:L('Headaches gone the second week. Sessions look about the same. Putting cheese back today.','Plus de maux de tête la deuxième semaine. Les sessions ont à peu près le même air. Je remets le fromage aujourd’hui.')}]}];}
 
 render();
 if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){navigator.serviceWorker.register('sw.js').catch(function(){})}
