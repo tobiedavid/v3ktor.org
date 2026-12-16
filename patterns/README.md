@@ -1,6 +1,6 @@
 # Patterns
 
-Your v3ktor.org tools side by side on one timeline, each against your own usual. It reads what the other tools share **on the same phone**, and changes none of them. Bilingual (EN/FR, « tu » inside the app). Version 0.2.3. Patterns shows lines and doesn't judge (plan version 4, 16 December 2026): it names no suspect, ranks nothing, and puts no word on how strong anything is. Each tool judges its own things. The person looks, compares, and decides what to test.
+Your v3ktor.org tools side by side on one timeline, each against your own usual. It reads what the other tools share **on the same phone**, and changes none of them. Bilingual (EN/FR, « tu » inside the app). Version 0.2.4. Patterns shows lines and doesn't judge (plan version 4, 16 December 2026): it names no suspect, ranks nothing, and puts no word on how strong anything is. Each tool judges its own things. The person looks, compares, and decides what to test.
 
 The app is at `/patterns/app/`. It isn't on the home page yet.
 
@@ -64,6 +64,10 @@ Above the group-by-group dots, Compare draws the chosen lines over time on one c
 **Days with nothing logged.** Everywhere a line is drawn (Side by side, Overlap, Compare over time), the line goes thin and dotted across days with nothing logged: the two ends are real, nothing between them is. A group with unlogged days says "logged 9 of 15 days" instead of "15 days". There is no warning and no guess about what an unlogged day was.
 
 **Past the edge (0.2.2).** Overlap and Compare's chart run from 3 typical spreads below the usual to 3 above. A day beyond that isn't laid flat along the edge, which would read as a value it didn't have: the line runs off the chart, and the day gets an open arrow at the edge pointing the way it went, with its real value in the arrow's title.
+
+**The chart's height (0.2.4).** Overlap and Compare's chart grow to fit the biggest distance in the days shown, from 3 to 8 typical spreads (one shared height for the lines on it). Before, the height was fixed at 3: a person whose sleep is usually steady has a small spread, so every short night, the day most worth seeing, ran off the chart. Past 8 spreads, the line still runs off and the day gets its open arrow. The text under each chart says the chart grows.
+
+**Compare opens on the change being tested (0.2.4).** With a date split and nothing picked yet, Compare opens on the newest change on the bench. Once the person picks "a date I pick" or a date of their own, nothing is picked for them again. For a condition or a mark, the chart over time shows the last 28 days of its groups, with a switch to 90: 90 days of three lines on a phone was a tangle.
 
 **The numbers, day by day (0.2.3).** Under each line chart (Side by side, Overlap, Compare over time), a closed list gives the same lines in words, one day per row, newest first, with the day's group in Compare. It is there for a screen reader, which can't read the shape of a line, and for anyone who wants the numbers. A day with nothing logged says so. An open list stays open when the screen is drawn again.
 
