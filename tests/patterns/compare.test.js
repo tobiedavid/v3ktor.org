@@ -38,6 +38,11 @@ const days = (a, b) => { const o = []; for (let k = a; k <= b; k = keyAdd(k, 1))
       const G = () => page.evaluate(() => { const R = cmpGroups(); return R.G.map(g => ({ name: g.name, days: g.days, src: g.src || null })).concat([{ left: R.left || 0 }]); });
       const med = (id, own) => page.evaluate(([id, own]) => { const R = cmpGroups(); return R.G.map(g => median(((own && g.src) ? g.src : g.days).map(k => model().days[k] ? TR[id].val(model().days[k]) : null).filter(v => v != null))); }, [id, own]);
 
+      // Compare opens on the newest change on the bench (0.2.4), until the person picks a date of their own
+      same(T + 'Compare opens on the change being tested', await page.evaluate(() => [S.cmp.ev, document.querySelector('#cmpev').value]), ['t1', 't1']);
+      await page.selectOption('#cmpev', ''); await page.waitForTimeout(50);
+      same(T + 'choosing “a date I pick” is kept: nothing is chosen for the person again', await page.evaluate(() => { render(); return [S.cmp.ev, S.cmp.own]; }), [null, true]);
+      await page.selectOption('#cmpev', 't1'); await page.waitForTimeout(50);
       // a condition, the next day
       await page.click('[data-act="cmpby"][data-v="cond"]');
       await page.selectOption('#cmpline', 'sleep'); await page.fill('#cmpcut', '6'); await page.dispatchEvent('#cmpcut', 'change');
@@ -48,6 +53,12 @@ const days = (a, b) => { const o = []; for (let k = a; k <= b; k = keyAdd(k, 1))
       same(T + 'the instrument, the day after: 75% after a short night, 25% after another', await med('v3k'), [75, 25]);
       same(T + 'the split line is read on its own days: 5 h and 8 h', await med('sleep', true), [5, 8]);
       ok(T + 'it says so', (fr ? /la séparation, sur ses propres jours/ : /the split, on its own days/).test(await page.locator('#app').innerText()));
+      // over time, for a condition: the last 28 days of its groups, or 90 (0.2.4); the numbers list one row per day shown
+      const rows = () => page.evaluate(() => { const g = [...document.querySelectorAll('.grp')].find(x => /Over time|Dans le temps/.test(x.textContent)); const box = [...document.querySelectorAll('details.numsbox')].find(d => d.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_PRECEDING); return box.querySelectorAll('li').length; });
+      same(T + 'a condition over time: the last 28 days by default', await rows(), 28);
+      await page.click('[data-act="cmpot"][data-v="90"]');
+      same(T + 'and up to 90 when asked: here every day its groups hold (29)', await rows(), 29);
+      await page.click('[data-act="cmpot"][data-v="28"]');
       same(T + 'the groups are named by what defines them', g.slice(0, 2).map(x => x.name), fr ? ['Le lendemain : Sommeil sous 6 h', 'Le lendemain : Sommeil 6 h ou plus'] : ['The day after: Sleep under 6 h', 'The day after: Sleep 6 h or more']);
       // the same day
       await page.click('[data-act="cmplag"][data-v="0"]');
@@ -75,10 +86,13 @@ const days = (a, b) => { const o = []; for (let k = a; k <= b; k = keyAdd(k, 1))
       same(T + 'over time: 15 shaded days, one line each for the instrument, sleep and caffeine, no tap', ot, { shade: 15, lines: 3, tap: false });
       // where nothing was logged: the line goes dotted between the two real ends, and a group says how many of its days were logged
       same(T + 'a gap of two days gets one dotted bridge; no gap, none', await page.evaluate(() => { const Y = x => x; return [(bridges([1, null, null, 2], 4, Y, 'c').match(/stroke-dasharray/g) || []).length, bridges([1, 2, 3], 3, Y, 'c')]; }), [1, '']);
-      // a day past the chart's edge (0.2.2): an open arrow at the edge, no dot or flat run pinned to it, the line clipped
-      same(T + 'a day past the edge: one open arrow with its real value, no dot on the edge, lines clipped', await page.evaluate(() => { const ks = model().keys.slice(-10), d = model().days[ks[4]].patch, was = d.sleep; d.sleep = 30; const on = S.on; S.on = ['sleep'];
-        const box = document.createElement('div'); box.innerHTML = overlapSvg(ks); const svg = box.firstElementChild; d.sleep = was; S.on = on;
-        return [svg.querySelectorAll('path.off').length, /30 h/.test(svg.querySelector('path.off title').textContent), [...svg.querySelectorAll('circle')].filter(c => +c.getAttribute('cy') <= 0 || +c.getAttribute('cy') >= 220).length, svg.querySelectorAll('g[clip-path]').length]; }), [1, true, 0, 1]);
+      // the chart's height (0.2.4): it grows to fit the biggest swing in the days shown, from 3 to 8 typical spreads; past 8, an open arrow
+      const edge = await page.evaluate(() => { const ks = model().keys.slice(-10), d = model().days[ks[4]].patch, was = d.sleep, on = S.on, keep = usual; usual = () => ({ m: 8, sc: 1, n: 30 }); S.on = ['sleep'];
+        const draw = x => { d.sleep = x; const box = document.createElement('div'); box.innerHTML = overlapSvg(ks); const svg = box.firstElementChild;
+          return { off: svg.querySelectorAll('path.off').length, title: (svg.querySelector('path.off title') || {}).textContent || '', pinned: [...svg.querySelectorAll('circle')].filter(c => +c.getAttribute('cy') <= 0 || +c.getAttribute('cy') >= 220).length, clip: svg.querySelectorAll('g[clip-path]').length }; };
+        const r = [draw(13), draw(30)]; d.sleep = was; S.on = on; usual = keep; return r; });
+      same(T + '5 spreads away: the chart grows, the day stays on it as a dot, no arrow', [edge[0].off, edge[0].pinned], [0, 0]);
+      same(T + '22 spreads away: one open arrow with its real value, no dot pinned to the edge, the line clipped', [edge[1].off, /30 h/.test(edge[1].title), edge[1].pinned, edge[1].clip], [1, true, 0, 1]);
       // the numbers under the chart (0.2.3): one row per day, newest first, with its group, the chosen lines in words
       const nums = await page.evaluate(() => { const g = [...document.querySelectorAll('.grp')].find(x => /Over time|Dans le temps/.test(x.textContent)); const box = [...document.querySelectorAll('details.numsbox')].find(d => d.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_PRECEDING);
         const li = [...box.querySelectorAll('li')].map(x => x.textContent); return [li.length, li[0], li[14]]; });
