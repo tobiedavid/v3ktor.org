@@ -107,7 +107,7 @@ details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;f
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true"></div>
 <script>
 'use strict';
-const VER='0.2.0', KEY='v3k.patterns.v1', H=36e5, DAYMS=864e5, MAXLINES=3;
+const VER='0.2.1', KEY='v3k.patterns.v1', H=36e5, DAYMS=864e5, MAXLINES=3;
 const COL={v3k:'#24527a',sol:'#a8791f',sleep:'#14202b',energy:'#2f7d62',caf:'#b4542d',drinks:'#6b4fa0',sugar:'#c2417a',load:'#55626f',kcal:'#7a6a2f',thrphys:'#8a3b12',thrpsy:'#3b5f8a'};
 /* the Threshold Log's names and units for what it totals, copied from its app (tests/patterns/read.test.js checks they match) */
 const CNAME={"fat":["Fat","Gras","g"],"cplx":["Complex carbs","Glucides complexes","g"],"sug":["Sugars","Sucres","g"],"lact":["Lactose","Lactose","g"],"fib":["Fibre","Fibres","g"],"hist":["Histamine, estimated","Histamine, estimée","mg"],"alc":["Alcohol","Alcool","g"],"caf":["Caffeine","Caféine","mg"],"theo":["Theobromine","Théobromine","mg"],"nit":["Nitrate, estimated","Nitrate, estimé","mg"],"tyr":["Tyramine, estimated","Tyramine, estimée","mg"],"ox":["Oxalates","Oxalates","mg"],"ga":["Glycoalkaloids","Glycoalcaloïdes","p"],"cap":["Capsaicin","Capsaïcine","p"],"fru":["Fructans","Fructanes","p"],"gos":["Galacto-oligosaccharides","Galacto-oligosaccharides","p"],"sorb":["Sorbitol","Sorbitol","g"],"mann":["Mannitol","Mannitol","g"],"fruc":["Excess fructose","Fructose en excès","g"],"sulph":["Sulphites","Sulfites","p"],"nitr":["Nitrites, added","Nitrites ajoutés","p"],"swt":["Sweeteners","Édulcorants","p"],"flav":["Flavourings","Arômes","p"],"cmc":["Cellulose gum (CMC)","Gomme de cellulose (CMC)","p"],"psb":["Polysorbate 80","Polysorbate 80","p"],"carr":["Carrageenan","Carraghénane","p"],"emul":["Other gums or emulsifiers","Autres gommes ou émulsifiants","p"],"glu":["Gluten","Gluten","p"],"pur":["Purines","Purines","mg"],"sat":["Saturated fat","Gras saturés","g"],"mono":["Monounsaturated fat","Gras monoinsaturés","g"],"poly":["Polyunsaturated fat","Gras polyinsaturés","g"],"frs":["Fructose","Fructose","g"],"gluc":["Glucose","Glucose","g"],"sucr":["Sucrose","Saccharose","g"],"malt":["Maltose","Maltose","g"],"gal":["Galactose","Galactose","g"],"na":["Sodium","Sodium","mg"],"se":["Selenium","Sélénium","µg"]};
@@ -234,20 +234,22 @@ function strip(t,ks){const n=ks.length, v=values(t,ks), c=colOf(t.id);
   let s=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(P(t.t))}" data-act="pickday">`+evBands(ks,h);
   if(us) s+=`<line x1="0" y1="${Y(us.m)}" x2="${W}" y2="${Y(us.m)}" stroke="var(--mute)" stroke-dasharray="3 3" stroke-width="1"/>`;
   if(t.ref){const rv=ks.map(k=>model().days[k]?t.ref(model().days[k]):null); rv.forEach((x,i)=>{ if(x!=null&&x>=lo&&x<=hi) s+=`<line x1="${(xOf(i,n)-4).toFixed(1)}" x2="${(xOf(i,n)+4).toFixed(1)}" y1="${Y(x)}" y2="${Y(x)}" stroke="${c}" stroke-width="1.5" opacity=".45"/>`; });}
-  s+=segs(v,n,Y).map(p=>p.indexOf(' ')>0?`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`:'').join('');
+  s+=bridges(v,n,Y,c)+segs(v,n,Y).map(p=>p.indexOf(' ')>0?`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`:'').join('');
   v.forEach((x,i)=>{ if(x!=null) s+=`<circle cx="${xOf(i,n).toFixed(1)}" cy="${Y(x)}" r="${n>40?1.6:2.6}" fill="${c}"/>`; });
   return s+'</svg>';}
+/* across days with nothing logged the line goes dotted and thin: the two ends are real, nothing between them is */
+function bridges(v,n,Y,c){let s='',p=-1; v.forEach((x,i)=>{ if(x==null) return; if(p>=0&&i-p>1) s+=`<line x1="${xOf(p,n).toFixed(1)}" y1="${Y(v[p])}" x2="${xOf(i,n).toFixed(1)}" y2="${Y(x)}" stroke="${c}" stroke-width="1.2" stroke-dasharray="1.5 3.5" stroke-linecap="round" opacity=".75"/>`; p=i; }); return s;}
 function segs(v,n,Y){const out=[];let cur=[];v.forEach((x,i)=>{ if(x==null){ if(cur.length) out.push(cur.join(' ')); cur=[]; return;} cur.push(xOf(i,n).toFixed(1)+','+Y(x)); }); if(cur.length) out.push(cur.join(' ')); return out;}
 function axis(ks){const n=ks.length;return `<div class="nav small muted" style="margin:2px 0 0"><span>${esc(fmtDay(ks[0]))}</span><span>${esc(fmtDay(ks[Math.floor((n-1)/2)]))}</span><span>${esc(fmtDay(ks[n-1]))}</span></div>`}
 
 /* the overlap: up to three lines on one chart, each as its distance from its own usual; up means more of it unless flipped */
 function shuffled(arr){const n=arr.length, idx=arr.map((_,i)=>i); let seed=7; for(let i=n-1;i>0;i--){seed=(seed*9301+49297)%233280; const j=Math.floor(seed/233280*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]];} return idx.map(i=>arr[i]);}
-function overlapSvg(ks){const n=ks.length,h=220,lo=-3,hi=3,Y=x=>(h-(Math.max(lo,Math.min(hi,x))-lo)/(hi-lo)*h).toFixed(1);
-  let s=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(L('The chosen lines on one chart, each against its own usual','Les lignes choisies sur un seul graphique, chacune par rapport à ton habituel'))}" data-act="pickday">`+evBands(ks,h);
+function overlapSvg(ks,bg){const n=ks.length,h=220,lo=-3,hi=3,Y=x=>(h-(Math.max(lo,Math.min(hi,x))-lo)/(hi-lo)*h).toFixed(1);
+  let s=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(L('The chosen lines on one chart, each against its own usual','Les lignes choisies sur un seul graphique, chacune par rapport à ton habituel'))}" data-act="pickday">`+(bg?bg(n,h):evBands(ks,h));
   s+=`<rect x="0" y="${Y(1)}" width="${W}" height="${(Y(-1)-Y(1)).toFixed(1)}" fill="var(--soft)"/><line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="var(--mute)"/>`;
-  s+=`<text x="${W-4}" y="${(+Y(1)-4).toFixed(1)}" font-size="10" fill="var(--mute)" text-anchor="end">${esc(L('band: your usual range','bande : ta plage habituelle'))}</text><text x="4" y="12" font-size="10" fill="var(--mute)">↑ ${esc(L('more','plus'))}</text><text x="4" y="${h-4}" font-size="10" fill="var(--mute)">↓ ${esc(L('less','moins'))}</text>`;
-  for(const id of S.on){const t=TR[id]; if(!t) continue; const us=usual(t); if(!us) continue; let v=values(t,ks).map(x=>x==null?null:(x-us.m)/us.sc*(S.flip[id]?-1:1)); if(UI.shuf&&t.g!=='mind') v=shuffled(v);
-    const c=colOf(id); s+=segs(v,n,Y).map(p=>p.indexOf(' ')>0?`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${t.g==='mind'?2.6:1.8}" stroke-linejoin="round"/>`:'').join('');
+  s+=`<text x="${W-4}" y="${(+Y(1)-4).toFixed(1)}" font-size="10" fill="var(--mute)" text-anchor="end">${esc(L('band: your usual range','bande : ta plage habituelle'))}</text><text x="4" y="12" font-size="10" fill="var(--mute)">↑ ${esc(L('more','plus'))}</text><text x="4" y="${h-8}" font-size="10" fill="var(--mute)">↓ ${esc(L('less','moins'))}</text>`;
+  for(const id of S.on){const t=TR[id]; if(!t) continue; const us=usual(t); if(!us) continue; let v=values(t,ks).map(x=>x==null?null:(x-us.m)/us.sc*(S.flip[id]?-1:1)); if(UI.shuf&&!bg&&t.g!=='mind') v=shuffled(v);
+    const c=colOf(id); s+=bridges(v,n,Y,c)+segs(v,n,Y).map(p=>p.indexOf(' ')>0?`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${t.g==='mind'?2.6:1.8}" stroke-linejoin="round"/>`:'').join('');
     v.forEach((x,i)=>{ if(x!=null) s+=`<circle cx="${xOf(i,n).toFixed(1)}" cy="${Y(x)}" r="${n>40?1.5:2.4}" fill="${c}"/>`; });}
   return s+'</svg>';}
 
@@ -379,6 +381,24 @@ function cmpRow(t,G,own){const vs=G.map(g=>((own&&g.src)?g.src:g.days).map(k=>mo
     s+=`<text x="${W-76}" y="${y+4}" font-size="10.5" fill="var(--mute)">${esc(m==null?L('no days','aucun jour'):fmtN(m)+(unitOf(t)?(unitOf(t)==='%'&&S.lang==='en'?'':' ')+unitOf(t):''))} · ${vs[i].length}</text>`;});
   s+=`<text x="8" y="${h-1}" font-size="9.5" fill="var(--mute)">${esc(withUnit(lo,t))}</text><text x="${W-82}" y="${h-1}" font-size="9.5" fill="var(--mute)" text-anchor="end">${esc(withUnit(hi,t))}</text></svg>`;
   return `<div class="trk">${name}${s}</div>`;}
+/* how many of a group's days have anything logged at all; a day with nothing stays a gap */
+function logged(g){const M=model(), x=g.days.filter(k=>M.days[k]).length, y=g.days.length; return x===y?L(`${y} days`,`${y} jours`):L(`logged ${x} of ${y} days`,`${x} jours notés sur ${y}`);}
+/* Compare, over time: the chosen lines overlapped, each against its own usual, with the groups' days coloured underneath */
+function cmpTime(R){const M=model(), all=[].concat(...R.G.map(g=>g.days)).sort(); if(!all.length) return '';
+  let a=all[0], b=all[all.length-1]; const lim=keyAdd(b,-89); if(a<lim) a=lim; const ks=daysBetween(a,b), gi={};
+  R.G.forEach((g,i)=>g.days.forEach(k=>{ if(!(k in gi)) gi[k]=i; }));
+  const contiguous=S.cmp.by==='date';
+  const bg=(n,h)=>{let s=''; ks.forEach((k,i)=>{ if(!(k in gi)) return; const w=n>1?(W-16)/(n-1):W, x=xOf(i,n)-w/2, c=GCOL[gi[k]];
+      s+=contiguous?`<rect x="${x.toFixed(1)}" y="0" width="${(w+.4).toFixed(1)}" height="${h}" fill="${c}" opacity=".13"/>`:`<rect x="${(x+w*.15).toFixed(1)}" y="${h-4}" width="${(w*.7).toFixed(1)}" height="4" fill="${c}" opacity=".85"/>`; }); return s;};
+  const avail=TRACKS.filter(t=>t.kind==='line'&&usual(t)&&covered(t,ks)>0&&t.g!=='comp');
+  const chip=t=>{const on=S.on.includes(t.id); return `<button type="button" class="chip" data-act="line" data-v="${esc(t.id)}" aria-pressed="${on}"><i style="background:${colOf(t.id)}"></i>${esc(P(t.t))}</button>`;};
+  const cut=all[0]<a?`<p class="small muted">${esc(L('Over time: the last 90 days of these groups.','Dans le temps : les 90 derniers jours de ces groupes.'))}</p>`:'';
+  return `<div class="grp">${esc(L('Over time','Dans le temps'))}</div>
+   <p class="small muted">${esc(L(`Up to ${MAXLINES} lines on one chart, each as its distance from your own usual; the same lines as in Overlap. ${contiguous?'The shading shows':'The coloured ticks show'} which group each day is in. Where nothing was logged, the line goes dotted.`,`Jusqu’à ${MAXLINES} lignes sur un seul graphique, chacune comme sa distance à ton habituel; les mêmes lignes que dans Superposées. ${contiguous?'L’ombrage montre':'Les traits de couleur montrent'} dans quel groupe est chaque jour. Là où rien n’a été noté, la ligne devient pointillée.`))}</p>${cut}
+   <div class="chips">${avail.map(chip).join('')}</div>${UI.msg?`<p class="msg" role="status">${esc(UI.msg)}</p>`:''}
+   ${overlapSvg(ks,bg).replace(' data-act="pickday"','')}${axis(ks)}
+   <div class="leg">${S.on.filter(id=>TR[id]&&TR[id].g!=='comp').map(id=>`<div><span><i style="background:${colOf(id)}"></i>${esc(P(TR[id].t))}${S.flip[id]?' '+esc(L('(flipped: up means less)','(inversée : en haut veut dire moins)')):''}</span><button type="button" class="btn" style="min-height:36px;padding:4px 10px" data-act="flip" data-v="${esc(id)}" aria-pressed="${!!S.flip[id]}">${esc(L('Flip','Inverser'))}</button></div>`).join('')}</div>
+   <div class="grp">${esc(L('Group by group','Groupe par groupe'))}</div>`;}
 function vCompare(){const M=model(), C=S.cmp, ev=eventsAll();
   const seg=(act,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${esc(P(l))}</button>`).join('')}</div>`;
   let h=`<p class="small muted">${esc(L('Pick two groups of days. The same lines are drawn for each, side by side. Each dot is a day; the bar is the middle of the group; the number is how many days it holds. Colours tell the groups apart, nothing more.','Choisis deux groupes de jours. Les mêmes lignes sont tracées pour chacun, côte à côte. Chaque point est un jour; la barre est le milieu du groupe; le nombre, combien de jours il contient. Les couleurs distinguent les groupes, rien de plus.'))}</p>`;
@@ -400,7 +420,8 @@ function vCompare(){const M=model(), C=S.cmp, ev=eventsAll();
   if(C.by!=='date') h+=seg('cmplag',[['0',['The same day','Le même jour']],['1',['The next day','Le lendemain']]],C.lag);
   if(ev.some(e=>e.kind==='ill')) h+=`<label class="small" style="display:flex;gap:8px;align-items:center;min-height:40px"><input type="checkbox" data-act="cmpill" ${C.noIll?'checked':''} style="width:20px;height:20px"> ${esc(L('Leave out days during an illness','Laisser de côté les jours de maladie'))}</label>`;
   const R=cmpGroups(); if(!R) return h; if(R.need) return h+`<p class="msg">${esc(R.need)}</p>`;
-  h+=`<div class="leg">${R.G.map((g,i)=>`<div><span><i style="background:${GCOL[i]};width:10px;height:10px;border-radius:50%"></i><b>${esc(g.name)}</b></span><span class="muted">${esc(L(`${g.days.length} days`,`${g.days.length} jours`))}</span></div>`).join('')}</div>`;
+  h+=`<div class="leg">${R.G.map((g,i)=>`<div><span><i style="background:${GCOL[i]};width:10px;height:10px;border-radius:50%"></i><b>${esc(g.name)}</b></span><span class="muted">${esc(logged(g))}</span></div>`).join('')}</div>`;
+  h+=cmpTime(R);
   if(R.left) h+=`<p class="small muted">${esc(L(`${R.left} days during an illness left out.`,`${R.left} jours de maladie laissés de côté.`))}</p>`;
   const order=TRACKS.filter(t=>t.g!=='comp'); if(R.split){ const i=order.findIndex(t=>t.id===R.split); if(i>0) order.unshift(order.splice(i,1)[0]); }
   h+=order.map(t=>cmpRow(t,R.G,t.id===R.split)).join('');

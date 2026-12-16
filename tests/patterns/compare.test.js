@@ -1,4 +1,4 @@
-// Patterns 0.2.0: Compare and the bench. Made-up days with known answers, so every group can be counted here:
+// Patterns 0.2.1: Compare (with its lines over time) and the bench. Made-up days with known answers, so every group can be counted here:
 // 30 days to 2026-12-10; every third night is short (5 h, else 8 h); the instrument's sitting says yes to 30 of 40 words on the day after
 // a short night and to 10 of 40 on other days; a crash every fifth day; an illness from Nov 20 to 22; a change tested from Dec 1 to 5.
 // Checked: a condition, read on the same day and on the next (the split line always on its own days); a mark; a change with before,
@@ -68,6 +68,14 @@ const days = (a, b) => { const o = []; for (let k = a; k <= b; k = keyAdd(k, 1))
       g = await G();
       same(T + 'auto: five days before, the five days of the change, five after', g.slice(0, 3).map(x => x.days), [days('2026-11-26', '2026-11-30'), days('2026-12-01', '2026-12-05'), days('2026-12-06', '2026-12-10')]);
       same(T + 'named by their dates', g.slice(0, 3).map(x => x.name), fr ? ['Avant le 1 déc.', 'Du 1 déc. au 5 déc.', 'Après le 5 déc.'] : ['Before Dec 1', 'Dec 1 to Dec 5', 'After Dec 5']);
+      // over time (0.2.1): the chosen lines overlapped, the three groups shaded day by day, not a tap target
+      const ot = await page.evaluate(() => { const g = [...document.querySelectorAll('.grp')].find(x => /Over time|Dans le temps/.test(x.textContent));
+        const svg = g && [...g.parentElement.querySelectorAll('svg')].find(s => s.compareDocumentPosition(g) & Node.DOCUMENT_POSITION_PRECEDING);
+        return svg ? { shade: svg.querySelectorAll('rect[opacity=".13"]').length, lines: svg.querySelectorAll('polyline').length, tap: svg.hasAttribute('data-act') } : null; });
+      same(T + 'over time: 15 shaded days, one line each for the instrument, sleep and caffeine, no tap', ot, { shade: 15, lines: 3, tap: false });
+      // where nothing was logged: the line goes dotted between the two real ends, and a group says how many of its days were logged
+      same(T + 'a gap of two days gets one dotted bridge; no gap, none', await page.evaluate(() => { const Y = x => x; return [(bridges([1, null, null, 2], 4, Y, 'c').match(/stroke-dasharray/g) || []).length, bridges([1, 2, 3], 3, Y, 'c')]; }), [1, '']);
+      same(T + 'a group with unlogged days says so', await page.evaluate(() => [logged({ days: ['2026-10-01', '2026-12-09', '2026-12-10'] }), logged({ days: ['2026-12-09', '2026-12-10'] })]), fr ? ['2 jours notés sur 3', '2 jours'] : ['logged 2 of 3 days', '2 days']);
       await page.click('[data-act="cmpspan"][data-v="7"]');
       same(T + '7 days on each side, as far as there are days', (await G()).slice(0, 3).map(x => x.days.length), [7, 5, 5]);
       await page.click('[data-act="cmpspan"][data-v="0"]');

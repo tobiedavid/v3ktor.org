@@ -1,6 +1,6 @@
 # Patterns
 
-Your v3ktor.org tools side by side on one timeline, each against your own usual. It reads what the other tools share **on the same phone**, and changes none of them. Bilingual (EN/FR, « tu » inside the app). Version 0.2.0. Patterns shows lines and doesn't judge (plan version 4, 16 December 2026): it names no suspect, ranks nothing, and puts no word on how strong anything is. Each tool judges its own things. The person looks, compares, and decides what to test.
+Your v3ktor.org tools side by side on one timeline, each against your own usual. It reads what the other tools share **on the same phone**, and changes none of them. Bilingual (EN/FR, « tu » inside the app). Version 0.2.1. Patterns shows lines and doesn't judge (plan version 4, 16 December 2026): it names no suspect, ranks nothing, and puts no word on how strong anything is. Each tool judges its own things. The person looks, compares, and decides what to test.
 
 The app is at `/patterns/app/`. It isn't on the home page yet.
 
@@ -56,6 +56,12 @@ The person picks how to split the days, and the same lines are drawn for each gr
 - **The same day or the next day,** for a condition or a mark. The line that makes the split is always read on its own days and says so; the other lines are read on the days chosen. A day after the last day held is never counted.
 - **Leave out days during an illness:** off at first; when on, the screen says how many days it left out.
 - One line of limits, as a fact: a before and after moves with everything else that changed in those weeks; a condition and the lines beside it can have a third thing in common.
+
+### Over time (0.2.1)
+
+Above the group-by-group dots, Compare draws the chosen lines over time on one chart, the same up-to-three lines as Overlap, each as its distance from the person's own usual. For a date or a change, the before, during and after days are shaded in the groups' colours; for a condition or a mark, a coloured tick under each day shows its group. It covers the groups' days, at most the last 90. Tapping it opens nothing.
+
+**Days with nothing logged.** Everywhere a line is drawn (Side by side, Overlap, Compare over time), the line goes thin and dotted across days with nothing logged: the two ends are real, nothing between them is. A group with unlogged days says "logged 9 of 15 days" instead of "15 days". There is no warning and no guess about what an unlogged day was.
 
 ## The bench (0.2.0)
 
