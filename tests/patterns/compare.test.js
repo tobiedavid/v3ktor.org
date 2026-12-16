@@ -75,6 +75,10 @@ const days = (a, b) => { const o = []; for (let k = a; k <= b; k = keyAdd(k, 1))
       same(T + 'over time: 15 shaded days, one line each for the instrument, sleep and caffeine, no tap', ot, { shade: 15, lines: 3, tap: false });
       // where nothing was logged: the line goes dotted between the two real ends, and a group says how many of its days were logged
       same(T + 'a gap of two days gets one dotted bridge; no gap, none', await page.evaluate(() => { const Y = x => x; return [(bridges([1, null, null, 2], 4, Y, 'c').match(/stroke-dasharray/g) || []).length, bridges([1, 2, 3], 3, Y, 'c')]; }), [1, '']);
+      // a day past the chart's edge (0.2.2): an open arrow at the edge, no dot or flat run pinned to it, the line clipped
+      same(T + 'a day past the edge: one open arrow with its real value, no dot on the edge, lines clipped', await page.evaluate(() => { const ks = model().keys.slice(-10), d = model().days[ks[4]].patch, was = d.sleep; d.sleep = 30; const on = S.on; S.on = ['sleep'];
+        const box = document.createElement('div'); box.innerHTML = overlapSvg(ks); const svg = box.firstElementChild; d.sleep = was; S.on = on;
+        return [svg.querySelectorAll('path.off').length, /30 h/.test(svg.querySelector('path.off title').textContent), [...svg.querySelectorAll('circle')].filter(c => +c.getAttribute('cy') <= 0 || +c.getAttribute('cy') >= 220).length, svg.querySelectorAll('g[clip-path]').length]; }), [1, true, 0, 1]);
       same(T + 'a group with unlogged days says so', await page.evaluate(() => [logged({ days: ['2026-10-01', '2026-12-09', '2026-12-10'] }), logged({ days: ['2026-12-09', '2026-12-10'] })]), fr ? ['2 jours notés sur 3', '2 jours'] : ['logged 2 of 3 days', '2 days']);
       await page.click('[data-act="cmpspan"][data-v="7"]');
       same(T + '7 days on each side, as far as there are days', (await G()).slice(0, 3).map(x => x.days.length), [7, 5, 5]);

@@ -107,7 +107,7 @@ details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;f
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true"></div>
 <script>
 'use strict';
-const VER='0.2.1', KEY='v3k.patterns.v1', H=36e5, DAYMS=864e5, MAXLINES=3;
+const VER='0.2.2', KEY='v3k.patterns.v1', H=36e5, DAYMS=864e5, MAXLINES=3;
 const COL={v3k:'#24527a',sol:'#a8791f',sleep:'#14202b',energy:'#2f7d62',caf:'#b4542d',drinks:'#6b4fa0',sugar:'#c2417a',load:'#55626f',kcal:'#7a6a2f',thrphys:'#8a3b12',thrpsy:'#3b5f8a'};
 /* the Threshold Log's names and units for what it totals, copied from its app (tests/patterns/read.test.js checks they match) */
 const CNAME={"fat":["Fat","Gras","g"],"cplx":["Complex carbs","Glucides complexes","g"],"sug":["Sugars","Sucres","g"],"lact":["Lactose","Lactose","g"],"fib":["Fibre","Fibres","g"],"hist":["Histamine, estimated","Histamine, estimée","mg"],"alc":["Alcohol","Alcool","g"],"caf":["Caffeine","Caféine","mg"],"theo":["Theobromine","Théobromine","mg"],"nit":["Nitrate, estimated","Nitrate, estimé","mg"],"tyr":["Tyramine, estimated","Tyramine, estimée","mg"],"ox":["Oxalates","Oxalates","mg"],"ga":["Glycoalkaloids","Glycoalcaloïdes","p"],"cap":["Capsaicin","Capsaïcine","p"],"fru":["Fructans","Fructanes","p"],"gos":["Galacto-oligosaccharides","Galacto-oligosaccharides","p"],"sorb":["Sorbitol","Sorbitol","g"],"mann":["Mannitol","Mannitol","g"],"fruc":["Excess fructose","Fructose en excès","g"],"sulph":["Sulphites","Sulfites","p"],"nitr":["Nitrites, added","Nitrites ajoutés","p"],"swt":["Sweeteners","Édulcorants","p"],"flav":["Flavourings","Arômes","p"],"cmc":["Cellulose gum (CMC)","Gomme de cellulose (CMC)","p"],"psb":["Polysorbate 80","Polysorbate 80","p"],"carr":["Carrageenan","Carraghénane","p"],"emul":["Other gums or emulsifiers","Autres gommes ou émulsifiants","p"],"glu":["Gluten","Gluten","p"],"pur":["Purines","Purines","mg"],"sat":["Saturated fat","Gras saturés","g"],"mono":["Monounsaturated fat","Gras monoinsaturés","g"],"poly":["Polyunsaturated fat","Gras polyinsaturés","g"],"frs":["Fructose","Fructose","g"],"gluc":["Glucose","Glucose","g"],"sucr":["Sucrose","Saccharose","g"],"malt":["Maltose","Maltose","g"],"gal":["Galactose","Galactose","g"],"na":["Sodium","Sodium","mg"],"se":["Selenium","Sélénium","µg"]};
@@ -244,13 +244,18 @@ function axis(ks){const n=ks.length;return `<div class="nav small muted" style="
 
 /* the overlap: up to three lines on one chart, each as its distance from its own usual; up means more of it unless flipped */
 function shuffled(arr){const n=arr.length, idx=arr.map((_,i)=>i); let seed=7; for(let i=n-1;i>0;i--){seed=(seed*9301+49297)%233280; const j=Math.floor(seed/233280*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]];} return idx.map(i=>arr[i]);}
-function overlapSvg(ks,bg){const n=ks.length,h=220,lo=-3,hi=3,Y=x=>(h-(Math.max(lo,Math.min(hi,x))-lo)/(hi-lo)*h).toFixed(1);
-  let s=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(L('The chosen lines on one chart, each against its own usual','Les lignes choisies sur un seul graphique, chacune par rapport à ton habituel'))}" data-act="pickday">`+(bg?bg(n,h):evBands(ks,h));
+/* a value past 3 typical spreads from the usual: the line runs off the chart (clipped, never laid flat along the edge),
+   and the day gets an open arrow at the edge pointing the way it went. Nothing is drawn where the value isn't. */
+let CLIPN=0;
+function overlapSvg(ks,bg){const n=ks.length,h=220,lo=-3,hi=3,Y=x=>(h-(x-lo)/(hi-lo)*h).toFixed(1), cid='ovc'+(++CLIPN);
+  let s=`<svg viewBox="0 0 ${W} ${h}" role="img" aria-label="${esc(L('The chosen lines on one chart, each against its own usual','Les lignes choisies sur un seul graphique, chacune par rapport à ton habituel'))}" data-act="pickday"><defs><clipPath id="${cid}"><rect x="0" y="0" width="${W}" height="${h}"/></clipPath></defs>`+(bg?bg(n,h):evBands(ks,h));
   s+=`<rect x="0" y="${Y(1)}" width="${W}" height="${(Y(-1)-Y(1)).toFixed(1)}" fill="var(--soft)"/><line x1="0" y1="${Y(0)}" x2="${W}" y2="${Y(0)}" stroke="var(--mute)"/>`;
   s+=`<text x="${W-4}" y="${(+Y(1)-4).toFixed(1)}" font-size="10" fill="var(--mute)" text-anchor="end">${esc(L('band: your usual range','bande : ta plage habituelle'))}</text><text x="4" y="12" font-size="10" fill="var(--mute)">↑ ${esc(L('more','plus'))}</text><text x="4" y="${h-8}" font-size="10" fill="var(--mute)">↓ ${esc(L('less','moins'))}</text>`;
-  for(const id of S.on){const t=TR[id]; if(!t) continue; const us=usual(t); if(!us) continue; let v=values(t,ks).map(x=>x==null?null:(x-us.m)/us.sc*(S.flip[id]?-1:1)); if(UI.shuf&&!bg&&t.g!=='mind') v=shuffled(v);
-    const c=colOf(id); s+=bridges(v,n,Y,c)+segs(v,n,Y).map(p=>p.indexOf(' ')>0?`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${t.g==='mind'?2.6:1.8}" stroke-linejoin="round"/>`:'').join('');
-    v.forEach((x,i)=>{ if(x!=null) s+=`<circle cx="${xOf(i,n).toFixed(1)}" cy="${Y(x)}" r="${n>40?1.5:2.4}" fill="${c}"/>`; });}
+  for(const id of S.on){const t=TR[id]; if(!t) continue; const us=usual(t); if(!us) continue; const raw=values(t,ks); let idx=raw.map((_,i)=>i); let v=raw.map(x=>x==null?null:(x-us.m)/us.sc*(S.flip[id]?-1:1)); if(UI.shuf&&!bg&&t.g!=='mind'){ idx=shuffled(idx); v=idx.map(i=>v[i]); }
+    const c=colOf(id); s+=`<g clip-path="url(#${cid})">`+bridges(v,n,Y,c)+segs(v,n,Y).map(p=>p.indexOf(' ')>0?`<polyline points="${p}" fill="none" stroke="${c}" stroke-width="${t.g==='mind'?2.6:1.8}" stroke-linejoin="round"/>`:'').join('')+'</g>';
+    v.forEach((x,i)=>{ if(x==null) return; const cx=xOf(i,n);
+      if(x>hi||x<lo){ const up=x>hi, y=up?1:h-1, d=up?7:-7; s+=`<path class="off" d="M${(cx-4.5).toFixed(1)},${y+d} L${cx.toFixed(1)},${y} L${(cx+4.5).toFixed(1)},${y+d} Z" fill="var(--card)" stroke="${c}" stroke-width="1.6"><title>${esc(P(t.t)+' · '+withUnit(raw[idx[i]],t))}</title></path>`; return; }
+      s+=`<circle cx="${cx.toFixed(1)}" cy="${Y(x)}" r="${n>40?1.5:2.4}" fill="${c}"/>`; });}
   return s+'</svg>';}
 
 /* one day, hour by hour, from the day's start to the next */
@@ -317,7 +322,7 @@ function vPicture(){const M=model(), ks=windowKeys();
   const avail=TRACKS.filter(t=>t.kind==='line'&&usual(t)&&covered(t,ks)>0);
   const chip=t=>{const on=S.on.includes(t.id); return `<button type="button" class="chip" data-act="line" data-v="${esc(t.id)}" aria-pressed="${on}"><i style="background:${colOf(t.id)}"></i>${esc(P(t.t))}</button>`;};
   const main=avail.filter(t=>t.g!=='comp'), comp=avail.filter(t=>t.g==='comp'&&values(t,ks).some(v=>v>0));
-  h+=`<p class="small muted">${esc(L(`Up to ${MAXLINES} lines, each as its distance from your own usual. Up means more of it; flip a line to read it the other way.`,`Jusqu’à ${MAXLINES} lignes, chacune comme sa distance à ton habituel. En haut veut dire plus; inverse une ligne pour la lire dans l’autre sens.`))}</p>
+  h+=`<p class="small muted">${esc(L(`Up to ${MAXLINES} lines, each as its distance from your own usual. Up means more of it; flip a line to read it the other way. An open arrow at the edge: that day went past the chart.`,`Jusqu’à ${MAXLINES} lignes, chacune comme sa distance à ton habituel. En haut veut dire plus; inverse une ligne pour la lire dans l’autre sens. Une flèche vide au bord : ce jour-là est sorti du graphique.`))}</p>
    <div class="chips">${main.map(chip).join('')}</div>${comp.length?`<details><summary>${esc(P(GRP.comp))} (${comp.length})</summary><div class="chips">${comp.map(chip).join('')}</div></details>`:''}
    ${UI.msg?`<p class="msg" role="status">${esc(UI.msg)}</p>`:''}
    ${overlapSvg(ks)}${axis(ks)}
@@ -394,7 +399,7 @@ function cmpTime(R){const M=model(), all=[].concat(...R.G.map(g=>g.days)).sort()
   const chip=t=>{const on=S.on.includes(t.id); return `<button type="button" class="chip" data-act="line" data-v="${esc(t.id)}" aria-pressed="${on}"><i style="background:${colOf(t.id)}"></i>${esc(P(t.t))}</button>`;};
   const cut=all[0]<a?`<p class="small muted">${esc(L('Over time: the last 90 days of these groups.','Dans le temps : les 90 derniers jours de ces groupes.'))}</p>`:'';
   return `<div class="grp">${esc(L('Over time','Dans le temps'))}</div>
-   <p class="small muted">${esc(L(`Up to ${MAXLINES} lines on one chart, each as its distance from your own usual; the same lines as in Overlap. ${contiguous?'The shading shows':'The coloured ticks show'} which group each day is in. Where nothing was logged, the line goes dotted.`,`Jusqu’à ${MAXLINES} lignes sur un seul graphique, chacune comme sa distance à ton habituel; les mêmes lignes que dans Superposées. ${contiguous?'L’ombrage montre':'Les traits de couleur montrent'} dans quel groupe est chaque jour. Là où rien n’a été noté, la ligne devient pointillée.`))}</p>${cut}
+   <p class="small muted">${esc(L(`Up to ${MAXLINES} lines on one chart, each as its distance from your own usual; the same lines as in Overlap. ${contiguous?'The shading shows':'The coloured ticks show'} which group each day is in. Where nothing was logged, the line goes dotted; an open arrow at the edge means that day went past the chart.`,`Jusqu’à ${MAXLINES} lignes sur un seul graphique, chacune comme sa distance à ton habituel; les mêmes lignes que dans Superposées. ${contiguous?'L’ombrage montre':'Les traits de couleur montrent'} dans quel groupe est chaque jour. Là où rien n’a été noté, la ligne devient pointillée; une flèche vide au bord veut dire que ce jour-là est sorti du graphique.`))}</p>${cut}
    <div class="chips">${avail.map(chip).join('')}</div>${UI.msg?`<p class="msg" role="status">${esc(UI.msg)}</p>`:''}
    ${overlapSvg(ks,bg).replace(' data-act="pickday"','')}${axis(ks)}
    <div class="leg">${S.on.filter(id=>TR[id]&&TR[id].g!=='comp').map(id=>`<div><span><i style="background:${colOf(id)}"></i>${esc(P(TR[id].t))}${S.flip[id]?' '+esc(L('(flipped: up means less)','(inversée : en haut veut dire moins)')):''}</span><button type="button" class="btn" style="min-height:36px;padding:4px 10px" data-act="flip" data-v="${esc(id)}" aria-pressed="${!!S.flip[id]}">${esc(L('Flip','Inverser'))}</button></div>`).join('')}</div>
