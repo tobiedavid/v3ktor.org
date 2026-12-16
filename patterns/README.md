@@ -1,6 +1,6 @@
 # Patterns
 
-Your v3ktor.org tools side by side on one timeline, each against your own usual. It reads what the other tools share **on the same phone**, and changes none of them. Bilingual (EN/FR, « tu » inside the app). Version 0.2.2. Patterns shows lines and doesn't judge (plan version 4, 16 December 2026): it names no suspect, ranks nothing, and puts no word on how strong anything is. Each tool judges its own things. The person looks, compares, and decides what to test.
+Your v3ktor.org tools side by side on one timeline, each against your own usual. It reads what the other tools share **on the same phone**, and changes none of them. Bilingual (EN/FR, « tu » inside the app). Version 0.2.3. Patterns shows lines and doesn't judge (plan version 4, 16 December 2026): it names no suspect, ranks nothing, and puts no word on how strong anything is. Each tool judges its own things. The person looks, compares, and decides what to test.
 
 The app is at `/patterns/app/`. It isn't on the home page yet.
 
@@ -65,6 +65,8 @@ Above the group-by-group dots, Compare draws the chosen lines over time on one c
 
 **Past the edge (0.2.2).** Overlap and Compare's chart run from 3 typical spreads below the usual to 3 above. A day beyond that isn't laid flat along the edge, which would read as a value it didn't have: the line runs off the chart, and the day gets an open arrow at the edge pointing the way it went, with its real value in the arrow's title.
 
+**The numbers, day by day (0.2.3).** Under each line chart (Side by side, Overlap, Compare over time), a closed list gives the same lines in words, one day per row, newest first, with the day's group in Compare. It is there for a screen reader, which can't read the shape of a line, and for anyone who wants the numbers. A day with nothing logged says so. An open list stays open when the screen is drawn again.
+
 ## The bench (0.2.0)
 
 "Mark a change" records a change the person is testing: a name in their own words, and a start; "It stopped today" sets its end. It is shaded on every line in blue. Its "Compare" opens before, during and after. "What I saw" keeps the person's own words, dated; Patterns adds nothing to them and computes no result. Marking a change shows, once, some facts about safety: allergy signs, prescribed medication, stopping heavy drinking, a substance someone is trying to stop.
@@ -76,3 +78,7 @@ It reports what was recorded and how it compares, and says so at the foot of the
 ## Licence
 
 AGPL-3.0-or-later with the two section 7 terms, as in the file header: the About screen keeps "Made by Tobie and Claude. Free version at v3ktor.org/patterns."
+
+## The website page
+
+[patterns/index.html](index.html) is the page at https://v3ktor.org/patterns/, in the same form as the other tools' pages: what it shows and what it can't see, the three ways to look, the bench, what it won't do and why, how to start (where sharing is in each tool), your data, and installing it. Its pictures are taken from the app with its example days: `node tools/patterns/pictures.js <folder>`, then `python3 tools/patterns/pictures_webp.py <folder>` writes `patterns/img/*.webp` (only the ones that changed).

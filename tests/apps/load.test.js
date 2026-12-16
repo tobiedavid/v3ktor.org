@@ -29,14 +29,14 @@ const status = url => new Promise(res => http.get(url, r => { r.resume(); res(r.
       await ctx.close(); }
     for (const [u, from] of links) { const s = await status(u); ok(`the link to ${u.slice(base.length)} (on ${from}) leads somewhere`, s === 200 || s === 301, 'status ' + s); }
   } catch (e) { fail++; console.log('STOPPED: ' + (e.stack || e)); }
-  // the front page: the six tools, the Library first and the Threshold Log third, in both languages
+  // the front page: the seven tools, the Library first, the Threshold Log third and Patterns last, in both languages
   for (const lang of ['en-CA', 'fr-CA']) { const ctx = await browser.newContext({ viewport: { width: 320, height: 760 }, locale: lang, serviceWorkers: 'block' }), page = await ctx.newPage(); await page.goto(base + '/', { waitUntil: 'load' }); await page.waitForTimeout(200);
     const list = await page.locator('article.q').evaluateAll(as => as.map(a => [a.querySelector('h2 a').getAttribute('href'), a.querySelector('h2').textContent.trim().length > 8, !!a.querySelector('.q-icon svg')]));
-    ok(`/ (${lang.slice(0, 2)}) lists six tools, each with its question and its icon`, list.length === 6 && list.every(r => r[1] && r[2]), JSON.stringify(list));
+    ok(`/ (${lang.slice(0, 2)}) lists seven tools, each with its question and its icon`, list.length === 7 && list.every(r => r[1] && r[2]), JSON.stringify(list));
     ok(`/ (${lang.slice(0, 2)}) the Library is the first`, !!list[0] && list[0][0] === (lang === 'fr-CA' ? '/library/fr/' : '/library/'), JSON.stringify(list.map(r => r[0])));
-    ok(`/ (${lang.slice(0, 2)}) every tool opens its introduction page, none the app itself`, list.every(r => !/\/app\/$/.test(r[0])) && !!list[5] && list[5][0] === '/v3ktor/' && list[3][0] === '/patch/', JSON.stringify(list.map(r => r[0])));
+    ok(`/ (${lang.slice(0, 2)}) every tool opens its introduction page, none the app itself`, list.every(r => !/\/app\/$/.test(r[0])) && !!list[5] && list[5][0] === '/v3ktor/' && list[3][0] === '/patch/' && !!list[6] && list[6][0] === '/patterns/', JSON.stringify(list.map(r => r[0])));
     ok(`/ (${lang.slice(0, 2)}) the Threshold Log is the third`, !!list[2] && list[2][0] === '/threshold/', JSON.stringify(list.map(r => r[0])));
-    const txt = await page.locator('main').innerText(); ok(`/ (${lang.slice(0, 2)}) says six, not five`, lang === 'fr-CA' ? /Six outils/.test(txt) && !/Cinq outils|les cinq/.test(txt) : /Six free tools/.test(txt) && !/Five free tools|all five/.test(txt));
+    const txt = await page.locator('main').innerText(); ok(`/ (${lang.slice(0, 2)}) says seven, not six`, lang === 'fr-CA' ? /Sept outils/.test(txt) && !/(Cinq|Six) outils|les (cinq|six) outils/.test(txt) : /Seven free tools/.test(txt) && !/(Five|Six) free tools|all (five|six)/.test(txt));
     ok(`/ (${lang.slice(0, 2)}) nothing runs off a 320-pixel screen`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)); await ctx.close(); }
   // the public pages say « vous »; the apps say « tu ». The only « tu » allowed is in a label quoted from an app.
   { const LABELS = /Ton motif|Un message de ta bonne journée|Demande à une IA|Commence ici|Je le fais — rappelle-moi/g, TU = /(^|[^A-Za-zÀ-ÿ’'])(tu|ton|ta|tes|toi|te|t’[a-zà-ÿ]+)(?![A-Za-zÀ-ÿ])/i;

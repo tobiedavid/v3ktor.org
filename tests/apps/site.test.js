@@ -26,7 +26,7 @@ const LANDING = ['index.html', 'library/index.html', 'library/fr/index.html', 'g
     const ctx = await browser.newContext({ serviceWorkers: 'block', locale: 'en-CA', viewport: { width: 360, height: 780 } }), page = await ctx.newPage(), errors = [];
     page.on('pageerror', e => errors.push(e.message));
     const langOf = async u => { await page.goto(srv.url + u); await page.waitForTimeout(150); return page.evaluate(() => document.documentElement.lang.slice(0, 2)); };
-    const PAGES = ['/patch/', '/sollum/', '/v3ktor/', '/threshold/', '/'];
+    const PAGES = ['/patch/', '/sollum/', '/v3ktor/', '/threshold/', '/patterns/', '/how-and-why/', '/'];
     for (const u of PAGES) same('before any choice, ' + u + ' follows the phone (English)', await langOf(u), 'en');
     // each of these pages has visited once in English; now French is chosen on the front page
     await page.goto(srv.url + '/'); await page.click('[data-set-lang="fr"]');
@@ -37,17 +37,21 @@ const LANDING = ['index.html', 'library/index.html', 'library/fr/index.html', 'g
     for (const u of ['/', '/patch/', '/v3ktor/', '/threshold/']) same('English chosen on Sollum’s page: ' + u + ' follows', await langOf(u), 'en');
     // every tool's page says, in the language shown, what it gauges and what it cannot see; the Library says it is the manual
     for (const l of ['en', 'fr']) { await page.evaluate(l => { try { localStorage.setItem('v3ktor-lang', l); } catch (e) {} }, l);
-      for (const u of ['/patch/', '/sollum/', '/v3ktor/', '/threshold/', l === 'fr' ? '/gut/fr/' : '/gut/', l === 'fr' ? '/library/fr/' : '/library/']) { await page.goto(srv.url + u); await page.waitForTimeout(150);
+      for (const u of ['/patch/', '/sollum/', '/v3ktor/', '/threshold/', l === 'fr' ? '/gut/fr/' : '/gut/', l === 'fr' ? '/library/fr/' : '/library/', '/patterns/']) { await page.goto(srv.url + u); await page.waitForTimeout(150);
         const t = await page.evaluate(() => [...document.querySelectorAll('.gauge')].filter(e => e.offsetParent).map(e => e.innerText.replace(/\s+/g, ' ')));
-        const want = /library/.test(u) ? (l === 'fr' ? /manuel des cinq jauges.*Ce que c’est.*Ce qu’elle ne fait pas/i : /manual for the five gauges.*What it is.*What it doesn’t do/i) : (l === 'fr' ? /l’une des cinq jauges.*Ce qu’elle mesure.*Ce qu’elle ne voit pas/i : /one of five gauges.*What it gauges.*What it can’t see/i);
+        const want = /patterns/.test(u) ? (l === 'fr' ? /pas une jauge\s*:\s*là où les cinq jauges se rejoignent.*Ce qu’il montre.*Ce qu’il ne voit pas/i : /not a gauge: where the five gauges meet.*What it shows.*What it can’t see/i) : /library/.test(u) ? (l === 'fr' ? /manuel des cinq jauges.*Ce que c’est.*Ce qu’elle ne fait pas/i : /manual for the five gauges.*What it is.*What it doesn’t do/i) : (l === 'fr' ? /l’une des cinq jauges.*Ce qu’elle mesure.*Ce qu’elle ne voit pas/i : /one of five gauges.*What it gauges.*What it can’t see/i);
         ok(u + ' says what it gauges and what it cannot see (' + l + ')', t.length === 1 && want.test(t[0]) && !(l === 'fr' ? /What it/ : /Ce qu/).test(t[0]), JSON.stringify(t)); }
       await page.goto(srv.url + '/'); await page.waitForTimeout(150);
       const g = await page.evaluate(() => [...document.querySelectorAll('article.q .q-gauge')].map(e => e.innerText.replace(/\s+/g, ' ')));
-      ok('the front page gives each of the six tools one line on what it gauges, the Library as the manual (' + l + ')', g.length === 6 && g.filter(x => (l === 'fr' ? /^Mesure :/ : /^Gauges:/).test(x)).length === 5 && (l === 'fr' ? /^Pas une jauge/ : /^Not a gauge/).test(g[0]), JSON.stringify(g)); }
+      ok('the front page gives each of the seven tools one line on what it gauges: five gauges, the Library as the manual first, Patterns last (' + l + ')', g.length === 7 && g.filter(x => (l === 'fr' ? /^Mesure :/ : /^Gauges:/).test(x)).length === 5 && (l === 'fr' ? /^Pas une jauge/ : /^Not a gauge/).test(g[0]) && (l === 'fr' ? /^Pas une jauge : les lignes/ : /^Not a gauge: the five gauges’ lines/).test(g[6]), JSON.stringify(g));
+      // the two ways in, and the way to the why
+      const home = await page.evaluate(() => document.body.innerText);
+      ok('the front page gives two ways in, before the tools, and the whole experiment starts with The Patch and the instrument (' + l + ')', (l === 'fr' ? /deux façons d’entrer[\s\S]*commencez par La Patch pour le corps et l’instrument V3KTOR[\s\S]*Comment fonctionne le corps/i : /two ways in[\s\S]*start with The Patch for the body and the V3KTOR instrument[\s\S]*How does the body work/i).test(home), home.slice(0, 300));
+      same('the front page links to Patterns and to the how and why (' + l + ')', await page.evaluate(() => [!!document.querySelector('article.q a[href="/patterns/"]'), document.querySelectorAll('a[href^="/how-and-why/"]').length >= 2]), [true, true]); }
     // no landing page is wider than a phone, in either language
     for (const w of [320, 360]) { await page.setViewportSize({ width: w, height: 740 });
       for (const l of ['en', 'fr']) { await page.evaluate(l => { try { localStorage.setItem('v3ktor-lang', l); } catch (e) {} }, l);
-        for (const u of ['/', '/patch/', '/sollum/', '/v3ktor/', '/threshold/', l === 'fr' ? '/gut/fr/' : '/gut/', l === 'fr' ? '/library/fr/' : '/library/']) { await page.goto(srv.url + u); await page.waitForTimeout(150);
+        for (const u of ['/', '/patch/', '/sollum/', '/v3ktor/', '/threshold/', l === 'fr' ? '/gut/fr/' : '/gut/', l === 'fr' ? '/library/fr/' : '/library/', '/patterns/', '/how-and-why/', '/404.html']) { await page.goto(srv.url + u); await page.waitForTimeout(150);
           same(u + ' fits ' + w + ' pixels (' + l + ')', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true);
           // and again in a wider typeface: phones and test machines don't share one system font, and a page that only just fits here spills there
           await page.addStyleTag({ content: '*{font-family:"DejaVu Sans",Verdana,sans-serif!important}' }); await page.waitForTimeout(100);

@@ -90,6 +90,10 @@ a{color:var(--blue)}
 .msg{color:var(--brass-ink);font-size:.85rem}
 .hours{font-size:.85rem}.hours li{margin:2px 0}
 .ev{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 0;font-size:.9rem}
+ul.nums{list-style:none;margin:0 0 8px;padding:0;font-size:.85rem;max-height:420px;overflow-y:auto}
+ul.nums li{padding:5px 0;border-top:1px solid var(--line)}
+ul.nums li:first-child{border-top:0}
+ul.nums .gap{color:var(--mute)}
 details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:.9rem;font-weight:600}
 .sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none}.sheetbg.on{display:block}
 .sheet{position:fixed;left:0;right:0;bottom:0;max-width:640px;margin:0 auto;background:var(--card);border-radius:20px 20px 0 0;padding:18px 18px calc(22px + env(safe-area-inset-bottom));max-height:86vh;overflow:auto;z-index:21;display:none}
@@ -107,7 +111,7 @@ details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;f
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true"></div>
 <script>
 'use strict';
-const VER='0.2.2', KEY='v3k.patterns.v1', H=36e5, DAYMS=864e5, MAXLINES=3;
+const VER='0.2.3', KEY='v3k.patterns.v1', H=36e5, DAYMS=864e5, MAXLINES=3;
 const COL={v3k:'#24527a',sol:'#a8791f',sleep:'#14202b',energy:'#2f7d62',caf:'#b4542d',drinks:'#6b4fa0',sugar:'#c2417a',load:'#55626f',kcal:'#7a6a2f',thrphys:'#8a3b12',thrpsy:'#3b5f8a'};
 /* the Threshold Log's names and units for what it totals, copied from its app (tests/patterns/read.test.js checks they match) */
 const CNAME={"fat":["Fat","Gras","g"],"cplx":["Complex carbs","Glucides complexes","g"],"sug":["Sugars","Sucres","g"],"lact":["Lactose","Lactose","g"],"fib":["Fibre","Fibres","g"],"hist":["Histamine, estimated","Histamine, estimée","mg"],"alc":["Alcohol","Alcool","g"],"caf":["Caffeine","Caféine","mg"],"theo":["Theobromine","Théobromine","mg"],"nit":["Nitrate, estimated","Nitrate, estimé","mg"],"tyr":["Tyramine, estimated","Tyramine, estimée","mg"],"ox":["Oxalates","Oxalates","mg"],"ga":["Glycoalkaloids","Glycoalcaloïdes","p"],"cap":["Capsaicin","Capsaïcine","p"],"fru":["Fructans","Fructanes","p"],"gos":["Galacto-oligosaccharides","Galacto-oligosaccharides","p"],"sorb":["Sorbitol","Sorbitol","g"],"mann":["Mannitol","Mannitol","g"],"fruc":["Excess fructose","Fructose en excès","g"],"sulph":["Sulphites","Sulfites","p"],"nitr":["Nitrites, added","Nitrites ajoutés","p"],"swt":["Sweeteners","Édulcorants","p"],"flav":["Flavourings","Arômes","p"],"cmc":["Cellulose gum (CMC)","Gomme de cellulose (CMC)","p"],"psb":["Polysorbate 80","Polysorbate 80","p"],"carr":["Carrageenan","Carraghénane","p"],"emul":["Other gums or emulsifiers","Autres gommes ou émulsifiants","p"],"glu":["Gluten","Gluten","p"],"pur":["Purines","Purines","mg"],"sat":["Saturated fat","Gras saturés","g"],"mono":["Monounsaturated fat","Gras monoinsaturés","g"],"poly":["Polyunsaturated fat","Gras polyinsaturés","g"],"frs":["Fructose","Fructose","g"],"gluc":["Glucose","Glucose","g"],"sucr":["Sucrose","Saccharose","g"],"malt":["Maltose","Maltose","g"],"gal":["Galactose","Galactose","g"],"na":["Sodium","Sodium","mg"],"se":["Selenium","Sélénium","µg"]};
@@ -240,6 +244,16 @@ function strip(t,ks){const n=ks.length, v=values(t,ks), c=colOf(t.id);
 /* across days with nothing logged the line goes dotted and thin: the two ends are real, nothing between them is */
 function bridges(v,n,Y,c){let s='',p=-1; v.forEach((x,i)=>{ if(x==null) return; if(p>=0&&i-p>1) s+=`<line x1="${xOf(p,n).toFixed(1)}" y1="${Y(v[p])}" x2="${xOf(i,n).toFixed(1)}" y2="${Y(x)}" stroke="${c}" stroke-width="1.2" stroke-dasharray="1.5 3.5" stroke-linecap="round" opacity=".75"/>`; p=i; }); return s;}
 function segs(v,n,Y){const out=[];let cur=[];v.forEach((x,i)=>{ if(x==null){ if(cur.length) out.push(cur.join(' ')); cur=[]; return;} cur.push(xOf(i,n).toFixed(1)+','+Y(x)); }); if(cur.length) out.push(cur.join(' ')); return out;}
+/* the same lines as words, one day per row, newest first: for a screen reader, and for anyone who wants the numbers */
+const LOADW={0:['light day','journée légère'],1:['usual day','journée habituelle'],2:['heavy day','journée lourde']};
+function says(t,v){ if(t.kind==='mark') return v?P({crash:['a crash','un crash'],inc:['an incident','un incident'],gutbad:['a bad day','une mauvaise journée']}[t.id]||['yes','oui']):P({crash:['no crash','pas de crash'],inc:['no incident','pas d’incident'],gutbad:['calm','calme']}[t.id]||['no','non']);
+  if(t.id==='load') return P(LOADW[v]||['','']); return withUnit(v,t); }
+/* an open list stays open when the screen is drawn again */
+document.addEventListener('toggle',e=>{ if(e.target&&e.target.classList&&e.target.classList.contains('numsbox')) UI.nums=e.target.open; },true);
+function dayList(ks,ts,grp){const M=model(); if(!ts.length) return '';
+  const rows=ks.slice().reverse().map(k=>{const d=M.days[k], parts=d?ts.map(t=>{const v=t.val(d); return v==null?null:P(t.t)+' '+says(t,v);}).filter(Boolean):[];
+    const g=grp?grp(k):''; return `<li><b>${esc(fmtDay(k,true))}</b>${g?' · '+esc(g):''}<br>${parts.length?esc(parts.join(' · ')):`<span class="gap">${esc(L('nothing logged','rien de noté'))}</span>`}</li>`;}).join('');
+  return `<details class="numsbox"${UI.nums?' open':''}><summary>${esc(L('The numbers, day by day','Les nombres, jour par jour'))}</summary><ul class="nums">${rows}</ul></details>`;}
 function axis(ks){const n=ks.length;return `<div class="nav small muted" style="margin:2px 0 0"><span>${esc(fmtDay(ks[0]))}</span><span>${esc(fmtDay(ks[Math.floor((n-1)/2)]))}</span><span>${esc(fmtDay(ks[n-1]))}</span></div>`}
 
 /* the overlap: up to three lines on one chart, each as its distance from its own usual; up means more of it unless flipped */
@@ -317,7 +331,8 @@ function vPicture(){const M=model(), ks=windowKeys();
       const inner=ts.map(t=>{const c=covered(t,ks), us=t.kind==='line'?usual(t):null; return `<div class="trk"><div class="lab"><b>${esc(P(t.t))}</b><span>${esc(L(`${c} of ${ks.length} days`,`${c} jours sur ${ks.length}`))}${us?' · '+esc(L('usual','habituel'))+' '+esc(withUnit(us.m,t)):''}</span></div>${strip(t,ks)}</div>`;}).join('');
       h+= g==='comp'?`<details><summary>${esc(P(GRP[g]))} (${ts.length})</summary>${inner}</details>`:`<div class="grp">${esc(P(GRP[g]))}</div>${inner}`;}
     if(!any) h+=`<p class="small muted">${esc(L('Nothing in these days. Try a wider zoom, or go earlier.','Rien dans ces jours. Essaie un zoom plus large, ou va plus tôt.'))}</p>`;
-    return h+axis(ks)+'</div>';}
+    const shownTs=TRACKS.filter(t=>t.g!=='comp'&&covered(t,ks)>0);
+    return h+axis(ks)+dayList(ks,shownTs)+'</div>';}
   /* overlap */
   const avail=TRACKS.filter(t=>t.kind==='line'&&usual(t)&&covered(t,ks)>0);
   const chip=t=>{const on=S.on.includes(t.id); return `<button type="button" class="chip" data-act="line" data-v="${esc(t.id)}" aria-pressed="${on}"><i style="background:${colOf(t.id)}"></i>${esc(P(t.t))}</button>`;};
@@ -327,6 +342,7 @@ function vPicture(){const M=model(), ks=windowKeys();
    ${UI.msg?`<p class="msg" role="status">${esc(UI.msg)}</p>`:''}
    ${overlapSvg(ks)}${axis(ks)}
    <div class="leg">${S.on.filter(id=>TR[id]).map(id=>`<div><span><i style="background:${colOf(id)}"></i>${esc(P(TR[id].t))}${S.flip[id]?' '+esc(L('(flipped: up means less)','(inversée : en haut veut dire moins)')):''}</span><button type="button" class="btn" style="min-height:36px;padding:4px 10px" data-act="flip" data-v="${esc(id)}" aria-pressed="${!!S.flip[id]}">${esc(L('Flip','Inverser'))}</button></div>`).join('')}</div>
+   ${dayList(ks,S.on.map(id=>TR[id]).filter(Boolean))}
    <button type="button" class="btn" data-act="shuffle" aria-pressed="${UI.shuf}">${esc(UI.shuf?L('Put the body lines back in time','Remettre les lignes du corps dans le temps'):L('Mix up the body lines’ days','Mélanger les jours des lignes du corps'))}</button>
    <p class="small muted">${esc(L('Mixed up: the same body lines with their days mixed up, the mind lines left where they are. Compare the two. If the lines rise together in real time and not when mixed up, the timing is part of it. If they rise together both ways, the timing isn’t what makes them match.','Mélangées : les mêmes lignes du corps avec leurs jours mélangés, les lignes de l’esprit laissées en place. Compare les deux. Si les lignes montent ensemble dans le vrai temps et pas une fois mélangées, le moment en fait partie. Si elles montent ensemble dans les deux cas, ce n’est pas le moment qui les fait coïncider.'))}</p>`;
   return h+'</div>';}
@@ -403,6 +419,7 @@ function cmpTime(R){const M=model(), all=[].concat(...R.G.map(g=>g.days)).sort()
    <div class="chips">${avail.map(chip).join('')}</div>${UI.msg?`<p class="msg" role="status">${esc(UI.msg)}</p>`:''}
    ${overlapSvg(ks,bg).replace(' data-act="pickday"','')}${axis(ks)}
    <div class="leg">${S.on.filter(id=>TR[id]&&TR[id].g!=='comp').map(id=>`<div><span><i style="background:${colOf(id)}"></i>${esc(P(TR[id].t))}${S.flip[id]?' '+esc(L('(flipped: up means less)','(inversée : en haut veut dire moins)')):''}</span><button type="button" class="btn" style="min-height:36px;padding:4px 10px" data-act="flip" data-v="${esc(id)}" aria-pressed="${!!S.flip[id]}">${esc(L('Flip','Inverser'))}</button></div>`).join('')}</div>
+   ${dayList(ks,S.on.map(id=>TR[id]).filter(t=>t&&t.g!=='comp'),k=>k in gi?R.G[gi[k]].name:'')}
    <div class="grp">${esc(L('Group by group','Groupe par groupe'))}</div>`;}
 function vCompare(){const M=model(), C=S.cmp, ev=eventsAll();
   const seg=(act,opts,cur)=>`<div class="seg" role="group">${opts.map(([v,l])=>`<button type="button" data-act="${act}" data-v="${v}" aria-pressed="${String(cur)===String(v)}">${esc(P(l))}</button>`).join('')}</div>`;

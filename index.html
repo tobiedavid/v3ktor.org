@@ -1,6 +1,6 @@
 <!doctype html>
 <!--
-  v3ktor.org — the front door: six free tools, each starting from a question.
+  v3ktor.org — the front door: seven free tools, each starting from a question, and two ways in.
   Copyright (C) 2026  Tobie David
   SPDX-License-Identifier: AGPL-3.0-or-later — see LICENSE at https://github.com/tobiedavid/v3ktor.org
 -->
@@ -10,7 +10,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#14202b" media="(prefers-color-scheme: dark)">
-  <meta name="description" content="Six free, open-source tools for finding, on yourself, the conditions your body and mind run well in: five gauges for food, gut, energy, choices and reactions to words, and a manual to read them. No diagnosis, no cure.">
+  <meta name="description" content="Seven free, open-source tools for finding, on yourself, the conditions your body and mind run well in: five gauges for food, gut, energy, choices and reactions to words, a manual to read them, and one place to see their lines side by side. No diagnosis, no cure.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="V3KTOR — Find the conditions you run well in">
   <meta property="og:description" content="Find the conditions your body and mind run well in. Five gauges and a manual, free, to test one change at a time on yourself.">
@@ -18,7 +18,7 @@
   <meta property="og:image" content="https://v3ktor.org/img/preview.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="V3KTOR: does what happens in your body change how your mind reacts? Six free tools to test it on yourself.">
+  <meta property="og:image:alt" content="V3KTOR: does what happens in your body change how your mind reacts? Free tools to test it on yourself.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://v3ktor.org/" id="canonical">
   <link rel="alternate" hreflang="en" href="https://v3ktor.org/">
@@ -104,7 +104,10 @@
     .loop b { color: var(--ink); font-weight: 650; }
     .preface { margin: calc(-1 * clamp(20px, 3vw, 36px)) 0 24px; max-width: 36em; }
     .preface p:last-child { margin: 0; color: var(--muted); }
-    .preface-end { margin: 0 0 clamp(40px, 6vw, 64px); max-width: 36em; color: var(--muted); }
+    .preface-end { margin: 0 0 28px; max-width: 36em; color: var(--muted); }
+    .ways { margin: 0 0 clamp(40px, 6vw, 64px); max-width: 36em; padding: 16px 20px 4px; background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--brass); border-radius: 10px; }
+    .ways p { margin: 0 0 12px; color: var(--muted); }
+    .ways p b { color: var(--ink); font-weight: 650; }
     .q-what strong { color: var(--ink); font-weight: 650; }
     .q-go { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 22px; margin: 0; font-size: 16px; }
     .go { font-weight: 680; padding-bottom: 2px; border-bottom: 2px solid var(--brass); }
@@ -130,6 +133,14 @@
     .shots figcaption { margin-top: 12px; font-size: 14px; color: var(--night-muted); }
     .show-note { margin: 34px 0 0; max-width: 36em; font-size: 15px; color: var(--night-muted); }
     .show-note b { color: var(--night-text); font-weight: 650; }
+
+    /* ---------- why this exists: one paragraph and the way to the whole page ---------- */
+    .why { padding: clamp(56px, 7vw, 88px) 0 0; }
+    .why h2 { margin: 0 0 16px; font-size: clamp(28px, 4vw, 42px); line-height: 1.1; font-weight: 680; letter-spacing: -.025em; max-width: 18em; text-wrap: balance; }
+    .why p { max-width: 36em; }
+    .why p:not(.q-tag) { color: var(--muted); margin: 0 0 14px; }
+    .why-go { display: inline-block; padding: 8px 0; font-weight: 680; color: var(--ink); text-decoration: none; border-bottom: 2px solid var(--brass); }
+    .why-go:hover { border-bottom-color: var(--ink); }
 
     /* ---------- how it works + the plain facts ---------- */
     .how { padding: clamp(60px, 8vw, 96px) 0 clamp(48px, 6vw, 72px); }
@@ -184,7 +195,7 @@
 <main id="main">
   <div class="shell">
     <div class="plumb">
-      <h1><b data-i18n="intro.lead">Find the conditions your body and mind run well in, and choose knowing what each choice costs.</b> <span data-i18n="intro.rest">Six free tools that run in your browser: five gauges, each reading one part of daily life, and a manual to read them. You’re the subject and the observer.</span></h1>
+      <h1><b data-i18n="intro.lead">Find the conditions your body and mind run well in, and choose knowing what each choice costs.</b> <span data-i18n="intro.rest">Seven free tools that run in your browser: five gauges, each reading one part of daily life, a manual to read them, and one place to see their lines side by side. You’re the subject and the observer.</span></h1>
 
       <div class="preface">
         <p class="q-tag" data-i18n="pre.tag">What this is</p>
@@ -197,7 +208,13 @@
         <li><span><b data-i18n="loop.2b">How your body answers.</b> <span data-i18n="loop.2">Gut trouble, headaches, energy crashes, nutrients you’re short on. The same three tools record these, next to what came before.</span></span></li>
         <li><span><b data-i18n="loop.3b">How your mind reacts.</b> <span data-i18n="loop.3">Sollum tracks your daily choices between what matters to you, like Tomorrow or Right now. V3KTOR times how fast and how steadily you react to emotional words. The Threshold Log also lets you log feeling depressed, unmotivated, angry or edgy, and lines that up with your meals.</span></span></li>
       </ol>
-      <p class="preface-end" data-i18n="pre.2">Each gauge reads one thing, like the code reader you plug into a car, one system at a time. On the same phone, The Patch can already pass your sleep, caffeine, meals and crashes to Sollum, so a slip can be lined up with what your body went through that day. V3KTOR can read the same summary: each session then shows the day it came from, and its baseline is split by short nights, caffeine, drinks and crashes. It’s a self-experiment, not medicine: the tools show the readings, and you decide what they mean. If none of them points to anything, that is an answer too: the cause isn’t in what they measure, and it’s time to look elsewhere or see a doctor.</p>
+      <p class="preface-end" data-i18n="pre.2">Each gauge reads one thing, like the code reader you plug into a car, one system at a time. On the same phone, The Patch can already pass your sleep, caffeine, meals and crashes to Sollum, so a slip can be lined up with what your body went through that day. V3KTOR can read the same summary: each session then shows the day it came from, and its baseline is split by short nights, caffeine, drinks and crashes. Patterns reads what each tool shares and puts all their lines on one timeline. It’s a self-experiment, not medicine: the tools show the readings, and you decide what they mean. If none of them points to anything, that is an answer too: the cause isn’t in what they measure, and it’s time to look elsewhere or see a doctor.</p>
+
+      <div class="ways">
+        <p class="q-tag" data-i18n="way.tag">Two ways in</p>
+        <p><b data-i18n="way.oneb">With one question:</b> <span data-i18n="way.one">pick the tool below that asks it.</span></p>
+        <p><b data-i18n="way.lead">To run the whole experiment:</b> <span data-i18n="way.text">start with The Patch for the body and the V3KTOR instrument for the mind, a few minutes a day each, and turn sharing on in both. After a couple of weeks, open Patterns and put the two lines side by side. Add another gauge when you have a question it answers.</span></p>
+      </div>
 
       <article class="q">
         <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 8.500C12.800 6.300 8.600 5.300 4 5.300v19c4.600 0 8.800 1 12 3.200 3.200-2.200 7.400-3.200 12-3.200v-19c-4.600 0-8.800 1-12 3.200z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M16 8.500v18.800" stroke="currentColor" stroke-width="2"/></svg></span>
@@ -258,12 +275,22 @@
         <p class="q-limit" data-i18n="v3ktor.limit">Its parts come from published reaction-time research; the whole hasn’t been tested yet. It doesn’t diagnose anything.</p>
         <p class="q-go"><span class="go" aria-hidden="true" data-i18n="v3ktor.go">Open the instrument</span></p>
       </article>
+
+      <article class="q">
+        <span class="q-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M3 20c4-8 7-8 10-2s6 6 9-3 5-7 7-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 14c4 6 7 7 10 2s6-7 9 1 5 6 7 2" stroke="currentColor" stroke-opacity=".55" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <p class="q-tag" data-i18n="tag.both">Body + mind</p>
+        <h2><a href="/patterns/" data-i18n="pat.q">Do my body and my mind move together?</a></h2>
+        <p class="q-gauge"><span data-i18n="pat.g">Not a gauge: the five gauges’ lines, side by side.</span></p>
+        <p class="q-what"><strong>Patterns.</strong> <span data-i18n="pat.what">It reads what the other tools share on the same phone and puts their lines on one timeline: side by side, on top of each other, or split into groups you choose, like before and after a change you’re testing, or short nights against good ones. Mark the change on the bench, and keep what you saw in your own words.</span></p>
+        <p class="q-limit" data-i18n="pat.limit">It shows lines. It names no cause and no suspect, and sees only the tools you turn sharing on in.</p>
+        <p class="q-go"><span class="go" aria-hidden="true" data-i18n="pat.go">Open Patterns</span></p>
+      </article>
     </div>
 
     <div class="bob">
       <svg viewBox="0 0 24 34" aria-hidden="true"><path d="M12 0v8" stroke="currentColor" stroke-width="2"/><path d="M4 8h16l-2.5 9L12 33 6.500 17z" fill="currentColor"/></svg>
-      <p data-i18n="bob">Pick one. There’s no order, and no need to use all six.</p>
-      <p class="route-lead" data-i18n="route.lead">Not sure where to start with the body?</p>
+      <p data-i18n="bob">There’s no need to use them all.</p>
+      <p class="route-lead" data-i18n="route.lead">Not sure which one for the body?</p>
       <ul class="route">
         <li><span data-i18n="route.gut">Loose stools most days:</span> <a href="/gut/" data-href-en="/gut/" data-href-fr="/gut/fr/">Food Trial Log</a></li>
         <li><span data-i18n="route.thr">Reactions that seem random:</span> <a href="/threshold/">Threshold Log</a></li>
@@ -292,6 +319,15 @@
     </div>
   </section>
 
+  <section class="why" aria-labelledby="why-title">
+    <div class="shell">
+      <p class="q-tag" data-i18n="why.tag">Why this exists</p>
+      <h2 id="why-title" data-i18n="why.title">A small question each, and a big one behind them all.</h2>
+      <p data-i18n="why.text">Each tool answers a small question: which food, which night, which habit. Behind them is one nobody can answer yet: how much of a mind is its own pattern, and how much is the state of the body it runs on? Measuring it, in one life over months, is what this project adds.</p>
+      <p><a class="why-go" href="/how-and-why/" data-href-en="/how-and-why/" data-href-fr="/how-and-why/?lang=fr" data-i18n="why.go">How it works, and why it exists</a></p>
+    </div>
+  </section>
+
   <section class="how">
     <div class="shell">
       <div class="facts">
@@ -302,7 +338,7 @@
         </ul>
         <div>
           <p><strong data-i18n="care.bold">Not medical advice.</strong> <span data-i18n="care.text">These tools support personal observation. They cannot confirm a diagnosis or replace medical care. Seek professional advice for persistent, severe or concerning symptoms.</span></p>
-          <p data-i18n="privacy">Food Trial Log, Threshold Log, The Patch, Sollum and the V3KTOR Instrument keep your entries in your browser’s storage, on your own device. There is no account, and nothing you enter is sent anywhere. Clearing browser data or changing devices erases them, so keep a backup where the tool offers one.</p>
+          <p data-i18n="privacy">Food Trial Log, Threshold Log, The Patch, Sollum, the V3KTOR Instrument and Patterns keep your entries in your browser’s storage, on your own device. There is no account, and nothing you enter is sent anywhere. Clearing browser data or changing devices erases them, so keep a backup where the tool offers one.</p>
         </div>
       </div>
     </div>
@@ -317,6 +353,7 @@
       <p><span data-i18n="foot.contact">Questions, or something that looks wrong:</span> <a href="mailto:hello@v3ktor.app">hello@v3ktor.app</a></p>
     </div>
     <nav aria-label="Project links" data-i18n-label="foot.label">
+      <a href="/how-and-why/" data-href-en="/how-and-why/" data-href-fr="/how-and-why/?lang=fr" data-i18n="foot.why">How and why</a>
       <a href="https://github.com/tobiedavid/v3ktor.org" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.source">Source code</span><span class="sr-only" data-i18n="newtab"> (opens in a new tab)</span></a>
       <a href="https://www.gnu.org/licenses/agpl-3.0.html" target="_blank" rel="noopener noreferrer"><span data-i18n="foot.license">GNU AGPL-3.0-or-later license</span><span class="sr-only" data-i18n="newtab"> (opens in a new tab)</span></a>
     </nav>
@@ -331,7 +368,7 @@
     'skip': 'Aller au contenu',
     'newtab': ' (s’ouvre dans un nouvel onglet)',
     'intro.lead': 'Trouvez les conditions dans lesquelles votre corps et votre esprit fonctionnent bien, et choisissez en sachant ce que chaque choix coûte.',
-    'intro.rest': 'Six outils gratuits qui fonctionnent dans votre navigateur : cinq jauges, qui lisent chacune une partie du quotidien, et un manuel pour les lire. Vous êtes à la fois le sujet et l’observateur.',
+    'intro.rest': 'Sept outils gratuits qui fonctionnent dans votre navigateur : cinq jauges, qui lisent chacune une partie du quotidien, un manuel pour les lire, et un endroit pour voir leurs lignes côte à côte. Vous êtes à la fois le sujet et l’observateur.',
     'gut.q': 'Quels aliments dérangent mon ventre?',
     'gut.name': 'Food Trial Log.',
     'gut.what': 'Un régime d’élimination guidé. Au début, vous ne mangez que cinq aliments simples, puis vous en ajoutez un par jour quand votre ventre se calme, en notant comment il réagit. Chaque aliment reçoit un verdict, et vous obtenez un résumé à montrer à votre médecin.',
@@ -354,7 +391,7 @@
     'pre.tag': 'Ce que c’est',
     'pre.1': 'Ces outils ne posent pas de diagnostic et ne guérissent rien. Une machine qui a une pièce faible peut tourner des années si l’opérateur connaît les conditions où elle commence à lâcher. Ces outils appliquent cette idée à une personne : ils notent ce qui est venu avant une mauvaise journée, pour que vous puissiez changer une chose et voir ce qui se passe.',
     'pre.1b': 'On a tendance à traiter le corps et l’esprit séparément : un spécialiste pour le ventre, un autre pour l’humeur. Ici, ils se lisent côte à côte. Quand votre corps change, parce que vous avez mal dormi, qu’il vous manque une vitamine ou un minéral, ou qu’un aliment ne vous convient pas, votre esprit change‑t‑il avec lui? Ou reste‑t‑il stable malgré tout?',
-    'pre.2': 'Chaque jauge lit une seule chose, comme le lecteur de codes qu’on branche sur une voiture, un système à la fois. Sur le même téléphone, La Patch peut déjà transmettre votre sommeil, votre caféine, vos repas et vos coups de fatigue à Sollum, pour qu’un écart puisse être mis en parallèle avec ce que votre corps a vécu ce jour-là. V3KTOR peut lire le même résumé : chaque session montre alors la journée d’où elle vient, et sa baseline est séparée selon les nuits courtes, la caféine, les verres et les coups de fatigue. C’est une auto-expérience, pas de la médecine : les outils montrent les lectures, et c’est vous qui décidez de ce qu’elles veulent dire. Si aucun ne pointe vers quoi que ce soit, c’est aussi une réponse : la cause n’est pas dans ce qu’ils mesurent, et il est temps de chercher ailleurs ou de consulter un médecin.',
+    'pre.2': 'Chaque jauge lit une seule chose, comme le lecteur de codes qu’on branche sur une voiture, un système à la fois. Sur le même téléphone, La Patch peut déjà transmettre votre sommeil, votre caféine, vos repas et vos coups de fatigue à Sollum, pour qu’un écart puisse être mis en parallèle avec ce que votre corps a vécu ce jour-là. V3KTOR peut lire le même résumé : chaque session montre alors la journée d’où elle vient, et sa baseline est séparée selon les nuits courtes, la caféine, les verres et les coups de fatigue. Patterns lit ce que chaque outil partage et met toutes leurs lignes sur une même ligne du temps. C’est une auto-expérience, pas de la médecine : les outils montrent les lectures, et c’est vous qui décidez de ce qu’elles veulent dire. Si aucun ne pointe vers quoi que ce soit, c’est aussi une réponse : la cause n’est pas dans ce qu’ils mesurent, et il est temps de chercher ailleurs ou de consulter un médecin.',
     'g.label': 'Mesure :', 'lib.g': 'Pas une jauge : le manuel pour lire les autres.', 'gut.g': 'la réaction de votre ventre à un aliment à la fois.', 'thr.g': 'la quantité estimée de chaque composé alimentaire mangée avant un effet négatif.', 'patch.g': 'les conditions de votre journée, vos crashs et les nutriments qui manquent.', 'sollum.g': 'le tiraillement entre Demain et Tout de suite, avant qu’il se passe quoi que ce soit.', 'v3ktor.g': 'votre oui ou non réflexe à des mots chargés d’émotion : ce qui tient, et ce qui varie.',
     'tag.learn': 'Comprendre',
     'tag.body': 'Corps',
@@ -373,8 +410,24 @@
     'lib.name': 'La Bibliothèque.',
     'lib.what': 'Les autres outils mesurent ce qui se passe chez vous. La Bibliothèque explique ce qu’ils regardent, en images et en mots simples, pour quelqu’un qui ne connaît rien à la biologie ni à la nutrition. Ce qui peut sembler compliqué, comme le ventre, les vitamines et les minéraux, l’énergie, le sommeil, la faim, le stress et l’inflammation, est montré une idée à la fois, sur 43 cartes en images. Chaque image dit à quel point la science est sûre, et donne ses sources.',
     'lib.go': 'Ouvrir la Bibliothèque',
-    'bob': 'Choisissez-en un. Il n’y a pas d’ordre, ni besoin d’utiliser les six.',
-    'route.lead': 'Vous ne savez pas par où commencer pour le corps?',
+    'bob': 'Pas besoin de tout utiliser.',
+    'way.tag': 'Deux façons d’entrer',
+    'way.oneb': 'Avec une seule question :',
+    'way.lead': 'Pour faire toute l’expérience :',
+    'way.text': 'commencez par La Patch pour le corps et l’instrument V3KTOR pour l’esprit, quelques minutes par jour chacun, et activez le partage dans les deux. Après deux semaines environ, ouvrez Patterns et mettez les deux lignes côte à côte. Ajoutez une autre jauge quand vous avez une question à laquelle elle répond.',
+    'way.one': 'choisissez plus bas l’outil qui la pose.',
+    'route.lead': 'Vous ne savez pas lequel choisir pour le corps?',
+    'tag.both': 'Corps + esprit',
+    'pat.q': 'Mon corps et mon esprit bougent‑ils ensemble?',
+    'pat.g': 'Pas une jauge : les lignes des cinq jauges, côte à côte.',
+    'pat.what': 'Il lit ce que les autres outils partagent sur le même téléphone et met leurs lignes sur une même ligne du temps : côte à côte, les unes sur les autres, ou séparées en groupes que vous choisissez, comme avant et après un changement que vous testez, ou les nuits courtes contre les bonnes. Marquez le changement sur l’établi, et gardez ce que vous avez vu dans vos propres mots.',
+    'pat.limit': 'Il montre des lignes. Il ne nomme ni cause ni suspect, et ne voit que les outils où vous activez le partage.',
+    'pat.go': 'Ouvrir Patterns',
+    'why.tag': 'Pourquoi ça existe',
+    'why.title': 'Chacun une petite question, et une grande derrière tous.',
+    'why.text': 'Chaque outil répond à une petite question : quel aliment, quelle nuit, quelle habitude. Derrière, il y en a une à laquelle personne ne peut encore répondre : quelle part d’un esprit est son propre motif, et quelle part est l’état du corps sur lequel il tourne? La mesurer, dans une vie, sur des mois, c’est ce que ce projet ajoute.',
+    'why.go': 'Comment ça marche, et pourquoi ça existe',
+    'foot.why': 'Comment et pourquoi',
     'route.gut': 'Selles molles la plupart des jours :',
     'route.thr': 'Réactions qui semblent arriver au hasard :',
     'route.patch': 'Fatigue, journées à plat ou portées par le café :',
@@ -390,7 +443,7 @@
     'fact.free': 'Gratuit', 'fact.account': 'Sans compte', 'fact.source': 'Code source ouvert',
     'care.bold': 'Pas un avis médical.',
     'care.text': 'Ces outils soutiennent l’observation personnelle. Ils ne peuvent pas confirmer un diagnostic ni remplacer des soins médicaux. Consultez un professionnel pour des symptômes persistants, graves ou inquiétants.',
-    'privacy': 'Food Trial Log, Threshold Log, La Patch, Sollum et l’instrument V3KTOR gardent vos entrées dans la mémoire de votre navigateur, sur votre propre appareil. Il n’y a pas de compte, et rien de ce que vous entrez n’est envoyé où que ce soit. Effacer les données du navigateur ou changer d’appareil les efface; gardez donc une sauvegarde là où l’outil en offre une.',
+    'privacy': 'Food Trial Log, Threshold Log, La Patch, Sollum, l’instrument V3KTOR et Patterns gardent vos entrées dans la mémoire de votre navigateur, sur votre propre appareil. Il n’y a pas de compte, et rien de ce que vous entrez n’est envoyé où que ce soit. Effacer les données du navigateur ou changer d’appareil les efface; gardez donc une sauvegarde là où l’outil en offre une.',
     'foot.by': 'Créé par Tobie et Claude pour le projet V3KTOR™',
     'foot.tm': 'Demande de marque de commerce V3KTOR™ en instance (OPIC 2476142, Tobie David).',
     'foot.contact': 'Une question, ou quelque chose qui semble faux :',
@@ -423,7 +476,7 @@
     var canonical = document.getElementById('canonical');
     if (canonical) canonical.setAttribute('href', 'https://v3ktor.org/' + (lang === 'fr' ? '?lang=fr' : ''));
     meta.setAttribute('content', lang === 'fr'
-      ? 'Six outils gratuits à code source ouvert pour trouver, sur vous-même, les conditions dans lesquelles votre corps et votre esprit fonctionnent bien : cinq jauges et un manuel pour les lire. Ni diagnostic, ni remède.'
+      ? 'Sept outils gratuits à code source ouvert pour trouver, sur vous-même, les conditions dans lesquelles votre corps et votre esprit fonctionnent bien : cinq jauges, un manuel pour les lire, et un endroit pour voir leurs lignes côte à côte. Ni diagnostic, ni remède.'
       : metaEn);
   }
 

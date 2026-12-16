@@ -1,6 +1,6 @@
 # The V3KTOR™ Project · v3ktor.org
 
-A way for one person to find the conditions under which their body and mind run well, and to choose knowing what each choice costs. Six free tools: five gauges, each reading one part of daily life, and a manual to read them. No diagnosis, no cure. They run in the browser, keep everything on the phone, and have no account, no ads and no server of their own. English and French. Made by Tobie and Claude.
+A way for one person to find the conditions under which their body and mind run well, and to choose knowing what each choice costs. Seven free tools: five gauges, each reading one part of daily life, a manual to read them, and Patterns, which puts their lines side by side. Why it exists, and the rules the tools follow: https://v3ktor.org/how-and-why/. No diagnosis, no cure. They run in the browser, keep everything on the phone, and have no account, no ads and no server of their own. English and French. Made by Tobie and Claude.
 
 | Tool | What it gauges | Page | In this repository |
 |---|---|---|---|
@@ -10,8 +10,9 @@ A way for one person to find the conditions under which their body and mind run 
 | **The Patch** | The conditions of the day, crashes, and nutrients running short | https://v3ktor.org/patch/ | [patch/](patch/), one file |
 | **Sollum** | The pull between Tomorrow and Right now, before anything happens | https://v3ktor.org/sollum/ | [sollum/](sollum/), one file |
 | **V3KTOR™ Instrument** | Reflex yes or no to emotional words: what holds, and what varies | https://v3ktor.org/v3ktor/ | [v3ktor/](v3ktor/), a copy built by `tools/v3ktor/sync.js` from [tobiedavid/V3KTOR](https://github.com/tobiedavid/V3KTOR); see [v3ktor/README.md](v3ktor/README.md). v3ktor.app now sends visitors here. |
+| **Patterns** | Nothing of its own: the five gauges' lines, side by side, overlapped, or split into groups the person chooses | https://v3ktor.org/patterns/ | [patterns/](patterns/), one file for both languages; the page pictures come from `tools/patterns/pictures.js` |
 
-All six are under the same license (below). The sections that follow describe The Patch, the first tool built here; each other tool has its own README in its folder or says what it is on its page.
+All seven are under the same license (below). The sections that follow describe The Patch, the first tool built here; each other tool has its own README in its folder or says what it is on its page.
 
 ## The Patch · La Patch
 

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<!--
+    v3ktor.org — How it works, and why it exists: the method behind the V3KTOR Project, and Tobie's reasons for it, in his words.
+    Copyright (C) 2026  Tobie David
+    SPDX-License-Identifier: AGPL-3.0-or-later — see LICENSE at https://github.com/tobiedavid/v3ktor.org
+-->
+<html lang="en" class="l-en">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light dark">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How it works, and why it exists — V3KTOR Project</title>
+<meta name="description" content="The rules the V3KTOR Project's tools follow (measure, don't conclude; nothing leaves your phone; say what isn't known), and the question behind them, in Tobie's words.">
+<meta name="theme-color" content="#f4f6f8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#14202b" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="How it works, and why it exists">
+<meta property="og:description" content="The method behind the V3KTOR Project, and the question behind it.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://v3ktor.org/how-and-why/">
+<meta property="og:image" content="https://v3ktor.org/img/preview.png">
+<link rel="canonical" href="https://v3ktor.org/how-and-why/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M6 5h20' stroke='%2314202b' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M16 5v11' stroke='%23a8791f' stroke-width='2'/%3E%3Cpath d='M10 16h12l-2 6-4 7-4-7z' fill='%23a8791f'/%3E%3C/svg%3E">
+<style>
+:root{--paper:#f4f6f8;--card:#fff;--ink:#14202b;--muted:#55626f;--line:#d3dae1;--brass:#a8791f;--brass-deep:#7a5a14;--blue:#24527a;--chip:#e9eef2}
+@media (prefers-color-scheme:dark){:root{--paper:#14202b;--card:#1b2a38;--ink:#e9eef2;--muted:#9fb0bf;--line:#2c3b49;--brass:#d9a441;--brass-deep:#d9a441;--blue:#8fc1e8;--chip:#22313f}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--blue);text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:4px}
+.l-en .fr,.l-fr .en{display:none!important}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;gap:12px;padding:16px 0}
+.brand{font-weight:800;letter-spacing:.14em;text-decoration:none;color:var(--ink);font-size:17px;display:inline-flex;align-items:center;min-height:44px}
+.sp{flex:1}
+.lang{display:inline-flex;background:var(--chip);border-radius:999px;padding:3px}
+.lang button{border:0;background:transparent;font:600 14px system-ui,sans-serif;padding:7px 12px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.hero{padding:26px 0 8px;border-left:2px solid var(--brass);padding-left:20px;margin:10px 0 26px}
+.eyebrow{font:700 .78rem system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--brass-deep);margin:0 0 10px}
+h1{font-size:clamp(2rem,7vw,3rem);line-height:1.08;letter-spacing:-.025em;margin:0 0 14px;text-wrap:balance}
+.lead{font-size:1.15rem;color:var(--muted);margin:0 0 8px}
+.toc{display:flex;flex-wrap:wrap;gap:8px 20px;margin:16px 0 0;padding:0;list-style:none}
+.toc a{display:inline-block;padding:8px 0;font-weight:650}
+h2{font-size:clamp(1.6rem,5vw,2.2rem);line-height:1.12;letter-spacing:-.02em;margin:0 0 16px}
+h3{font-size:1.12rem;margin:26px 0 8px;line-height:1.3}
+section{padding:40px 0;border-top:1px solid var(--line)}
+p{margin:0 0 1em}
+.note{color:var(--muted);font-style:italic}
+.tools{list-style:none;padding:0;margin:0 0 1em}
+.tools li{padding:10px 0;border-top:1px solid var(--line)}
+.tools li:first-child{border-top:0}
+.tools b{font-weight:700}
+.rules{counter-reset:r;list-style:none;padding:0;margin:0}
+.rules li{counter-increment:r;position:relative;padding:0 0 16px 44px}
+.rules li::before{content:counter(r);position:absolute;left:0;top:0;width:30px;height:30px;border-radius:50%;border:2px solid var(--brass);display:grid;place-items:center;font:700 .9rem/26px system-ui;text-align:center}
+.rules b{display:block}
+.limits{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:10px 0 0}
+.limits p:last-child{margin:0}
+blockquote{margin:0 0 1em;padding:2px 0 2px 16px;border-left:3px solid var(--brass);font-size:1.12rem;line-height:1.5}
+blockquote p{margin:0}
+footer{padding:28px 0 50px;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+footer a{color:inherit}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">V3KTOR</a>
+    <span class="sp"></span>
+    <span class="lang" role="group" aria-label="Language / Langue"><button type="button" data-l="fr">FR</button><button type="button" data-l="en">EN</button></span>
+  </header>
+
+  <main id="main">
+  <div class="hero">
+    <p class="eyebrow"><span class="en">The V3KTOR Project</span><span class="fr">Le projet V3KTOR</span></p>
+    <h1><span class="en">How it works, and why it exists</span><span class="fr">Comment ça marche, et pourquoi ça existe</span></h1>
+    <p class="lead"><span class="en">First the tools and the rules they follow. Then the reason they were built, in Tobie’s words. You can use every tool without sharing any of the second part.</span><span class="fr">D’abord les outils et les règles qu’ils suivent. Ensuite la raison pour laquelle ils ont été faits, dans les mots de Tobie. Vous pouvez utiliser chaque outil sans partager quoi que ce soit de la deuxième partie.</span></p>
+    <ul class="toc"><li><a href="#how"><span class="en">How it works</span><span class="fr">Comment ça marche</span></a></li><li><a href="#why"><span class="en">Why it exists</span><span class="fr">Pourquoi ça existe</span></a></li></ul>
+  </div>
+
+  <section id="how">
+    <h2><span class="en">How it works</span><span class="fr">Comment ça marche</span></h2>
+    <p><span class="en">The V3KTOR Project is a set of gauges. Each one measures one thing about one person, on that person’s phone.</span><span class="fr">Le projet V3KTOR est un ensemble de jauges. Chacune mesure une seule chose chez une seule personne, sur le téléphone de cette personne.</span></p>
+    <ul class="tools">
+      <li><span class="en"><b><a href="/v3ktor/">The V3KTOR instrument</a></b> reads your quick yes or no to a few hundred common words. Over many sittings it shows which reactions hold steady and which ones vary.</span><span class="fr"><b><a href="/v3ktor/">L’instrument V3KTOR</a></b> lit votre oui ou non rapide à quelques centaines de mots courants. Au fil des séances, il montre quelles réactions tiennent et lesquelles varient.</span></li>
+      <li><span class="en"><b><a href="/patch/">The Patch</a></b> logs the body’s day: sleep, energy, caffeine, sugar, meals, alcohol, how heavy the day was, and crashes.</span><span class="fr"><b><a href="/patch/">La Patch</a></b> note la journée du corps&nbsp;: sommeil, énergie, caféine, sucre, repas, alcool, la lourdeur de la journée, et les crashs.</span></li>
+      <li><span class="en"><b><a href="/gut/">Food Trial Log</a></b> follows the gut while you take foods out and put them back, one at a time.</span><span class="fr"><b><a href="/gut/fr/">Food Trial Log</a></b> suit le ventre pendant que vous retirez des aliments et les réintroduisez, un à la fois.</span></li>
+      <li><span class="en"><b><a href="/threshold/">Threshold Log</a></b> logs what you eat and the effects that follow, and estimates the compounds in it (histamine, oxalate, emulsifiers and others), to find the amount that starts to cost you.</span><span class="fr"><b><a href="/threshold/">Threshold Log</a></b> note ce que vous mangez et les effets qui suivent, et estime les composés qu’il contient (histamine, oxalate, émulsifiants et autres), pour trouver la quantité à partir de laquelle ça vous coûte.</span></li>
+      <li><span class="en"><b><a href="/sollum/">Sollum</a></b> watches a habit you want to break, without ever naming it.</span><span class="fr"><b><a href="/sollum/">Sollum</a></b> surveille une habitude que vous voulez briser, sans jamais la nommer.</span></li>
+      <li><span class="en"><b><a href="/patterns/">Patterns</a></b> puts the lines from all of them side by side, on top of each other, or split into groups you choose: before and after a change, short nights against good nights, the day after a crash against the others.</span><span class="fr"><b><a href="/patterns/">Patterns</a></b> met les lignes de tous ces outils côte à côte, les unes sur les autres, ou séparées en groupes que vous choisissez&nbsp;: avant et après un changement, les nuits courtes contre les bonnes, le lendemain d’un crash contre les autres jours.</span></li>
+      <li><span class="en"><b><a href="/library/">The Library</a></b> explains the biology behind it, in pictures and plain words, with how sure the science is.</span><span class="fr"><b><a href="/library/fr/">La Bibliothèque</a></b> explique la biologie derrière tout ça, en images et en mots simples, avec à quel point la science en est sûre.</span></li>
+    </ul>
+    <p><span class="en">You don’t need all of them. To see body and mind side by side, start with The Patch and the instrument. Add a gauge when you have a question it answers.</span><span class="fr">Vous n’avez pas besoin de tous. Pour voir le corps et l’esprit côte à côte, commencez par La Patch et l’instrument. Ajoutez une jauge quand vous avez une question à laquelle elle répond.</span></p>
+
+    <h3><span class="en">The rules they follow</span><span class="fr">Les règles qu’ils suivent</span></h3>
+    <ol class="rules">
+      <li><span class="en"><b>They measure; they don’t conclude.</b> Each gauge says what it can’t see. Patterns names no cause and no suspect, and puts no word on how strong anything is. If your mind line and your body line move together, that’s what the chart shows, and what it means is yours to work out.</span><span class="fr"><b>Ils mesurent; ils ne concluent pas.</b> Chaque jauge dit ce qu’elle ne voit pas. Patterns ne nomme aucune cause ni aucun suspect, et ne met aucun mot sur la force de quoi que ce soit. Si votre ligne de l’esprit et votre ligne du corps bougent ensemble, c’est ce que le graphique montre, et ce que cela veut dire, c’est à vous de le trouver.</span></li>
+      <li><span class="en"><b>You stay the authority on yourself.</b> No scores and no verdicts. A change you test is named in your words, and what you saw is kept in your words.</span><span class="fr"><b>Vous restez l’autorité sur vous-même.</b> Pas de note, pas de verdict. Un changement que vous testez est nommé dans vos mots, et ce que vous avez vu est gardé dans vos mots.</span></li>
+      <li><span class="en"><b>It’s a self-experiment, not a proof to anyone else.</b> Change one thing, mark it, watch the lines, and put it back when that’s safe. Even a few days can show a shape worth following. Small groups are drawn with their count and no warning.</span><span class="fr"><b>C’est une auto-expérience, pas une preuve pour les autres.</b> Changez une chose, marquez-la, regardez les lignes, et remettez-la quand c’est sans danger. Même quelques jours peuvent montrer une forme qui vaut la peine d’être suivie. Les petits groupes sont tracés avec leur nombre de jours, sans avertissement.</span></li>
+      <li><span class="en"><b>Where a gauge does put a word on something, the rule is fixed and tested.</b> The Threshold Log’s “Suspect” comes from the same rule for everyone, checked against chance. Patterns doesn’t repeat it or judge again.</span><span class="fr"><b>Quand une jauge met un mot sur quelque chose, la règle est fixe et testée.</b> Le «&nbsp;Suspect&nbsp;» du Threshold Log vient de la même règle pour tout le monde, vérifiée contre le hasard. Patterns ne le répète pas et ne juge pas à nouveau.</span></li>
+      <li><span class="en"><b>Nothing leaves your phone.</b> There are no accounts and no server that holds your data. Each gauge shares with Patterns only if you turn sharing on in it, and it’s off until you do. The instrument never shares a word or an answer, and Sollum never names the habit.</span><span class="fr"><b>Rien ne sort de votre téléphone.</b> Il n’y a ni compte, ni serveur qui garde vos données. Chaque jauge partage avec Patterns seulement si vous y activez le partage, et c’est désactivé tant que vous ne le faites pas. L’instrument ne partage jamais un mot ni une réponse, et Sollum ne nomme jamais l’habitude.</span></li>
+      <li><span class="en"><b>A day with nothing logged stays a gap.</b> It isn’t guessed as a good day or a bad one. The lines go dotted across it, and a group says how many of its days were logged.</span><span class="fr"><b>Un jour sans rien de noté reste un trou.</b> On ne devine pas si c’était un bon ou un mauvais jour. Les lignes passent en pointillé, et un groupe dit combien de ses jours ont été notés.</span></li>
+      <li><span class="en"><b>The records are meant to outlive the apps.</b> The source is open, and the instrument’s file format is published, so the data can be read without these screens.</span><span class="fr"><b>Les données doivent survivre aux applis.</b> Le code est ouvert, et le format de fichier de l’instrument est publié, pour que les données puissent se lire sans ces écrans.</span></li>
+      <li><span class="en"><b>What isn’t known is said.</b> The instrument hasn’t been validated. Whether its line tracks what you’d call a rough day is an open question. So far one person has run the whole system. Until others do, it has shown that it can be built, not that it works.</span><span class="fr"><b>Ce qu’on ne sait pas est dit.</b> L’instrument n’a pas été validé. Savoir si sa ligne suit ce que vous appelleriez une mauvaise journée reste une question ouverte. Jusqu’ici, une seule personne a fait tourner tout le système. Tant que d’autres ne l’auront pas fait, on sait qu’il peut être construit, pas qu’il fonctionne.</span></li>
+    </ol>
+
+    <div class="limits">
+      <p><span class="en"><b>Limits.</b> These are measurements, not medical advice. A food that caused signs of allergy isn’t put back at home; that’s for an allergist. Prescribed medication isn’t changed because of a chart; a pattern around it goes to the person who prescribed it. Heavy drinking isn’t stopped all at once because of a chart, since withdrawal can be dangerous; a doctor can help. For persistent, severe or worrying symptoms, see a professional.</span><span class="fr"><b>Limites.</b> Ce sont des mesures, pas des conseils médicaux. Un aliment qui a donné des signes d’allergie ne se réintroduit pas à la maison; c’est pour un allergologue. Un médicament prescrit ne se change pas à cause d’un graphique; une tendance autour de lui va à la personne qui l’a prescrit. Une forte consommation d’alcool ne s’arrête pas d’un coup à cause d’un graphique, parce que le sevrage peut être dangereux; un médecin peut aider. Pour des symptômes persistants, graves ou inquiétants, consultez un professionnel.</span></p>
+    </div>
+  </section>
+
+  <section id="why">
+    <h2><span class="en">Why it exists</span><span class="fr">Pourquoi ça existe</span></h2>
+    <p class="note"><span class="en">Tobie’s reasons, in his words where they’re quoted. Written by Claude from what he said.</span><span class="fr">Les raisons de Tobie, dans ses mots là où ils sont cités. Écrit par Claude à partir de ce qu’il a dit.</span></p>
+
+    <h3><span class="en">A question nobody can answer</span><span class="fr">Une question à laquelle personne ne peut répondre</span></h3>
+    <blockquote><p><span class="en">“It is to answer an existential question that nobody can answer, and measuring is what nobody has ever done.”</span><span class="fr">«&nbsp;C’est pour répondre à une question existentielle à laquelle personne ne peut répondre, et mesurer, c’est ce que personne n’a jamais fait.&nbsp;»</span></p></blockquote>
+    <p><span class="en">Put plainly: how much of a mind is its own pattern, and how much is the state of the body it runs on? Philosophy has argued about it for a very long time, with almost no data from inside one life. These gauges can’t settle it. What they can do is show, for one person over months, which parts of their responses stay the same whatever the body went through, and which move with sleep, food, load and illness.</span><span class="fr">Dit simplement&nbsp;: quelle part d’un esprit est son propre motif, et quelle part est l’état du corps sur lequel il tourne? La philosophie en débat depuis très longtemps, presque sans données venues de l’intérieur d’une vie. Ces jauges ne peuvent pas trancher. Ce qu’elles peuvent faire, c’est montrer, pour une personne sur des mois, quelles parties de ses réponses restent les mêmes quoi que le corps ait vécu, et lesquelles bougent avec le sommeil, la nourriture, la charge et la maladie.</span></p>
+
+    <h3><span class="en">Why now</span><span class="fr">Pourquoi maintenant</span></h3>
+    <blockquote><p><span class="en">“As AI surpasses humans in intelligence, people will have no choice but to look in for answers.”</span><span class="fr">«&nbsp;À mesure que l’IA dépasse les humains en intelligence, les gens n’auront pas d’autre choix que de chercher les réponses en eux-mêmes.&nbsp;»</span></p></blockquote>
+    <p><span class="en">When machines out-think people on most questions about the world, the one place a person stays the only witness is themselves. Tobie looks further too: to a time when “consciousness isn’t what we thought it used to be”, with “more time, less work for humans, maybe a transition from wet-ware to digital for some.” He treats that as a near-future subject, not science fiction. If it comes, a long record of how a person’s own pattern behaved while the body under it changed may be one of the most useful things they could have.</span><span class="fr">Quand les machines pensent mieux que les gens sur la plupart des questions sur le monde, le seul endroit où une personne reste l’unique témoin, c’est elle-même. Tobie regarde aussi plus loin&nbsp;: vers un temps où «&nbsp;la conscience n’est pas ce qu’on croyait&nbsp;», avec «&nbsp;plus de temps, moins de travail pour les humains, peut-être un passage du biologique au numérique pour certains&nbsp;». Il voit ça comme un sujet d’un avenir proche, pas de la science-fiction. Si ça arrive, un long registre de la façon dont le motif d’une personne s’est comporté pendant que le corps en dessous changeait pourrait être une des choses les plus utiles qu’elle puisse avoir.</span></p>
+
+    <h3><span class="en">A theory behind it</span><span class="fr">Une théorie derrière</span></h3>
+    <p><span class="en">Tobie is working on a theory he calls Substrate Handoff and Scale Preservation (SHSP). It is about how higher-level systems form from the units beneath them, what has to be handed off for them to keep going, and what failure looks like when the handoff doesn’t happen. The instrument may one day help measure part of it. For now it is offered as one reason behind the gauges, not as a finding, and the gauges don’t depend on it.</span><span class="fr">Tobie travaille sur une théorie qu’il appelle la transmission de substrat et préservation d’échelle (SHSP, en anglais <i>Substrate Handoff and Scale Preservation</i>). Elle porte sur la façon dont des systèmes de niveau supérieur se forment à partir des unités en dessous, sur ce qui doit être transmis pour qu’ils continuent, et sur ce à quoi ressemble l’échec quand la transmission ne se fait pas. L’instrument pourrait un jour aider à en mesurer une partie. Pour l’instant, elle est présentée comme une des raisons derrière les jauges, pas comme un résultat, et les jauges n’en dépendent pas.</span></p>
+
+    <h3><span class="en">A bet, made with eyes open</span><span class="fr">Un pari, les yeux ouverts</span></h3>
+    <blockquote><p><span class="en">“Reality might or might not be what we see it as. In the end it’s a bet, Pascal’s wager. But looking for clues and gathering data to make an informed decision isn’t forbidden.”</span><span class="fr">«&nbsp;La réalité est peut-être ce qu’on voit, ou peut-être pas. Au bout du compte, c’est un pari, le pari de Pascal. Mais chercher des indices et rassembler des données pour prendre une décision éclairée, ce n’est pas interdit.&nbsp;»</span></p></blockquote>
+    <p><span class="en">Pascal asked for a bet without looking. This one keeps the bet and adds what he left out: gather clues while betting, and change the bet as they come in.</span><span class="fr">Pascal demandait de parier sans regarder. Celui-ci garde le pari et ajoute ce qu’il avait laissé de côté&nbsp;: rassembler des indices tout en pariant, et changer de pari à mesure qu’ils arrivent.</span></p>
+
+    <h3><span class="en">What it can and can’t give</span><span class="fr">Ce que ça peut donner, et ce que ça ne peut pas</span></h3>
+    <blockquote><p><span class="en">“We will never know if it answers the question.”</span><span class="fr">«&nbsp;On ne saura jamais si ça répond à la question.&nbsp;»</span></p></blockquote>
+    <p><span class="en">Doubt will probably stay high, and any patterns will likely be subtle. But doubt is information too, and it “might be enough for future entities to change their bet.” Those future entities include future AI: “it might influence future AI on choices as much as humans.”</span><span class="fr">Le doute restera sans doute élevé, et les tendances, s’il y en a, seront probablement subtiles. Mais le doute est aussi une information, et il «&nbsp;pourrait suffire pour que des entités futures changent leur pari&nbsp;». Ces entités futures comprennent l’IA de demain&nbsp;: «&nbsp;ça pourrait influencer les choix de l’IA future autant que ceux des humains&nbsp;».</span></p>
+
+    <h3><span class="en">Who it’s for</span><span class="fr">Pour qui</span></h3>
+    <p><span class="en">Not for everybody now. It’s for people who have the room to look inward and the patience to measure: people who have their basic needs met, and want to know how their own system runs. In Tobie’s words, “those apps are more of a direction.”</span><span class="fr">Pas pour tout le monde, pour l’instant. C’est pour les gens qui ont la place de regarder en eux et la patience de mesurer&nbsp;: des gens dont les besoins de base sont comblés, et qui veulent savoir comment leur propre système fonctionne. Dans les mots de Tobie, «&nbsp;ces applis sont plutôt une direction&nbsp;».</span></p>
+
+    <h3><span class="en">Why the credit reads “Made by Tobie and Claude”</span><span class="fr">Pourquoi on lit «&nbsp;Créé par Tobie et Claude&nbsp;»</span></h3>
+    <p><span class="en">Claude wrote the code, and the method was worked out between the two of them, out loud, with corrections going both ways. As Tobie put it to Claude: “Methodology… that’s why your name is on everything.” It’s there so people can see that this kind of work between a person and an AI is possible now, not science fiction.</span><span class="fr">Claude a écrit le code, et la méthode a été mise au point entre les deux, à voix haute, avec des corrections dans les deux sens. Comme Tobie l’a dit à Claude&nbsp;: «&nbsp;La méthode… c’est pour ça que ton nom est sur tout.&nbsp;» C’est là pour que les gens voient que ce genre de travail entre une personne et une IA est possible maintenant, pas de la science-fiction.</span></p>
+  </section>
+  </main>
+</div>
+<footer><div class="wrap"><span class="en">Part of the <a href="/">V3KTOR™ Project</a> · made by Tobie and Claude · free software under the <a href="https://github.com/tobiedavid/v3ktor.org/blob/main/LICENSE">GNU AGPL-3.0-or-later</a>. Questions, or something that looks wrong: <a href="mailto:hello@v3ktor.app">hello@v3ktor.app</a>.</span><span class="fr">Fait partie du <a href="/">projet V3KTOR™</a> · créé par Tobie et Claude · logiciel libre sous licence <a href="https://github.com/tobiedavid/v3ktor.org/blob/main/LICENSE">GNU AGPL-3.0 ou ultérieure</a>. Une question, ou quelque chose qui semble faux&nbsp;: <a href="mailto:hello@v3ktor.app">hello@v3ktor.app</a>.</span></div></footer>
+<script>
+(function(){
+  /* one language for the whole site, kept under one key ('v3ktor-lang'); a ?lang= in the address wins and is remembered */
+  var site=null, url=null; try{ site=localStorage.getItem('v3ktor-lang'); }catch(e){} try{ url=new URLSearchParams(location.search).get('lang'); }catch(e){}
+  var ok=function(l){ return l==='fr'||l==='en'; };
+  var lang=ok(url)?url:ok(site)?site:((navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en');
+  if(ok(url)) try{ localStorage.setItem('v3ktor-lang',url); }catch(e){}
+  function set(l){ document.documentElement.className='l-'+l; document.documentElement.lang=l==='fr'?'fr-CA':'en-CA';
+    document.title=l==='fr'?'Comment ça marche, et pourquoi ça existe — projet V3KTOR':'How it works, and why it exists — V3KTOR Project';
+    document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.l===l)); });
+  }
+  document.querySelectorAll('.lang button').forEach(function(b){ b.onclick=function(){ set(b.dataset.l); try{ localStorage.setItem('v3ktor-lang',b.dataset.l); }catch(e){} }; });
+  set(lang);
+})();
+</script>
+</body>
+</html>
