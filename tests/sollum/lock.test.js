@@ -22,7 +22,7 @@ let pass = 0, fail = 0; const same = (name, got, want) => { if (JSON.stringify(g
       await page.fill('#pinA', '1234'); await page.fill('#pinB', '1235'); await page.click('#pinSave');
       same(lang + ': two different entries are refused', await page.textContent('#pinSMsg'), T.differ);
       await page.fill('#pinB', '1234'); await page.click('#pinSave'); await page.waitForFunction(() => !!store.lock);
-      same(lang + ': the PIN itself is not kept, only a salted hash', await page.evaluate(() => [JSON.stringify(store.lock).includes('1234'), typeof store.lock.h, store.lock.h.length > 8]), [false, 'string', true]);
+      same(lang + ': the PIN itself is not kept, only a salted hash', await page.evaluate(() => [Object.values(store.lock).some(v => String(v) === '1234'), typeof store.lock.h, store.lock.h.length > 8]), [false, 'string', true]);   // no stored value is the PIN (the random salt and hash can hold the digits 1234 by chance, so the text isn't searched)
       same(lang + ': a backup does not carry the PIN', await page.evaluate(() => 'lock' in JSON.parse(exportJSON())), false);
       same(lang + ': still open in the session that set it', await page.evaluate(() => isLocked()), false);
       // a fresh open is locked, and nothing of the app shows
