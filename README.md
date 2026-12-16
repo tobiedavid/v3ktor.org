@@ -12,7 +12,7 @@ A way for one person to find the conditions under which their body and mind run 
 | **V3KTOR™ Instrument** | Reflex yes or no to emotional words: what holds, and what varies | https://v3ktor.org/v3ktor/ | [v3ktor/](v3ktor/), a copy built by `tools/v3ktor/sync.js` from [tobiedavid/V3KTOR](https://github.com/tobiedavid/V3KTOR); see [v3ktor/README.md](v3ktor/README.md). v3ktor.app now sends visitors here. |
 | **Patterns** | Nothing of its own: the five gauges' lines, side by side, overlapped, or split into groups the person chooses | https://v3ktor.org/patterns/ | [patterns/](patterns/), one file for both languages; the page pictures come from `tools/patterns/pictures.js` |
 
-All seven are under the same license (below). The sections that follow describe The Patch, the first tool built here; each other tool has its own README in its folder or says what it is on its page.
+All seven are under the same license (below). The V3KTOR Instrument's data is not a shortcut to AI alignment: see the note at the top of [v3ktor/README.md](v3ktor/README.md). The sections that follow describe The Patch, the first tool built here; each other tool has its own README in its folder or says what it is on its page.
 
 ## The Patch · La Patch
 
