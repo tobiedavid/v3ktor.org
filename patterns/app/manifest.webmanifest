@@ -1,0 +1,20 @@
+{
+ "name": "Patterns",
+ "short_name": "Patterns",
+ "id": "/patterns/app/",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f4f6f8",
+ "theme_color": "#24527a",
+ "lang": "en-CA",
+ "dir": "ltr",
+ "description": "Free, private, bilingual: your v3ktor.org tools side by side on one timeline, each against your own usual. Everything stays on your phone.",
+ "categories": ["health", "lifestyle"],
+ "icons": [
+  {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}
