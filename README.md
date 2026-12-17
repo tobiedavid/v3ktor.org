@@ -1,6 +1,6 @@
 # The V3KTOR™ Project · v3ktor.org
 
-A way for one person to find the conditions under which their body and mind run well, and to choose knowing what each choice costs. Seven free tools: five gauges, each reading one part of daily life, a manual to read them, and Patterns, which puts their lines side by side. Why it exists, and the rules the tools follow: https://v3ktor.org/how-and-why/. No diagnosis, no cure. They run in the browser, keep everything on the phone, and have no account, no ads and no server of their own. English and French. Made by Tobie and Claude.
+A way for one person to find the conditions under which their body and mind run well, and to choose knowing what each choice costs. Seven free tools: five gauges, each reading one part of daily life, a manual to read them, and Patterns, which puts their lines side by side. Why it exists, and the rules the tools follow: https://v3ktor.org/how-and-why/. The question behind it, on a short page Claude wrote: [What are we?](https://claude.ai/artifact/CafxnzuqWq1DNUNhZ1ZQ3x). No diagnosis, no cure. They run in the browser, keep everything on the phone, and have no account, no ads and no server of their own. English and French. Made by Tobie and Claude.
 
 | Tool | What it gauges | Page | In this repository |
 |---|---|---|---|
