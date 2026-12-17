@@ -199,6 +199,7 @@ const ACT={
   nper:b=>{ S.nper=b.dataset.v; render(true); }, tmode:b=>{ S.tmode=b.dataset.v; render(true); if(sheet.classList.contains('on')) thrSetSheet(true); },
   tview:b=>{ S.tview=b.dataset.v; render(true); if(sheet.classList.contains('on')) thrSetSheet(true); },
   tfilter:()=>thrFilterSheet(), tset:()=>thrSetSheet(),
+  stoolgot:()=>{ S.seenStool=true; save(); closeSheet(); },
   thrgot:()=>{ S.seenThr=true; render(); window.scrollTo(0,0); }, thrhow:()=>{ S.seenThr=false; render(); window.scrollTo(0,0); },
   histinfo:()=>histamineSheet(),
   /* a meal */
@@ -227,7 +228,8 @@ const ACT={
   fxdone:()=>{ const u=UI.fx; if(!u||!u.sel.length) return; const t=atTime(u.day,u.at); if(t>now()+3e5){ LATE(); return; }
     const list=u.sel.map((c,i)=>({id:uid('x')+i,k:'fx',t:t+i,c})), days=new Set(list.map(e=>E.fxDay(e,S.roll))), gone=S.ev.filter(e=>e.k==='none'&&days.has(e.d));
     if(gone.length) S.ev=S.ev.filter(e=>!gone.includes(e));                                               /* a day with an effect is no longer a day with none */
-    closeSheet(); addEv(list,list.length>1?L(`${list.length} effects reported`,`${list.length} effets notés`):L('Effect reported','Effet noté')); if(gone.length) UNDO.none=gone; },
+    closeSheet(); addEv(list,list.length>1?L(`${list.length} effects reported`,`${list.length} effets notés`):L('Effect reported','Effet noté')); if(gone.length) UNDO.none=gone;
+    if(!S.seenStool&&list.some(e=>e.c==='diar'||e.c==='loose')) stoolSheet(); },
   none:b=>{ const k=b.dataset.v||today(), ex=S.ev.filter(e=>e.k==='none'&&e.d===k);
     if(ex.length){ UNDO={del:ex}; S.ev=S.ev.filter(e=>!ex.includes(e)); save(); render(true); toast(L('Removed','Retiré'),true); return; }
     const d=IX().D[k]; if(d&&d.fx.length) return;

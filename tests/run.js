@@ -35,6 +35,7 @@ const TESTS = [
   ['threshold/additives.test.js', true, 'The Threshold Log: emulsifiers and thickeners, four lines kept apart; the table tags by kind, never polysorbate 80; the label form names each'],
   ['threshold/screens.test.js', true, 'Threshold Log: every screen, both languages, 320 pixels, keyboard, offline'],
   ['threshold/people.test.js', true, 'Threshold Log: two made-up people, six weeks each, every count recounted'],
+  ['threshold/stool-note.test.js', true, 'Threshold Log: the note on a stool soon after eating, once, with its link to The Library'],
   ['threshold/chance.test.js', true, 'Threshold Log: the word beside a row, held to chance (effects dealt at random, thousands of times) and to a planted rule'],
   ['v3ktor/neighbours.test.js', true, 'The V3KTOR instrument leaves the other tools alone: their offline copies, and their entries when a backup comes in'],
   ['v3ktor/body.test.js', true, 'The V3KTOR instrument beside the body: The Patch’s days next to each session, off until asked, read and never written'],
