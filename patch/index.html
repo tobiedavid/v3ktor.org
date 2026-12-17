@@ -247,7 +247,7 @@ kbd{font:600 .85em system-ui;background:var(--chip);border-radius:6px;padding:1p
   var ok=function(l){ return l==='fr'||l==='en'; };
   var lang=ok(site)?site:((navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en');
   function set(l){ document.documentElement.className='l-'+l; document.documentElement.lang=l==='fr'?'fr-CA':'en-CA';
-    document.title=l==='fr'?'La Patch — fatigué ou à plat? Trouve ce qui te manque':'The Patch — tired or crashing? Find what you’re running low on';
+    document.title=l==='fr'?'La Patch — fatigue ou coup de barre? Trouvez ce qui vous manque':'The Patch — tired or crashing? Find what you’re running low on';
     document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.l===l)); });
   }
   /* a language picked here is a choice for the whole site */
