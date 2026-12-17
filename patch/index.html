@@ -9,12 +9,12 @@
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Patch — La Patch</title>
+<title>The Patch — tired or crashing? Find what you’re running low on</title>
 <meta name="description" content="Tired, crashing, running on coffee or energy drinks? Three minutes of questions, and it patches what’s running low — without taking anything away. Free, private, bilingual.">
 <meta name="theme-color" content="#c8481f">
 <link rel="icon" type="image/png" sizes="32x32" href="app/icons/favicon-32.png">
 <link rel="apple-touch-icon" href="app/icons/apple-touch-icon.png">
-<meta property="og:title" content="The Patch — La Patch">
+<meta property="og:title" content="The Patch — tired or crashing? Find what you’re running low on">
 <meta property="og:description" content="Free, private, bilingual. A one-week patch, why you crashed, and what’s in the tank. Everything stays on your phone.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://v3ktor.org/patch/">
@@ -106,6 +106,7 @@ kbd{font:600 .85em system-ui;background:var(--chip);border-radius:6px;padding:1p
 .gauge .gk a{color:inherit}
 </style>
 <link rel="manifest" href="app/manifest.webmanifest">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "The Patch", "url": "https://v3ktor.org/patch/", "description": "Tired, crashing, running on coffee or energy drinks? Three minutes of questions, and it patches what’s running low — without taking anything away. Free, private, bilingual.", "applicationCategory": "HealthApplication", "operatingSystem": "Any (runs in a web browser)", "browserRequirements": "A current web browser", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CAD"}, "inLanguage": ["en", "fr"], "license": "https://www.gnu.org/licenses/agpl-3.0.html", "isPartOf": {"@type": "WebSite", "name": "V3KTOR Project", "url": "https://v3ktor.org/"}, "creditText": "Made by Tobie and Claude"}</script>
 </head>
 <body>
 <div class="wrap">
@@ -246,7 +247,7 @@ kbd{font:600 .85em system-ui;background:var(--chip);border-radius:6px;padding:1p
   var ok=function(l){ return l==='fr'||l==='en'; };
   var lang=ok(site)?site:((navigator.language||'en').toLowerCase().startsWith('fr')?'fr':'en');
   function set(l){ document.documentElement.className='l-'+l; document.documentElement.lang=l==='fr'?'fr-CA':'en-CA';
-    document.title=l==='fr'?'La Patch — The Patch':'The Patch — La Patch';
+    document.title=l==='fr'?'La Patch — fatigué ou à plat? Trouve ce qui te manque':'The Patch — tired or crashing? Find what you’re running low on';
     document.querySelectorAll('.lang button').forEach(function(b){ b.setAttribute('aria-pressed', String(b.dataset.l===l)); });
   }
   /* a language picked here is a choice for the whole site */
