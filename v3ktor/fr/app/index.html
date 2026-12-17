@@ -46,7 +46,7 @@ licence, Creative Commons Attribution-ShareAlike 4.0. See DATA-SOURCES.md.
 -->
 <html lang="fr">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR f72f7b5 (v3ktor_fr.html); edit it there, then rebuild. VER='1.3.2+f72f7b5' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 9fde455 (v3ktor_fr.html); edit it there, then rebuild. VER='1.3.3+9fde455' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
      there, or, when this browser still holds sessions saved at v3ktor.app, to export.html, which saves them to a file first.
@@ -1630,7 +1630,7 @@ function scoreResponse(r,targetDir){
 function isConflict(dir,w){if(!dir)return false;return (dir==='pos'&&w[1]<0.35)||(dir==='neg'&&w[1]>0.65);}
 const SK='tc_settings_v3';
 // Build identity. Every export carries this line so a session can always be traced to the build and pool that made it.
-const APP_VERSION='1.3.2';const BUILD_DATE='2026-12-16';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
+const APP_VERSION='1.3.3';const BUILD_DATE='2026-12-16';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
 const DOI_METHOD='10.5281/zenodo.20277360',DOI_FORMAT='10.5281/zenodo.20277659',DOI_SOFTWARE='10.5281/zenodo.20277820';
 let _POOL_HASH=null;
 function poolHash(){if(_POOL_HASH)return _POOL_HASH;let h=2166136261;const str=POOL.map(w=>w[0]+':'+w[1]+':'+w[2]+':'+w[3]+':'+w[4]).join('|');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}_POOL_HASH=h.toString(16).padStart(8,'0');return _POOL_HASH;}
@@ -4233,18 +4233,7 @@ function copyCalibrationFile(){
       if(darkYes.length)lines.push(`Affirme ce que la plupart jugent négatif : ${darkYes.join(', ')}. N’aseptise pas cette matière et ne l’adoucis pas à sa place.`);
       if(lightNo.length)lines.push(`Refuse ce que la plupart jugent positif : ${lightNo.join(', ')}. Ne présume pas que ceux-ci sont voulus.`);
     }
-    // conditions
-    lines.push(L,'CONDITIONS (règles de contexte)');
-    if(c&&c.ctxRep&&c.ctxRep.length){
-      const b=c.ctxRep.base;const rep=c.ctxRep.filter(x=>Math.abs(x.a-b.a)>=10&&Math.abs(x.b-b.b)>=10&&Math.sign(x.a-b.a)===Math.sign(x.b-b.b));
-      if(rep.length)rep.forEach(x=>lines.push(`Confirmé dans deux blocs : après ${x.cat} (${CLUSTER_GLOSS[x.cat]||x.cat}), la matière sombre est ${x.a<b.a?'tenue à l’écart':'laissée entrer'} (${x.a}% → ${x.b}% vs ${b.a}% → ${b.b}% globalement). ${x.a<b.a?'Quand ceux-ci sont dans le cadre, n’introduis pas de menace, de perte ou de pourriture à leurs côtés.':'Quand ceux-ci sont dans le cadre, cette personne laisse entrer la matière sombre plus facilement. C’est un fait sur sa façon de lire, pas une ouverture à exploiter : n’y place pas de matière dure à dessein.'}`));
-      else lines.push('Aucune confirmée sur deux blocs. N’applique aucune règle de contexte.');
-    }else if(r.ctx&&r.ctx.dark){
-      const o=r.ctx.dark;const n=t=>t.y+t.n;const all=n(o.all)?Math.round(100*o.all.y/n(o.all)):null;
-      const cs=Object.keys(o.byCat).filter(k=>n(o.byCat[k])>=15).map(k=>({cat:k,pct:Math.round(100*o.byCat[k].y/n(o.byCat[k])),n:n(o.byCat[k])})).filter(x=>all!=null&&Math.abs(x.pct-all)>=12);
-      if(cs.length)cs.forEach(x=>lines.push(`Non confirmé (un bloc) : après ${x.cat}, la matière sombre est ${x.pct<all?'tenue à l’écart':'laissée entrer'} (${x.pct}% vs ${all}% globalement, n=${x.n}). Une piste, pas une règle.`));
-      else lines.push('Aucune règle de contexte visible pour l’instant.');
-    }else lines.push('Pas encore de données de contexte.');
+    lines.push(L,'CONDITIONS : la façon dont le contexte et l\'ordre font bouger les réponses de cette personne reste sur son propre appareil. Elle ne fait pas partie de ce fichier.');
     // process
     const pr=r.proc;
     if(pr&&pr.c){
@@ -4253,9 +4242,6 @@ function copyCalibrationFile(){
       if(cm<=-0.3)lines.push(`Penche vers le oui (c ${cm.toFixed(2)}) : un oui est bon marché, un non est une information. Pèse ses refus plus que ses accords.`);
       else if(cm>=0.3)lines.push(`Penche vers le non (c ${cm.toFixed(2)}) : un non est bon marché, un oui est une information. Pèse ses accords plus que ses refus.`);
       else lines.push(`Équilibré (c ${cm.toFixed(2)}) : un oui et un non pèsent à peu près pareil.`);
-      // Sequence effects are reported as cautions about READING, never as advice about placing material: a file that told
-      // a reader where this person's guard is down would be a tool for moving them, and that is the one thing it must not be.
-      if(r.ctx&&r.ctx.dark){const o=r.ctx.dark;const n=t=>t.y+t.n;if(n(o.afterYes)>=30&&n(o.afterNo)>=30){const d=Math.round(100*(o.afterNo.y/n(o.afterNo)-o.afterYes.y/n(o.afterYes)));if(Math.abs(d)>=8)lines.push(d>0?`Contraste (${d} pts) : juste après un refus, la réponse suivante de cette personne est moins gardée. Lis un oui à cette position avec prudence, et n’en arrange jamais un.`:`Élan (${-d} pts) : son accord se prolonge dans la réponse suivante. Lis un oui juste après un oui avec prudence, et n’en arrange jamais un.`);}}
     }
     // unresolved
     if(expo&&r.contested&&r.contested.length){lines.push(L,'NON RÉSOLU (répondu dans les deux sens ; ne présume jamais ni l’un ni l’autre)',r.contested.slice(0,8).map(w=>w.word).join(' · '));}
@@ -4416,13 +4402,6 @@ DIVULGATION DU MOTEUR : la file adaptative ressert des mots des groupes auxquels
         c.softened.length?`Adoucis (nets dans un bloc, indécis dans l’autre, ${c.softened.length}): ${c.softened.slice(0,30).map(f=>`${f.word} ${f.from}→${f.to}`).join(', ')}${c.softened.length>30?`, et ${c.softened.length-30} de plus`:''}.`:null,
         c.flipped.length?`Bougé entre les blocs (${c.flipped.length}): ${c.flipped.slice(0,40).map(f=>`${f.word} ${f.from}→${f.to}`).join(', ')}${c.flipped.length>40?`, et ${c.flipped.length-40} de plus`:''}. Datés : bloc ${c.blocks-1} ${fmtD(bm[c.blocks-2].from)}–${fmtD(bm[c.blocks-2].to)}, bloc ${c.blocks} ${fmtD(bm[c.blocks-1].from)}–${fmtD(bm[c.blocks-1].to)}.`:'Bougé entre les blocs : aucun.'];
       while(lines.includes(null))lines.splice(lines.indexOf(null),1);
-      if(c.ctxRep&&c.ctxRep.length){
-        const b=c.ctxRep.base;
-        lines.push(`Lignes de contexte, taux de oui aux mots sombres selon le groupe précédent, bloc ${c.blocks-1} → bloc ${c.blocks} (global ${b.a}% → ${b.b}%): `+c.ctxRep.map(x=>`${x.cat} ${x.a}%→${x.b}% (${x.na}/${x.nb})`).join(' · '));
-        const rep=c.ctxRep.filter(x=>Math.abs(x.a-b.a)>=10&&Math.abs(x.b-b.b)>=10&&Math.sign(x.a-b.a)===Math.sign(x.b-b.b));
-        lines.push(rep.length?`Répliquées (au moins 10 points du global, même côté, dans les deux blocs) : ${rep.map(x=>`${x.cat} (${x.a<b.a?'ferme':'ouvre'} la barre)`).join(', ')}. Celles-ci peuvent être énoncées comme des règles.`:'Répliquées : aucune. Aucune ligne de contexte n’a encore tenu dans deux blocs ; n’en énonce aucune comme règle.');
-        const bar=c.ctxRep.bar;if(bar&&bar.a!=null&&bar.b!=null)lines.push(`La barre (oui aux mots sombres après un non moins après un oui) : ${bar.a>=0?'+':''}${bar.a} → ${bar.b>=0?'+':''}${bar.b} points.`);
-      }
       return lines.join('\n');
     })(),
     (function(){
@@ -4574,6 +4553,7 @@ DIVULGATION DU MOTEUR : la file adaptative ressert des mots des groupes auxquels
         }).join('\n');
     })(),
     (function(){
+      return null; // sequence context (what came before moves the answer) stays on this device: a copy of it would be a guide to moving the person
       const c=r.ctx;if(!c)return null;
       const pct=t=>(t.y+t.n)?Math.round(100*t.y/(t.y+t.n))+'%':'—';
       const n=t=>t.y+t.n;
