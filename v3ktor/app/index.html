@@ -46,7 +46,7 @@ whose source states no licence. See DATA-SOURCES.md.
 -->
 <html lang="en">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR f72f7b5 (v3ktor_eng.html); edit it there, then rebuild. VER='1.3.2+f72f7b5' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 9fde455 (v3ktor_eng.html); edit it there, then rebuild. VER='1.3.3+9fde455' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
      there, or, when this browser still holds sessions saved at v3ktor.app, to export.html, which saves them to a file first.
@@ -1156,7 +1156,7 @@ function scoreResponse(r,targetDir){
 function isConflict(dir,w){if(!dir)return false;return (dir==='pos'&&w[1]<0.35)||(dir==='neg'&&w[1]>0.65);}
 const SK='tc_settings_v3';
 // Build identity. Every export carries this line so a session can always be traced to the build and pool that made it.
-const APP_VERSION='1.3.2';const BUILD_DATE='2026-12-16';const LEXICON_ID='Warriner 2013';const FREQ_ID='SUBTLEX-US';
+const APP_VERSION='1.3.3';const BUILD_DATE='2026-12-16';const LEXICON_ID='Warriner 2013';const FREQ_ID='SUBTLEX-US';
 const DOI_METHOD='10.5281/zenodo.20277360',DOI_FORMAT='10.5281/zenodo.20277659',DOI_SOFTWARE='10.5281/zenodo.20277820';
 let _POOL_HASH=null;
 function poolHash(){if(_POOL_HASH)return _POOL_HASH;let h=2166136261;const str=POOL.map(w=>w[0]+':'+w[1]+':'+w[2]+':'+w[3]+':'+w[4]).join('|');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}_POOL_HASH=h.toString(16).padStart(8,'0');return _POOL_HASH;}
@@ -3759,18 +3759,7 @@ function copyCalibrationFile(){
       if(darkYes.length)lines.push(`Affirms what most people rate negative: ${darkYes.join(', ')}. Do not sanitise this material or soften it on their behalf.`);
       if(lightNo.length)lines.push(`Refuses what most people rate positive: ${lightNo.join(', ')}. Do not assume these are wanted.`);
     }
-    // conditions
-    lines.push(L,'CONDITIONS (context rules)');
-    if(c&&c.ctxRep&&c.ctxRep.length){
-      const b=c.ctxRep.base;const rep=c.ctxRep.filter(x=>Math.abs(x.a-b.a)>=10&&Math.abs(x.b-b.b)>=10&&Math.sign(x.a-b.a)===Math.sign(x.b-b.b));
-      if(rep.length)rep.forEach(x=>lines.push(`Confirmed in two blocks: after ${x.cat} (${CLUSTER_GLOSS[x.cat]||x.cat}), dark material is ${x.a<b.a?'kept out':'let in'} (${x.a}% → ${x.b}% vs ${b.a}% → ${b.b}% overall). ${x.a<b.a?'When these are in the frame, do not introduce threat, loss or decay alongside them.':'When these are in the frame, this person lets dark material in more readily. That is a fact about how they read, not an opening to use: do not place hard material there on purpose.'}`));
-      else lines.push('None confirmed across two blocks. Do not apply any context rule.');
-    }else if(r.ctx&&r.ctx.dark){
-      const o=r.ctx.dark;const n=t=>t.y+t.n;const all=n(o.all)?Math.round(100*o.all.y/n(o.all)):null;
-      const cs=Object.keys(o.byCat).filter(k=>n(o.byCat[k])>=15).map(k=>({cat:k,pct:Math.round(100*o.byCat[k].y/n(o.byCat[k])),n:n(o.byCat[k])})).filter(x=>all!=null&&Math.abs(x.pct-all)>=12);
-      if(cs.length)cs.forEach(x=>lines.push(`Unconfirmed (one block): after ${x.cat}, dark material is ${x.pct<all?'kept out':'let in'} (${x.pct}% vs ${all}% overall, n=${x.n}). A hint, not a rule.`));
-      else lines.push('No context rule visible yet.');
-    }else lines.push('No context data yet.');
+    lines.push(L,'CONDITIONS: how context and order move this person\'s answers stays on their own device. It is not part of this file.');
     // process
     const pr=r.proc;
     if(pr&&pr.c){
@@ -3779,9 +3768,6 @@ function copyCalibrationFile(){
       if(cm<=-0.3)lines.push(`Leans yes (c ${cm.toFixed(2)}): a yes is cheap, a no is information. Weight their refusals more than their agreements.`);
       else if(cm>=0.3)lines.push(`Leans no (c ${cm.toFixed(2)}): a no is cheap, a yes is information. Weight their agreements more than their refusals.`);
       else lines.push(`Balanced (c ${cm.toFixed(2)}): a yes and a no carry similar weight.`);
-      // Sequence effects are reported as cautions about READING, never as advice about placing material: a file that told
-      // a reader where this person's guard is down would be a tool for moving them, and that is the one thing it must not be.
-      if(r.ctx&&r.ctx.dark){const o=r.ctx.dark;const n=t=>t.y+t.n;if(n(o.afterYes)>=30&&n(o.afterNo)>=30){const d=Math.round(100*(o.afterNo.y/n(o.afterNo)-o.afterYes.y/n(o.afterYes)));if(Math.abs(d)>=8)lines.push(d>0?`Contrast (${d} pts): right after a refusal, this person's next answer is less guarded. Read a yes in that position with care, and never arrange for one.`:`Momentum (${-d} pts): their agreement carries forward into the next answer. Read a yes right after a yes with care, and never arrange for one.`);}}
     }
     // unresolved
     if(expo&&r.contested&&r.contested.length){lines.push(L,'UNRESOLVED (answered both ways; never assume either)',r.contested.slice(0,8).map(w=>w.word).join(' · '));}
@@ -3942,13 +3928,6 @@ ENGINE DISCLOSURE: the adaptive queue re-serves words from clusters the user rea
         c.softened.length?`Softened (clear in one block, undecided in the other, ${c.softened.length}): ${c.softened.slice(0,30).map(f=>`${f.word} ${f.from}→${f.to}`).join(', ')}${c.softened.length>30?`, and ${c.softened.length-30} more`:''}.`:null,
         c.flipped.length?`Moved between blocks (${c.flipped.length}): ${c.flipped.slice(0,40).map(f=>`${f.word} ${f.from}→${f.to}`).join(', ')}${c.flipped.length>40?`, and ${c.flipped.length-40} more`:''}. Dated: block ${c.blocks-1} ${fmtD(bm[c.blocks-2].from)}–${fmtD(bm[c.blocks-2].to)}, block ${c.blocks} ${fmtD(bm[c.blocks-1].from)}–${fmtD(bm[c.blocks-1].to)}.`:'Moved between blocks: none.'];
       while(lines.includes(null))lines.splice(lines.indexOf(null),1);
-      if(c.ctxRep&&c.ctxRep.length){
-        const b=c.ctxRep.base;
-        lines.push(`Context lines, dark-word yes-rate by previous cluster, block ${c.blocks-1} → block ${c.blocks} (overall ${b.a}% → ${b.b}%): `+c.ctxRep.map(x=>`${x.cat} ${x.a}%→${x.b}% (${x.na}/${x.nb})`).join(' · '));
-        const rep=c.ctxRep.filter(x=>Math.abs(x.a-b.a)>=10&&Math.abs(x.b-b.b)>=10&&Math.sign(x.a-b.a)===Math.sign(x.b-b.b));
-        lines.push(rep.length?`Replicated (at least 10 points from overall, same side, in both blocks): ${rep.map(x=>`${x.cat} (${x.a<b.a?'closes':'opens'} the gate)`).join(', ')}. These may be stated as rules.`:'Replicated: none. No context line has yet held in two blocks; do not state any as a rule.');
-        const bar=c.ctxRep.bar;if(bar&&bar.a!=null&&bar.b!=null)lines.push(`The bar (dark-word yes after a no minus after a yes): ${bar.a>=0?'+':''}${bar.a} → ${bar.b>=0?'+':''}${bar.b} points.`);
-      }
       return lines.join('\n');
     })(),
     (function(){
@@ -4100,6 +4079,7 @@ ENGINE DISCLOSURE: the adaptive queue re-serves words from clusters the user rea
         }).join('\n');
     })(),
     (function(){
+      return null; // sequence context (what came before moves the answer) stays on this device: a copy of it would be a guide to moving the person
       const c=r.ctx;if(!c)return null;
       const pct=t=>(t.y+t.n)?Math.round(100*t.y/(t.y+t.n))+'%':'—';
       const n=t=>t.y+t.n;
