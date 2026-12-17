@@ -46,11 +46,12 @@ licence, Creative Commons Attribution-ShareAlike 4.0. See DATA-SOURCES.md.
 -->
 <html lang="fr">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR e837829 (v3ktor_fr.html); edit it there, then rebuild. VER='1.3.1+e837829' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR f72f7b5 (v3ktor_fr.html); edit it there, then rebuild. VER='1.3.2+f72f7b5' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
-     there; anywhere else (v3ktor.org builds its copy from this file) the line does nothing. -->
-<script>if(/(^|\.)v3ktor\.app$/.test(location.hostname))location.replace('https://v3ktor.org/?lang=fr');</script>
+     there, or, when this browser still holds sessions saved at v3ktor.app, to export.html, which saves them to a file first.
+     Anywhere else (v3ktor.org builds its copy from this file) the line does nothing. -->
+<script>(function(){if(/(^|\.)v3ktor\.app$/.test(location.hostname)){var s=false;try{s=(localStorage.getItem('tc_en_v3')||'').length>2||(localStorage.getItem('tc_fr_v3')||'').length>2;}catch(e){}location.replace(s?'/export.html?auto&lang=fr':'https://v3ktor.org/?lang=fr');}})();</script>
 <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#050508">
 <title>V3KTOR · Cartographier le Soi</title>
@@ -658,7 +659,7 @@ body.in-briefing .hl{display:inline}
     <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">Sur v3ktor.org, La Patch garde un court résumé de chaque journée sur ce téléphone : sommeil, caféine, verres, crashs, énergie. Activé, V3KTOR l’affiche à côté de chaque session, sépare la baseline selon lui et l’inclut dans DEMANDER À UNE IA et dans la sauvegarde JSON. Il ne change jamais les mots servis ni la façon de les noter. Désactivé, V3KTOR efface sa copie.</div>
     <div id="body-status" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8;color:rgba(212,160,23,0.82)"></div>
     <div class="toggle-row"><span class="toggle-lbl">PARTAGER MES SESSIONS SUR CE TÉLÉPHONE</span><button class="toggle-btn" id="share-toggle" type="button" aria-label="PARTAGER MES SESSIONS SUR CE TÉLÉPHONE" aria-pressed="false" onclick="toggleShare()"></button></div>
-    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">Activé, V3KTOR garde un résumé de vos sessions sur ce téléphone, là où les autres outils de v3ktor.org peuvent le lire, pour qu’ils mettent vos sessions à côté de vos journées : sommeil, alimentation, effets. La page qui fait ça est en construction. L’activer plus tard ne fait rien perdre.</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">Activé, V3KTOR garde un résumé de vos sessions sur ce téléphone, là où les autres outils de v3ktor.org peuvent le lire, pour qu’ils mettent vos sessions à côté de vos journées : sommeil, alimentation, effets. Cette page, c’est Patterns, à v3ktor.org/patterns. L’activer plus tard ne fait rien perdre.</div>
     <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">CE QUI Y VA : l’heure de chaque session, les mots et les oui, combien sont allés dans le sens habituel du mot, combien de oui ces mots reçoivent d’habitude, la vitesse de réponse, les conflits, votre point d’entrée.</div>
     <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">CE QUI N’Y VA JAMAIS : un mot, une réponse à un mot, votre note, les listes de votre baseline.</div>
     <div class="toggle-row"><span class="toggle-lbl">PARTAGER AUSSI LES GROUPES DE MOTS</span><button class="toggle-btn" id="sharecl-toggle" type="button" aria-label="PARTAGER AUSSI LES GROUPES DE MOTS" aria-pressed="false" onclick="toggleShareCl()"></button></div>
@@ -1629,7 +1630,7 @@ function scoreResponse(r,targetDir){
 function isConflict(dir,w){if(!dir)return false;return (dir==='pos'&&w[1]<0.35)||(dir==='neg'&&w[1]>0.65);}
 const SK='tc_settings_v3';
 // Build identity. Every export carries this line so a session can always be traced to the build and pool that made it.
-const APP_VERSION='1.3.1';const BUILD_DATE='2026-12-10';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
+const APP_VERSION='1.3.2';const BUILD_DATE='2026-12-16';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
 const DOI_METHOD='10.5281/zenodo.20277360',DOI_FORMAT='10.5281/zenodo.20277659',DOI_SOFTWARE='10.5281/zenodo.20277820';
 let _POOL_HASH=null;
 function poolHash(){if(_POOL_HASH)return _POOL_HASH;let h=2166136261;const str=POOL.map(w=>w[0]+':'+w[1]+':'+w[2]+':'+w[3]+':'+w[4]).join('|');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}_POOL_HASH=h.toString(16).padStart(8,'0');return _POOL_HASH;}
