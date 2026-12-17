@@ -111,7 +111,7 @@ details summary{cursor:pointer;min-height:40px;display:flex;align-items:center;f
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" aria-hidden="true"></div>
 <script>
 'use strict';
-const VER='0.2.5', KEY='v3k.patterns.v1', H=36e5, DAYMS=864e5, MAXLINES=3;
+const VER='0.2.6', KEY='v3k.patterns.v1', H=36e5, DAYMS=864e5, MAXLINES=3;
 const COL={v3k:'#24527a',sol:'#a8791f',sleep:'#14202b',energy:'#2f7d62',caf:'#b4542d',drinks:'#6b4fa0',sugar:'#c2417a',load:'#55626f',kcal:'#7a6a2f',thrphys:'#8a3b12',thrpsy:'#3b5f8a'};
 /* the Threshold Log's names and units for what it totals, copied from its app (tests/patterns/read.test.js checks they match) */
 const CNAME={"fat":["Fat","Gras","g"],"cplx":["Complex carbs","Glucides complexes","g"],"sug":["Sugars","Sucres","g"],"lact":["Lactose","Lactose","g"],"fib":["Fibre","Fibres","g"],"hist":["Histamine, estimated","Histamine, estimée","mg"],"alc":["Alcohol","Alcool","g"],"caf":["Caffeine","Caféine","mg"],"theo":["Theobromine","Théobromine","mg"],"nit":["Nitrate, estimated","Nitrate, estimé","mg"],"tyr":["Tyramine, estimated","Tyramine, estimée","mg"],"ox":["Oxalates","Oxalates","mg"],"ga":["Glycoalkaloids","Glycoalcaloïdes","p"],"cap":["Capsaicin","Capsaïcine","p"],"fru":["Fructans","Fructanes","p"],"gos":["Galacto-oligosaccharides","Galacto-oligosaccharides","p"],"sorb":["Sorbitol","Sorbitol","g"],"mann":["Mannitol","Mannitol","g"],"fruc":["Excess fructose","Fructose en excès","g"],"sulph":["Sulphites","Sulfites","p"],"nitr":["Nitrites, added","Nitrites ajoutés","p"],"swt":["Sweeteners","Édulcorants","p"],"flav":["Flavourings","Arômes","p"],"cmc":["Cellulose gum (CMC)","Gomme de cellulose (CMC)","p"],"psb":["Polysorbate 80","Polysorbate 80","p"],"carr":["Carrageenan","Carraghénane","p"],"emul":["Other gums or emulsifiers","Autres gommes ou émulsifiants","p"],"glu":["Gluten","Gluten","p"],"pur":["Purines","Purines","mg"],"sat":["Saturated fat","Gras saturés","g"],"mono":["Monounsaturated fat","Gras monoinsaturés","g"],"poly":["Polyunsaturated fat","Gras polyinsaturés","g"],"frs":["Fructose","Fructose","g"],"gluc":["Glucose","Glucose","g"],"sucr":["Sucrose","Saccharose","g"],"malt":["Maltose","Maltose","g"],"gal":["Galactose","Galactose","g"],"na":["Sodium","Sodium","mg"],"se":["Selenium","Sélénium","µg"]};
@@ -133,6 +133,22 @@ function load(){let o={};try{o=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}c
     mode:['overlap','compare'].includes(o.mode)?o.mode:'side',cmp:okCmp(o.cmp),zoom:[90,28,7,1].includes(o.zoom)?o.zoom:28,example:o.example===true}}
 let S=load();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* ---------- backup: only what Patterns itself holds (events, notes, settings); the tools keep their own ---------- */
+function backupText(){const o={patterns_backup:1,app_version:VER,saved:new Date().toISOString(),events:S.events,on:S.on,flip:S.flip,mode:S.mode,cmp:S.cmp,zoom:S.zoom}; return JSON.stringify(o,null,1);}
+function bkMsg(t){const m=document.getElementById('bkmsg'); if(m) m.textContent=t;}
+function bkDownload(text){try{const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'})); a.download='patterns-backup-'+fmtD(new Date())+'.json'; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); return true;}catch(e){return false;}}
+function bkCopy(text){const done=ok=>bkMsg(ok?L('Copied. Paste it somewhere safe, like a note or an email to yourself.','Copié. Colle-le dans un endroit sûr, comme une note ou un courriel à toi-même.'):L('Couldn’t copy. Select the text above and copy it by hand.','Impossible de copier. Sélectionne le texte ci-dessus et copie-le à la main.'));
+  try{if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>done(true),()=>done(false)); return;}}catch(e){} done(false);}
+function bkRestore(file){const rd=new FileReader();
+  rd.onload=()=>{let o=null; try{o=JSON.parse(rd.result);}catch(e){}
+    if(!o||typeof o!=='object'||o.patterns_backup!==1||!Array.isArray(o.events)){ bkMsg(L('That file isn’t a Patterns backup. Nothing was changed.','Ce fichier n’est pas une sauvegarde de Patterns. Rien n’a changé.')); return; }
+    const lang=S.lang, n=o.events.length; let prev=null; try{prev=localStorage.getItem(KEY);}catch(e){}
+    try{localStorage.setItem(KEY,JSON.stringify({lang,events:o.events,on:o.on,flip:o.flip,mode:o.mode,cmp:o.cmp,zoom:o.zoom}));}catch(e){ bkMsg(L('Couldn’t restore: this phone wouldn’t save it.','Impossible de restaurer : ce téléphone ne l’a pas enregistré.')); return; }
+    S=load(); const kept=S.events.length;
+    if(n>0&&kept===0){ try{ if(prev==null) localStorage.removeItem(KEY); else localStorage.setItem(KEY,prev); }catch(e){} S=load(); bkMsg(L('None of the events in that file could be read. Nothing was changed.','Aucun événement de ce fichier n’a pu être lu. Rien n’a changé.')); return; }
+    S.example=false; save(); invalidate(); render();
+    bkMsg(L(`Restored ${kept} event${kept===1?'':'s'} and the settings.`,`${kept} événement${kept>1?'s':''} et les réglages restaurés.`)+(n>kept?' '+L(`${n-kept} couldn’t be read and were left out.`,`${n-kept} n’ont pas pu être lus et ont été laissés de côté.`):''));};
+  rd.onerror=()=>bkMsg(L('Couldn’t read that file.','Impossible de lire ce fichier.')); rd.readAsText(file);}
 const L=(en,fr)=>S.lang==='fr'?fr:en, P=a=>Array.isArray(a)?(S.lang==='fr'?a[1]:a[0]):a;
 let UI={end:null,day:null,shuf:false,mix:0,msg:'',raw:false};
 
@@ -512,9 +528,15 @@ function evSheet(){const today=fmtD(new Date(Date.now()-model().roll*H));
 function menuSheet(){openSheet(`<h3 id="sheetTitle">Patterns</h3>
    <button type="button" class="btn" data-act="example">${esc(S.example?L('Back to my days','Revenir à mes jours'):L('See it with example days','Le voir avec des jours d’exemple'))}</button>
    <button type="button" class="btn" data-act="raw">${esc(L('Show exactly what it reads','Voir exactement ce qu’il lit'))}</button>
+   <h3 style="margin-top:14px">${esc(L('Backup','Sauvegarde'))}</h3>
+   <p class="small">${esc(L('Your logs stay in each tool, with that tool’s own backup. This one saves what only Patterns holds: your dated events, their notes, and its settings. Clearing the browser’s data erases them, so keep a copy.','Tes entrées restent dans chaque outil, avec la sauvegarde de cet outil. Celle-ci garde ce que seul Patterns contient : tes événements datés, leurs notes et ses réglages. Effacer les données du navigateur les efface, alors garde une copie.'))}</p>
+   <button type="button" class="btn" data-act="backup">${esc(L('Save a backup','Faire une sauvegarde'))}</button>
+   <div id="bkout"></div>
+   <label class="btn" for="pRestore">${esc(L('Restore from a backup file','Restaurer depuis un fichier de sauvegarde'))}</label><input type="file" id="pRestore" data-act="restore" accept=".json,application/json" style="display:none">
+   <p class="msg" id="bkmsg" role="status"></p>
    <button type="button" class="btn warn" data-act="erase">${esc(L('Erase this app’s events and settings','Effacer les événements et réglages de cette appli'))}</button>
    <h3 style="margin-top:14px">${esc(L('About','À propos'))}</h3>
-   <p class="small">${esc(L('Patterns reads the summaries the other v3ktor.org tools share on this phone, when sharing is on in each. It keeps only your dated events and its own settings. Nothing is sent anywhere.','Patterns lit les résumés que les autres outils de v3ktor.org partagent sur ce téléphone, quand le partage est activé dans chacun. Il garde seulement tes événements datés et ses propres réglages. Rien n’est envoyé nulle part.'))}</p>
+   <p class="small">${esc(L('Patterns reads the summaries the other v3ktor.org tools share on this phone, when sharing is on in each. It keeps only your dated events and its own settings, which you can back up above. Nothing is sent anywhere.','Patterns lit les résumés que les autres outils de v3ktor.org partagent sur ce téléphone, quand le partage est activé dans chacun. Il garde seulement tes événements datés et ses propres réglages, que tu peux sauvegarder plus haut. Rien n’est envoyé nulle part.'))}</p>
    <p class="small">${esc(L('Made by Tobie and Claude. Free version at v3ktor.org/patterns.','Fait par Tobie et Claude. Version gratuite sur v3ktor.org/patterns.'))}</p>
    <p class="small muted">${esc(L('Version','Version'))} ${VER} · AGPL-3.0-or-later · <a href="https://github.com/tobiedavid/v3ktor.org">${esc(L('source code','code source'))}</a></p>
    <button type="button" class="btn" data-act="close">${esc(L('Close','Fermer'))}</button>`);}
@@ -528,6 +550,10 @@ function act(a,v,el){switch(a){
   case 'close': closeSheet(); break;
   case 'example': S.example=!S.example; UI.end=null; save(); invalidate(); closeSheet(); render(); break;
   case 'raw': rawSheet(); break;
+  case 'backup': { const t=backupText(), box=document.getElementById('bkout'); if(box){ box.innerHTML=`<textarea class="raw" readonly id="bktext" aria-label="${esc(L('Backup','Sauvegarde'))}">${esc(t)}</textarea><button type="button" class="btn" data-act="bkcopy">${esc(L('Copy','Copier'))}</button><button type="button" class="btn" data-act="bkdl">${esc(L('Download the file','Télécharger le fichier'))}</button>`; }
+    bkMsg(bkDownload(t)?L('Saved as a file. If no file appeared, copy the text instead.','Enregistré comme fichier. Si aucun fichier n’est apparu, copie plutôt le texte.'):L('Copy the text above and keep it somewhere safe.','Copie le texte ci-dessus et garde-le en lieu sûr.')); break; }
+  case 'bkcopy': bkCopy(backupText()); break;
+  case 'bkdl': bkMsg(bkDownload(backupText())?L('Saved as a file.','Enregistré comme fichier.'):L('Couldn’t download here. Copy the text instead.','Téléchargement impossible ici. Copie plutôt le texte.')); break;
   case 'erase': if(sheet.dataset.sure!=='1'){ sheet.dataset.sure='1'; el.textContent=L('Tap again to erase','Touche encore pour effacer'); return; }
     sheet.dataset.sure=''; const lang=S.lang; try{localStorage.removeItem(KEY)}catch(e){} S=load(); S.lang=lang; S.events=[]; save(); invalidate(); closeSheet(); render(); break;
   case 'mode': S.mode=v; UI.msg=''; save(); render(); break;
@@ -564,6 +590,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]'); if
   if(a==='pickday'){ const svg=b, r=svg.getBoundingClientRect(), ks=windowKeys(), n=ks.length, x=(e.clientX-r.left)/r.width*W; let best=0,bd=1e9; ks.forEach((k,i)=>{const dd=Math.abs(xOf(i,n)-x); if(dd<bd){bd=dd;best=i}}); UI.end=ks[best]>=model().last?null:ks[best]; S.zoom=1; save(); render(); return; }
   act(a,b.dataset.v,b);});
 document.addEventListener('change',e=>{const el=e.target; if(!el||!el.dataset||!el.dataset.act) return; const a=el.dataset.act, C=S.cmp;
+  if(a==='restore'){ const f=el.files&&el.files[0]; if(f) bkRestore(f); el.value=''; return; }
   if(a==='cmpev'){ C.ev=el.value||null; C.own=!C.ev; }
   else if(a==='cmpdate'){ C.date=DRE.test(el.value)?el.value:null; C.ev=null; C.own=true; }
   else if(a==='cmpline'){ C.line=el.value; C.cut=null; }
