@@ -46,11 +46,12 @@ whose source states no licence. See DATA-SOURCES.md.
 -->
 <html lang="en">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR e837829 (v3ktor_eng.html); edit it there, then rebuild. VER='1.3.1+e837829' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR f72f7b5 (v3ktor_eng.html); edit it there, then rebuild. VER='1.3.2+f72f7b5' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
-     there; anywhere else (v3ktor.org builds its copy from this file) the line does nothing. -->
-<script>if(/(^|\.)v3ktor\.app$/.test(location.hostname))location.replace('https://v3ktor.org/');</script>
+     there, or, when this browser still holds sessions saved at v3ktor.app, to export.html, which saves them to a file first.
+     Anywhere else (v3ktor.org builds its copy from this file) the line does nothing. -->
+<script>(function(){if(/(^|\.)v3ktor\.app$/.test(location.hostname)){var s=false;try{s=(localStorage.getItem('tc_en_v3')||'').length>2||(localStorage.getItem('tc_fr_v3')||'').length>2;}catch(e){}location.replace(s?'/export.html?auto':'https://v3ktor.org/');}})();</script>
 <meta name="viewport" id="vp-meta" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#050508">
 <title>V3KTOR · Mapping the Self</title>
@@ -658,7 +659,7 @@ body.in-briefing .hl{display:inline}
     <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">On v3ktor.org, The Patch keeps a short summary of each day on this phone: sleep, caffeine, drinks, crashes, energy. On, V3KTOR shows it beside each session, splits the baseline by it, and includes it in ASK AN AI and in the JSON backup. It never changes which words you get or how they are scored. Off, V3KTOR erases its copy.</div>
     <div id="body-status" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8;color:rgba(212,160,23,0.82)"></div>
     <div class="toggle-row"><span class="toggle-lbl">SHARE MY SESSIONS ON THIS PHONE</span><button class="toggle-btn" id="share-toggle" type="button" aria-label="SHARE MY SESSIONS ON THIS PHONE" aria-pressed="false" onclick="toggleShare()"></button></div>
-    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">On, V3KTOR keeps a summary of your sessions on this phone, where the other v3ktor.org tools can read it, so they can set your sessions beside your days: sleep, food, effects. The page that does this is being built. Turning it on later loses nothing.</div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">On, V3KTOR keeps a summary of your sessions on this phone, where the other v3ktor.org tools can read it, so they can set your sessions beside your days: sleep, food, effects. That page is Patterns, at v3ktor.org/patterns. Turning it on later loses nothing.</div>
     <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">IN IT: each session’s time, words and yes answers, how many went the word’s usual way, how many yes those words usually get, answer speed, conflicts, your check-in.</div>
     <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">NEVER IN IT: a word, an answer to a word, your note, your baseline lists.</div>
     <div class="toggle-row"><span class="toggle-lbl">ALSO SHARE WORD CLUSTERS</span><button class="toggle-btn" id="sharecl-toggle" type="button" aria-label="ALSO SHARE WORD CLUSTERS" aria-pressed="false" onclick="toggleShareCl()"></button></div>
@@ -1155,7 +1156,7 @@ function scoreResponse(r,targetDir){
 function isConflict(dir,w){if(!dir)return false;return (dir==='pos'&&w[1]<0.35)||(dir==='neg'&&w[1]>0.65);}
 const SK='tc_settings_v3';
 // Build identity. Every export carries this line so a session can always be traced to the build and pool that made it.
-const APP_VERSION='1.3.1';const BUILD_DATE='2026-12-10';const LEXICON_ID='Warriner 2013';const FREQ_ID='SUBTLEX-US';
+const APP_VERSION='1.3.2';const BUILD_DATE='2026-12-16';const LEXICON_ID='Warriner 2013';const FREQ_ID='SUBTLEX-US';
 const DOI_METHOD='10.5281/zenodo.20277360',DOI_FORMAT='10.5281/zenodo.20277659',DOI_SOFTWARE='10.5281/zenodo.20277820';
 let _POOL_HASH=null;
 function poolHash(){if(_POOL_HASH)return _POOL_HASH;let h=2166136261;const str=POOL.map(w=>w[0]+':'+w[1]+':'+w[2]+':'+w[3]+':'+w[4]).join('|');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}_POOL_HASH=h.toString(16).padStart(8,'0');return _POOL_HASH;}
