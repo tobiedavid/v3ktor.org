@@ -951,13 +951,13 @@ const NUTRI=(()=>{
 })();
 /* ==== end of shared/nutrition.js ==== */
 /* ===================== APP: the screens. Data in, data out: the app reports what was entered and never interprets it. ===================== */
-const VER='0.8.1', CONSENT=1, KEY='v3k.threshold.v1', GUTKEYS=['v3k.gut.v1','v3k.gut.fr.v1'];   /* the Food Trial Log keeps its English and its French copy apart */
+const VER='0.8.2', CONSENT=1, KEY='v3k.threshold.v1', GUTKEYS=['v3k.gut.v1','v3k.gut.fr.v1'];   /* the Food Trial Log keeps its English and its French copy apart */
 const E=TLE, H=36e5;
 const FRAMED=(()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
 const STANDALONE=(()=>{ try{ return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; } })();
 const UA=navigator.userAgent||'', IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), ANDROID=/Android/.test(UA), SAFARI=IOS&&/Safari\//.test(UA)&&!/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram/.test(UA), CHROME=ANDROID&&/Chrome\//.test(UA)&&!/SamsungBrowser|EdgA|OPR\/|Firefox|; wv\)|FBAN|FBAV|Instagram/.test(UA);
 const LBT=['flav','swt','sulph','nitr','cmc','psb','carr','emul'];     /* what a label's ingredient list can name: ticked on the label form */
-function S0(){ return {v:1,lang:null,ack:false,ackAt:null,cv:null,roll:0,p:{},list:[],amt:{},imp:null,custom:[],ev:[],own:{phys:[],psy:[]},concl:{},tab:'home',nper:'week',tmode:'meal',twin:4,tsel:[],tall:true,fxw:{},seenThr:false,tview:'all',bkAt:null,share:false}; }
+function S0(){ return {v:1,lang:null,ack:false,ackAt:null,cv:null,roll:0,p:{},list:[],amt:{},imp:null,custom:[],ev:[],own:{phys:[],psy:[]},concl:{},tab:'home',nper:'week',tmode:'meal',twin:4,tsel:[],tall:true,fxw:{},seenThr:false,seenStool:false,tview:'all',bkAt:null,share:false}; }
 let S=S0(), STORE='ok', UI={}, V=null, UNDO=null, IXM=null;
 /* saved data, or a backup, read back in: every list is a list again, whatever the file held */
 function clean(o){ const n=Object.assign(S0(),o), arr=x=>Array.isArray(x)?x:[], obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
@@ -970,7 +970,7 @@ function clean(o){ const n=Object.assign(S0(),o), arr=x=>Array.isArray(x)?x:[], 
   { const a={}, src=obj(n.amt); for(const k of Object.keys(src)) if(pos(src[k])) a[k]=src[k]; n.amt=a; const c={}, cs=obj(n.concl); for(const k of Object.keys(cs)) if(typeof cs[k]==='string'&&cs[k].trim()) c[k]=cs[k].slice(0,200); n.concl=c; }
   n.own={phys:arr(obj(n.own).phys).filter(w=>typeof w==='string'),psy:arr(obj(n.own).psy).filter(w=>typeof w==='string')};
   n.roll=Math.min(23,Math.max(0,Math.round(+n.roll||0))); { const rows=x=>arr(x).filter(r=>r&&typeof r.key==='string'&&typeof r.d==='string'); n.imp=n.imp&&typeof n.imp==='object'?Object.assign(n.imp,{out:rows(n.imp.out),aside:rows(n.imp.aside),fine:arr(n.imp.fine).filter(k=>typeof k==='string')}):null; }
-  delete n.per; if(!['today','week','month'].includes(n.nper)) n.nper='week'; if(n.tmode!=='day') n.tmode='meal'; if(E.WINS.indexOf(n.twin)<0) n.twin=4; n.tsel=arr(n.tsel).filter(c=>typeof c==='string'&&c).slice(0,20); n.tall=n.tall!==false; n.seenThr=n.seenThr===true; if(['min','med','all'].indexOf(n.tview)<0) n.tview='all'; { const w={}, src=obj(n.fxw); for(const c of Object.keys(src)) if(E.WINS.indexOf(src[c])>=0) w[c]=src[c]; n.fxw=w; } n.tab='home'; if(n.cv!==CONSENT) n.ack=false;   /* the five statements changed since this person agreed: ask again */ n.lang=n.lang==='fr'||n.lang==='en'?n.lang:null; return n; }
+  delete n.per; if(!['today','week','month'].includes(n.nper)) n.nper='week'; if(n.tmode!=='day') n.tmode='meal'; if(E.WINS.indexOf(n.twin)<0) n.twin=4; n.tsel=arr(n.tsel).filter(c=>typeof c==='string'&&c).slice(0,20); n.tall=n.tall!==false; n.seenThr=n.seenThr===true; n.seenStool=n.seenStool===true; if(['min','med','all'].indexOf(n.tview)<0) n.tview='all'; { const w={}, src=obj(n.fxw); for(const c of Object.keys(src)) if(E.WINS.indexOf(src[c])>=0) w[c]=src[c]; n.fxw=w; } n.tab='home'; if(n.cv!==CONSENT) n.ack=false;   /* the five statements changed since this person agreed: ask again */ n.lang=n.lang==='fr'||n.lang==='en'?n.lang:null; return n; }
 { let raw=null; try{ raw=localStorage.getItem(KEY); }catch(e){ STORE='none'; }
   if(raw){ try{ const o=JSON.parse(raw); if(o&&o.v===1&&Array.isArray(o.ev)) S=clean(o); else STORE='bad'; }catch(e){ STORE='bad'; } } }
 if(!S.lang){ let fp=null; try{ fp=localStorage.getItem('v3ktor-lang'); }catch(e){}   /* the language picked on the v3ktor.org front page, if there is one */
@@ -1525,6 +1525,12 @@ const INFO={
   glu:['A protein in wheat, barley and rye.','Une protéine du blé, de l’orge et du seigle.','Digested only in part.','Digéré en partie seulement.'].concat(FTLTAG),
   pur:['Compounds in the cells of meat, fish and plants. Organ meats and some fish hold the most.','Des composés des cellules de la viande, du poisson et des plantes. Les abats et certains poissons en contiennent le plus.','Broken down to uric acid, which the kidneys pass out.','Décomposées en acide urique, que les reins éliminent.','Measured, mg per 100 g, times the serving’s weight: the USDA and NIH Database for the Purine Content of Foods, release 3 (2026), the total of its four purine bases, North American samples first. A food it doesn’t name has no figure. Water, sugar and oils count as none.','Mesuré, en mg par 100 g, multiplié par le poids de la portion : la base de données de l’USDA et des NIH sur la teneur en purines des aliments, version 3 (2026), le total de ses quatre bases puriques, les échantillons nord-américains d’abord. Un aliment qu’elle ne nomme pas n’a pas de valeur attribuée. L’eau, le sucre et les huiles comptent pour zéro.']};
 const carried=(f,k)=>!!f&&!f.none&&(k==='hist'?!!f.h:k==='alc'?f.alc>0:!!(f.c&&f.c[k]));
+/* shown once, the first time a watery or loose stool is reported: a stool soon after eating is mostly older food (the Library's card) */
+function stoolSheet(){ showSheet(`<h3 id="sheetTitle">${L('A stool soon after eating','Des selles peu après avoir mangé')}</h3>
+  <p style="margin:0 0 8px">${L('Eating wakes the large intestine within minutes. What comes out then is mostly older food, often from the day before. A big meal, a fizzy drink or a fatty meal can bring it on.','Manger réveille le gros intestin en quelques minutes. Ce qui sort alors, c’est surtout de la nourriture plus ancienne, souvent de la veille. Un gros repas, une boisson gazeuse ou un repas gras peuvent l’amener.')}</p>
+  <p style="margin:0 0 8px">${L('So a loose stool soon after a meal counts against that meal here, but may not come from it. The more meals you report, the more that evens out, except for fat and the amount eaten, which bring it on themselves.','Alors des selles molles peu après un repas comptent ici contre ce repas, mais n’en viennent peut-être pas. Plus tu notes de repas, plus ça s’équilibre, sauf pour le gras et la quantité mangée, qui l’amènent eux-mêmes.')}</p>
+  <p class="small" style="margin:0 0 12px">${L('Why, with the studies','Pourquoi, avec les études')}${COL()}<a href="https://v3ktor.org/library/app/#transit" target="_blank" rel="noopener">${L('The Library: How long food takes','La Bibliothèque : Le temps que prend la nourriture')}</a></p>
+  <div class="row stick"><button type="button" class="btn primary" style="flex:1" data-act="stoolgot">${L('Got it','Compris')}</button></div>`); }
 function compSheet(back){ const k=UI.cp, inf=INFO[k], I=IX(), n=foodDays(I), foods=Object.keys(n).filter(key=>carried(food(key),k)).sort((a,b)=>n[b]-n[a]).slice(0,8), dw=x=>L(x===1?'day':'days',x===1?'journée':'journées');
   showSheet(`<h3 id="sheetTitle">${L(BARN[k][0],BARN[k][1])}</h3><p style="margin:0 0 8px">${L(inf[0],inf[1])}</p>
   ${k==='flav'?[2,6,10,14].map(i=>`<p class="small" style="margin:0 0 6px"><b>${L(inf[i],inf[i+1])}</b>${COL()}${L(inf[i+2],inf[i+3])}</p>`).join(''):`<p class="small" style="margin:0 0 6px"><b>${L('How the body clears it','Comment le corps l’élimine')}</b>${COL()}${L(inf[2],inf[3])}</p>
@@ -1772,6 +1778,7 @@ const ACT={
   nper:b=>{ S.nper=b.dataset.v; render(true); }, tmode:b=>{ S.tmode=b.dataset.v; render(true); if(sheet.classList.contains('on')) thrSetSheet(true); },
   tview:b=>{ S.tview=b.dataset.v; render(true); if(sheet.classList.contains('on')) thrSetSheet(true); },
   tfilter:()=>thrFilterSheet(), tset:()=>thrSetSheet(),
+  stoolgot:()=>{ S.seenStool=true; save(); closeSheet(); },
   thrgot:()=>{ S.seenThr=true; render(); window.scrollTo(0,0); }, thrhow:()=>{ S.seenThr=false; render(); window.scrollTo(0,0); },
   histinfo:()=>histamineSheet(),
   /* a meal */
@@ -1800,7 +1807,8 @@ const ACT={
   fxdone:()=>{ const u=UI.fx; if(!u||!u.sel.length) return; const t=atTime(u.day,u.at); if(t>now()+3e5){ LATE(); return; }
     const list=u.sel.map((c,i)=>({id:uid('x')+i,k:'fx',t:t+i,c})), days=new Set(list.map(e=>E.fxDay(e,S.roll))), gone=S.ev.filter(e=>e.k==='none'&&days.has(e.d));
     if(gone.length) S.ev=S.ev.filter(e=>!gone.includes(e));                                               /* a day with an effect is no longer a day with none */
-    closeSheet(); addEv(list,list.length>1?L(`${list.length} effects reported`,`${list.length} effets notés`):L('Effect reported','Effet noté')); if(gone.length) UNDO.none=gone; },
+    closeSheet(); addEv(list,list.length>1?L(`${list.length} effects reported`,`${list.length} effets notés`):L('Effect reported','Effet noté')); if(gone.length) UNDO.none=gone;
+    if(!S.seenStool&&list.some(e=>e.c==='diar'||e.c==='loose')) stoolSheet(); },
   none:b=>{ const k=b.dataset.v||today(), ex=S.ev.filter(e=>e.k==='none'&&e.d===k);
     if(ex.length){ UNDO={del:ex}; S.ev=S.ev.filter(e=>!ex.includes(e)); save(); render(true); toast(L('Removed','Retiré'),true); return; }
     const d=IX().D[k]; if(d&&d.fx.length) return;

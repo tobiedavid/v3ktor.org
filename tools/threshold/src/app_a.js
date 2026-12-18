@@ -1,13 +1,13 @@
 /* ==== shared/nutrition.js */
 /* ==== end of shared/nutrition.js ==== */
 /* ===================== APP: the screens. Data in, data out: the app reports what was entered and never interprets it. ===================== */
-const VER='0.8.1', CONSENT=1, KEY='v3k.threshold.v1', GUTKEYS=['v3k.gut.v1','v3k.gut.fr.v1'];   /* the Food Trial Log keeps its English and its French copy apart */
+const VER='0.8.2', CONSENT=1, KEY='v3k.threshold.v1', GUTKEYS=['v3k.gut.v1','v3k.gut.fr.v1'];   /* the Food Trial Log keeps its English and its French copy apart */
 const E=TLE, H=36e5;
 const FRAMED=(()=>{ try{ return window.self!==window.top; }catch(e){ return true; } })();
 const STANDALONE=(()=>{ try{ return !!(navigator.standalone||matchMedia('(display-mode: standalone)').matches); }catch(e){ return false; } })();
 const UA=navigator.userAgent||'', IOS=/iPad|iPhone|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1), ANDROID=/Android/.test(UA), SAFARI=IOS&&/Safari\//.test(UA)&&!/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram/.test(UA), CHROME=ANDROID&&/Chrome\//.test(UA)&&!/SamsungBrowser|EdgA|OPR\/|Firefox|; wv\)|FBAN|FBAV|Instagram/.test(UA);
 const LBT=['flav','swt','sulph','nitr','cmc','psb','carr','emul'];     /* what a label's ingredient list can name: ticked on the label form */
-function S0(){ return {v:1,lang:null,ack:false,ackAt:null,cv:null,roll:0,p:{},list:[],amt:{},imp:null,custom:[],ev:[],own:{phys:[],psy:[]},concl:{},tab:'home',nper:'week',tmode:'meal',twin:4,tsel:[],tall:true,fxw:{},seenThr:false,tview:'all',bkAt:null,share:false}; }
+function S0(){ return {v:1,lang:null,ack:false,ackAt:null,cv:null,roll:0,p:{},list:[],amt:{},imp:null,custom:[],ev:[],own:{phys:[],psy:[]},concl:{},tab:'home',nper:'week',tmode:'meal',twin:4,tsel:[],tall:true,fxw:{},seenThr:false,seenStool:false,tview:'all',bkAt:null,share:false}; }
 let S=S0(), STORE='ok', UI={}, V=null, UNDO=null, IXM=null;
 /* saved data, or a backup, read back in: every list is a list again, whatever the file held */
 function clean(o){ const n=Object.assign(S0(),o), arr=x=>Array.isArray(x)?x:[], obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
@@ -20,7 +20,7 @@ function clean(o){ const n=Object.assign(S0(),o), arr=x=>Array.isArray(x)?x:[], 
   { const a={}, src=obj(n.amt); for(const k of Object.keys(src)) if(pos(src[k])) a[k]=src[k]; n.amt=a; const c={}, cs=obj(n.concl); for(const k of Object.keys(cs)) if(typeof cs[k]==='string'&&cs[k].trim()) c[k]=cs[k].slice(0,200); n.concl=c; }
   n.own={phys:arr(obj(n.own).phys).filter(w=>typeof w==='string'),psy:arr(obj(n.own).psy).filter(w=>typeof w==='string')};
   n.roll=Math.min(23,Math.max(0,Math.round(+n.roll||0))); { const rows=x=>arr(x).filter(r=>r&&typeof r.key==='string'&&typeof r.d==='string'); n.imp=n.imp&&typeof n.imp==='object'?Object.assign(n.imp,{out:rows(n.imp.out),aside:rows(n.imp.aside),fine:arr(n.imp.fine).filter(k=>typeof k==='string')}):null; }
-  delete n.per; if(!['today','week','month'].includes(n.nper)) n.nper='week'; if(n.tmode!=='day') n.tmode='meal'; if(E.WINS.indexOf(n.twin)<0) n.twin=4; n.tsel=arr(n.tsel).filter(c=>typeof c==='string'&&c).slice(0,20); n.tall=n.tall!==false; n.seenThr=n.seenThr===true; if(['min','med','all'].indexOf(n.tview)<0) n.tview='all'; { const w={}, src=obj(n.fxw); for(const c of Object.keys(src)) if(E.WINS.indexOf(src[c])>=0) w[c]=src[c]; n.fxw=w; } n.tab='home'; if(n.cv!==CONSENT) n.ack=false;   /* the five statements changed since this person agreed: ask again */ n.lang=n.lang==='fr'||n.lang==='en'?n.lang:null; return n; }
+  delete n.per; if(!['today','week','month'].includes(n.nper)) n.nper='week'; if(n.tmode!=='day') n.tmode='meal'; if(E.WINS.indexOf(n.twin)<0) n.twin=4; n.tsel=arr(n.tsel).filter(c=>typeof c==='string'&&c).slice(0,20); n.tall=n.tall!==false; n.seenThr=n.seenThr===true; n.seenStool=n.seenStool===true; if(['min','med','all'].indexOf(n.tview)<0) n.tview='all'; { const w={}, src=obj(n.fxw); for(const c of Object.keys(src)) if(E.WINS.indexOf(src[c])>=0) w[c]=src[c]; n.fxw=w; } n.tab='home'; if(n.cv!==CONSENT) n.ack=false;   /* the five statements changed since this person agreed: ask again */ n.lang=n.lang==='fr'||n.lang==='en'?n.lang:null; return n; }
 { let raw=null; try{ raw=localStorage.getItem(KEY); }catch(e){ STORE='none'; }
   if(raw){ try{ const o=JSON.parse(raw); if(o&&o.v===1&&Array.isArray(o.ev)) S=clean(o); else STORE='bad'; }catch(e){ STORE='bad'; } } }
 if(!S.lang){ let fp=null; try{ fp=localStorage.getItem('v3ktor-lang'); }catch(e){}   /* the language picked on the v3ktor.org front page, if there is one */

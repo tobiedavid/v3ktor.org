@@ -61,6 +61,8 @@ The app puts no number on luck. Version 0.2 gave Fisher's exact test for one tap
 
 Since 0.8.0 a row with a mark carries a word (see "The word beside a row" below). It is not a number on luck, and it is built to stay clear of both earlier mistakes. Fisher's test judged one amount as if it were the only one looked at; the word's bars were set, and are held by a test, against whole logs: every row a person has, looked at week after week. Dealing whole days again judged every row against a made-up person; the word reads each row against its own earlier entries, so testing one thing at a time costs nothing. What it shares with 0.3.0 is the blind spot for anything that repeats at the same hour every day, and the app says so where the word is opened.
 
+**A stool soon after eating (0.8.2).** The first time a watery or loose stool is reported, a note says that eating wakes the large intestine within minutes and what comes out then is mostly older food, so the stool counts against the meal before it here but may not come from it; fat and the amount eaten bring it on themselves. It links The Library's card How long food takes, which carries the studies. It comes back until "Got it" (`seenStool`), and never for other effects. Tested in `tests/threshold/stool-note.test.js`.
+
 ## The Threshold tab
 
 Since 0.3.7 the tab holds the lists and two buttons. **Filter** picks the effects the lists are read for; the picks are kept. **Settings** holds the reading ("After a meal" or "Over a day") and, for "After a meal", the slider.
