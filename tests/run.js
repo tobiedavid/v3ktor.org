@@ -30,6 +30,7 @@ const TESTS = [
   ['threshold/nutrition.test.js', true, 'Threshold Log: the reference on the shared rules, the wrench, and the answers shared on the phone'],
   ['gut/one-food.test.js', true, 'Food Trial Log: one food comes off per bad day'],
   ['gut/share.test.js', true, 'Food Trial Log: the days it shares on the phone, both copies, off until asked, recounted; food names and warning-sign details stay out'],
+  ['gut/stool-note.test.js', true, 'Food Trial Log: the note on a loose stool soon after eating, once, with its link to The Library, English and French'],
   ['threshold/import.test.js', true, 'Threshold Log: the import equals the Food Trial Log’s own lists'],
   ['threshold/share.test.js', true, 'Threshold Log: the days it shares on the phone, off until asked, recounted; food names and the person’s own words stay out'],
   ['threshold/additives.test.js', true, 'The Threshold Log: emulsifiers and thickeners, four lines kept apart; the table tags by kind, never polysorbate 80; the label form names each'],
