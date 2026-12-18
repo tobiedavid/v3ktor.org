@@ -67,7 +67,9 @@ async function play(browser, base, person, table) {
     for (const c of a.codes) { await page.click(`#sheet [data-act=fxtab][data-v=${PHYS.includes(c) ? 'phys' : 'psy'}]`); await page.click(`#sheet [data-act=fxk][data-v="${c}"]`); }
     for (const o of a.own || []) { await page.click(`#sheet [data-act=fxtab][data-v=${o.tab}]`); const chip = page.locator(`#sheet [data-act=fxk][data-v="o:${o.word}"]`);
       if (await chip.count()) await chip.click(); else { await page.fill('#fxOwn', o.word); await page.press('#fxOwn', 'Enter'); } }
-    await page.click('#sheet [data-act=fxdone]'); }
+    await page.click('#sheet [data-act=fxdone]');
+    // since 0.8.2 the first watery or loose stool brings a note; a person reads it and taps Got it
+    if (await page.locator('#sheet.on [data-act=stoolgot]').count()) await page.click('#sheet [data-act=stoolgot]'); }
   const idAt = (k, t) => page.evaluate(([k, t]) => { const e = S.ev.find(x => x.k === k && x.t === t); return e ? e.id : null; }, [k, t]);
   async function script(a) {
     if (a.do === 'addToMeal') { await page.click(`#app [data-act=entry][data-v="${await idAt('meal', a.target)}"]`); await page.click('#sheet [data-act=mealedit]'); await pick(a.item[0], a.item[1], 'search'); await page.click('[data-act=mealdone]'); }
