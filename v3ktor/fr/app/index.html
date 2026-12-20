@@ -46,7 +46,7 @@ licence, Creative Commons Attribution-ShareAlike 4.0. See DATA-SOURCES.md.
 -->
 <html lang="fr">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 74502d1 (v3ktor_fr.html); edit it there, then rebuild. VER='1.3.4+74502d1' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 4355936 (v3ktor_fr.html); edit it there, then rebuild. VER='1.4.0+4355936' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
      there, or, when this browser still holds sessions saved at v3ktor.app, to export.html, which saves them to a file first.
@@ -140,6 +140,28 @@ html,body,input,button,textarea{font-variant-numeric:lining-nums;-webkit-font-fe
 .mood-btn{background:rgba(212,160,23,.06);border:1px solid rgba(212,160,23,.4);color:rgba(212,160,23,0.88);padding:14px 6px;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;cursor:pointer;border-radius:2px;-webkit-appearance:none;touch-action:manipulation;transition:background .15s,border-color .15s,color .15s;text-align:center}
 .mood-btn:active{background:rgba(212,160,23,.2);border-color:rgba(212,160,23,.75);color:#d4a017}
 .mood-skip{margin-top:8px;background:transparent;border:none;color:rgba(255,255,255,0.64);padding:12px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;cursor:pointer;touch-action:manipulation}
+/* after-session check-in */
+#ci-screen{background:#050508;z-index:130;overflow-y:auto;align-items:flex-start;justify-content:flex-start;padding:28px 18px 36px;box-sizing:border-box}
+.ci-wrap{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:380px;margin:0 auto}
+.ci-row{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.ci-head{display:flex;align-items:baseline;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1px}
+.ci-name{color:rgba(232,232,224,.92)}
+.ci-hint{color:rgba(255,255,255,0.66);font-size:10px;letter-spacing:1px}
+.ci-state{margin-left:auto;color:rgba(255,255,255,0.66);font-size:10px;letter-spacing:1px}
+.ci-track{position:relative;height:40px;touch-action:none;cursor:pointer;outline:none}
+.ci-track:focus-visible{outline:2px solid rgba(80,140,200,.9);outline-offset:2px}
+.ci-line{position:absolute;left:0;right:0;top:19px;height:2px;background:rgba(255,255,255,.18);border-radius:1px}
+.ci-thumb{position:absolute;top:10px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:rgba(212,160,23,.9);display:none}
+.ci-ends{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.66)}
+.ci-bands{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:4px}
+.ci-band{appearance:none;background:transparent;border:1px solid rgba(255,255,255,.16);border-radius:10px;color:rgba(255,255,255,0.8);font-family:'JetBrains Mono',monospace;font-size:10px;padding:10px 2px;cursor:pointer;touch-action:manipulation}
+.ci-band.sel{border-color:rgba(212,160,23,.9);background:rgba(212,160,23,.16);color:rgba(232,232,224,.95)}
+.ci-ev-btn{margin:14px auto 6px;display:block}
+.ci-ev-panel{flex-direction:column;gap:8px;align-items:center;margin-bottom:8px}
+.ci-ev-when{display:flex;gap:8px;align-items:center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.7)}
+.ci-ev-when input{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.14);color:rgba(232,232,224,.9);font-family:'JetBrains Mono',monospace;font-size:12px;padding:6px 8px;color-scheme:dark}
+.ci-ev-item{display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(232,232,224,.9);padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.ci-ev-x{appearance:none;background:transparent;border:none;color:rgba(255,255,255,0.7);font-size:18px;cursor:pointer;padding:2px 8px}
 .mood-skip:active{color:rgba(255,255,255,0.85)}
 .sbtn{background:rgba(212,160,23,.08);border:2px solid rgba(212,160,23,.5);color:#d4a017;padding:13px 36px;font-family:'Bebas Neue',sans-serif;font-size:21px;letter-spacing:4px;cursor:pointer;border-radius:2px;-webkit-appearance:none;touch-action:manipulation;width:100%}
 .sbtn:active{background:rgba(212,160,23,.2);animation:none}
@@ -587,6 +609,23 @@ body.in-briefing .hl{display:inline}
     <div class="v3k-modal-buttons"><button class="v3k-modal-btn v3k-modal-btn-cancel" onclick="closeWordSheet(false)">ANNULER</button><button class="v3k-modal-btn v3k-modal-btn-ok" onclick="closeWordSheet(true)">ENREGISTRER</button></div>
   </div>
 </div>
+<div class="sc" id="ci-screen" style="display:none">
+  <div class="ci-wrap">
+    <div class="mood-title">CES TEMPS-CI</div>
+    <div class="mood-sub">Après les mots · laissez une ligne telle quelle pour la sauter</div>
+    <div id="ci-rows"></div>
+    <div class="ci-row"><div class="ci-head"><span class="ci-name">SOMMEIL</span><span class="ci-hint">heures, la nuit dernière</span><span class="ci-state" id="ci-sleep-state"></span></div><div class="ci-bands" id="ci-sleep"></div></div>
+    <button type="button" class="mood-skip ci-ev-btn" onclick="ciToggleEvents()">IL EST ARRIVÉ QUELQUE CHOSE</button>
+    <div class="ci-ev-panel" id="ci-ev-panel" style="display:none">
+      <div class="mood-tags" id="ci-ev-types"></div>
+      <div class="ci-ev-when"><span>quand</span><input type="date" id="ci-ev-date"></div>
+      <input class="mood-note" id="ci-ev-note" type="text" maxlength="60" placeholder="quoi (facultatif)" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" style="display:none">
+      <button type="button" class="mood-go" id="ci-ev-add" onclick="ciAddEvent()" disabled>AJOUTER</button>
+    </div>
+    <div id="ci-ev-list"></div>
+    <div class="mood-actions" style="margin-top:14px"><button class="mood-skip" onclick="ciSkip()">PASSER</button><button class="mood-go" onclick="ciDone()">TERMINÉ</button></div>
+  </div>
+</div>
 <div class="sc" id="mood-screen" style="display:none">
   <div class="mood-hint" id="mood-hint" style="display:none">
     <div class="mood-hint-box">
@@ -667,6 +706,8 @@ body.in-briefing .hl{display:inline}
     <div id="share-status" style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8;color:rgba(212,160,23,0.82)"></div>
     <button class="mbtn" id="share-show" type="button" onclick="toggleShareRaw()" style="display:none;margin-top:8px;width:100%">VOIR CE QUI EST PARTAGÉ</button>
     <pre id="share-raw" style="display:none;max-height:260px;overflow:auto;white-space:pre-wrap;word-break:break-word;font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.5;color:rgba(255,255,255,0.72);background:rgba(255,255,255,.04);padding:8px;margin-top:8px"></pre>
+    <div class="toggle-row"><span class="toggle-lbl">BILAN APRÈS CHAQUE SESSION</span><button class="toggle-btn on" id="ci-toggle" type="button" aria-label="BILAN APRÈS CHAQUE SESSION" aria-pressed="true" onclick="toggleCi()"></button></div>
+    <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-top:8px;line-height:1.8">Après les mots et avant les résultats : six lignes de dur à bien (corps, argent, chez-soi, entourage, respect, sens), les heures de sommeil, et ce qui est arrivé. Chaque ligne est facultative. L’application ne le note jamais, le moteur ne le lit jamais, et il n’est jamais dans le résumé partagé. Il est dans l’export CSV (les colonnes qui commencent par ci_) et dans la sauvegarde JSON.</div>
     <div class="cfg-section-lbl">DONNÉES</div>
     <div style="font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;color:rgba(255,255,255,0.64);margin-bottom:14px;line-height:1.7">Vos sessions, votre baseline et vos réglages vivent sur cet appareil, jusqu’à 1000 sessions ; le menu vous prévient avant qu’une seule soit supprimée. <strong style="color:rgba(212,160,23,0.85);font-weight:400">Exportez</strong> pour garder une copie portable. <strong style="color:rgba(212,160,23,0.85);font-weight:400">Importez</strong> pour restaurer sur un autre appareil — ou après un effacement. L’app demande à votre navigateur de garder ce stockage durable, pour qu’il ne soit pas effacé quand l’espace manque ; rien n’est envoyé nulle part. L’app ne fait aucune requête vers un autre site : ses polices sont servies par ce site même.</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="mbtn" onclick="exportData()">EXPORTER</button><button class="mbtn" onclick="importData()">IMPORTER</button></div>
@@ -1631,7 +1672,7 @@ function scoreResponse(r,targetDir){
 function isConflict(dir,w){if(!dir)return false;return (dir==='pos'&&w[1]<0.35)||(dir==='neg'&&w[1]>0.65);}
 const SK='tc_settings_v3';
 // Build identity. Every export carries this line so a session can always be traced to the build and pool that made it.
-const APP_VERSION='1.3.4';const BUILD_DATE='2026-12-20';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
+const APP_VERSION='1.4.0';const BUILD_DATE='2026-12-20';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
 const DOI_METHOD='10.5281/zenodo.20277360',DOI_FORMAT='10.5281/zenodo.20277659',DOI_SOFTWARE='10.5281/zenodo.20277820';
 let _POOL_HASH=null;
 function poolHash(){if(_POOL_HASH)return _POOL_HASH;let h=2166136261;const str=POOL.map(w=>w[0]+':'+w[1]+':'+w[2]+':'+w[3]+':'+w[4]).join('|');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}_POOL_HASH=h.toString(16).padStart(8,'0');return _POOL_HASH;}
@@ -1705,7 +1746,7 @@ function applyResearchConstraints(){
   [wc,bs,rt].forEach(el=>{try{updateSliderBrightness(el);}catch(e){}});
   try{updateEstTime();}catch(e){}
 }
-function initSettings(){try{const b=document.getElementById('inv-build');if(b)b.textContent=buildStamp();}catch(e){}
+function initSettings(){try{const b=document.getElementById('inv-build');if(b)b.textContent=buildStamp();}catch(e){}try{_ciSettingsUI();}catch(e){}
 loadCFG();document.getElementById('wc-range').value=CFG.wc;document.getElementById('wc-val').innerText=CFG.wc;document.getElementById('bs-range').value=CFG.bs;document.getElementById('bs-val').innerText=CFG.bs;document.getElementById('bd-range').value=CFG.bd;document.getElementById('bd-val').innerText=CFG.bd+'s';document.getElementById('ct-range').value=CFG.ct;document.getElementById('ct-val').innerText=CFG.ct;document.getElementById('rt-range').value=CFG.maxRt;document.getElementById('rt-val').innerText=CFG.maxRt+'ms';document.getElementById('privacy-toggle').classList.toggle('on',CFG.privacy);document.getElementById('privacy-note').style.display=CFG.privacy?'none':'block';document.getElementById('intro-toggle').classList.toggle('on',CFG.showIntro);document.getElementById('intro-note').style.display=CFG.showIntro?'none':'block';document.getElementById('pressure-toggle').classList.toggle('on',!!CFG.pressure);document.getElementById('pressure-note').style.display=CFG.pressure?'block':'none';document.getElementById('motor-toggle').classList.toggle('on',CFG.motor!==false);document.getElementById('motor-note').style.display=CFG.motor===false?'block':'none';document.getElementById('fixation-toggle').classList.toggle('on',!!CFG.fixation);applyContrast(CFG.ct);['wc-range','bs-range','bd-range','ct-range','rt-range'].forEach(id=>updateSliderBrightness(document.getElementById(id)));updateEstTime();applyResearchConstraints();try{_bodySettingsUI();}catch(e){}}
 const LS_KEY='tc_fr_v3';
 // Sessions that feed the baseline and calibration: everything except pressure-mode runs.
@@ -2416,6 +2457,7 @@ async function deleteRow(i,e){
   const j=cur.findIndex(s=>s.ts===x.ts);
   if(j<0)return;
   cur.splice(j,1);
+  ciForget(x.ts);
   try{(localStorage.setItem(LS_KEY,JSON.stringify(cur)),shareSessions());}catch(err){}
   expandedIdx=-1;
   populateLogView();
@@ -2475,7 +2517,7 @@ function doCalibration(cb){measureHz();const overlay=document.getElementById('ca
 function launchCalibration(){TOTAL=CFG.wc;BATCH=CFG.bs;BREAK_SECS=CFG.bd;document.getElementById('disclaimer').classList.add('hid');_currentMood=null;_currentState=null;showMoodScreen(_launchCalibrationCore);}
 // Pinch-zoom is locked only while words are on screen (a zoom mid-word would wreck the timing); everywhere else it is free.
 function setZoomLock(on){try{const m=document.getElementById('vp-meta');if(m)m.setAttribute('content','width=device-width, initial-scale=1.0'+(on?', maximum-scale=1.0, user-scalable=no':'')+', viewport-fit=cover');}catch(e){}}
-function _launchCalibrationCore(){setZoomLock(true);
+function _launchCalibrationCore(){setZoomLock(true);_ciStart=Date.now();
   try{disposeOutro();}catch(e){}
   clearShootingStars();
   document.getElementById('res').style.display='none';
@@ -2633,6 +2675,7 @@ function swipeBackHandler(){
    Returns false when there is nothing to go back to: the menu, the invitation, the tutorial. */
 function navBack(){
   const m=document.getElementById('v3k-modal');if(m&&m.classList.contains('show')){const c=document.getElementById('v3k-modal-cancel');if(c)c.click();return true;}
+  if(ciIsOpen()){ciSkip();return true;}
   const ws=document.getElementById('word-sheet');if(ws&&ws.style.display&&ws.style.display!=='none'){closeWordSheet(true);return true;}
   const po=document.getElementById('pause-overlay');if(po&&po.style.display==='flex')return true;
   if(_testActive&&isInTestFlow()){const br=document.getElementById('briefing');if(!(br&&br.style.display==='flex')){try{openPause();}catch(e){}return true;}}
@@ -3173,6 +3216,8 @@ function showResults(){setZoomLock(false);_queuedTap=null;_lastInput=null;
       }
     }catch(e){}
   }else{try{showCopyToast(`Seulement ${R.answered.length} réponse${R.answered.length===1?'':'s'} valide${R.answered.length===1?'':'s'}.\nSession affichée,\nnon enregistrée.`);}catch(e){}}
+  // the check-in comes after the session is saved and before the results, so neither the session nor the results can colour it
+  if(R.answered.length>=MIN_SAVE_ANSWERS&&CFG.privacy&&loadSessions().some(s=>s.ts===_lastSessionData.ts)){try{ciAfterSession(_lastSessionData,()=>runOutroSequence(R));return;}catch(e){}}
   runOutroSequence(R);
 }
 function runOutroSequence(R){
@@ -4859,6 +4904,150 @@ function skipMood(){
   _currentState=null;_currentMood=null;
   _closeMoodScreen();
 }
+// CHECK-IN (after the session). Added 1.4.0.
+// A short check-in between the end of the words and the results: six lines from rough to good, hours slept, and anything that
+// happened. It is kept in its own store (CI_KEY), one record per saved session, joined to the sessions only when the CSV is
+// exported. The engine, the baseline, the load classes, the shared summary and the text for an AI never read it, so a session
+// is served and scored exactly as before. Nothing here is scored: the comparison with the person's own usual is done later,
+// outside the app, on the exported raw values.
+// A record: {v, ts (the session's ts), start (when the word part was launched), tz (minutes, local time minus UTC, at the
+// session's end), shown (when the check-in opened, or null when it wasn't shown), ci (null until Done or Skip, then written once)}.
+// ci: {skip 0|1, done, rows:{body:[value 0-1000|null, touches, ms from opening to first touch|null], ...},
+//      sleep:[band 0-4|null, touches, ms|null], ev:[[type, 'YYYY-MM-DD', logged at, note], ...]}
+// Records are added and completed, never rewritten; deleting a session deletes its record.
+const CI_KEY='tc_ci_fr_v1';
+const CI_VERSION=1;
+const CI_ROWS=['body','money','home','people','respect','meaning'];
+const CI_SLEEP_BANDS=5; // 0 under 4 h, 1 4 to under 6, 2 6 to under 7, 3 7 to under 8, 4 8 or more
+const CI_EV_TYPES=['job_off','fight','move','hurt','good','other'];
+const CI_TXT={"rows":{"body":["CORPS","aujourd’hui"],"money":["ARGENT","ces temps-ci"],"home":["CHEZ-SOI","ces temps-ci"],"people":["ENTOURAGE","ces temps-ci"],"respect":["RESPECT","ces temps-ci"],"meaning":["SENS","ces temps-ci"]},"rough":"dur","good":"bien","mid":"entre les deux","notset":"pas répondu","bands":["moins de 4","4 à 6","6 à 7","7 à 8","8 ou plus"],"ev":{"job_off":"travail annulé","fight":"une dispute","move":"un déménagement","hurt":"blessé ou malade","good":"bonne nouvelle","other":"autre"},"remove":"retirer"};
+let _ciStart=null,_ciOpen=null;
+function ciLoad(){try{const a=JSON.parse(localStorage.getItem(CI_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
+function ciSave(a){try{localStorage.setItem(CI_KEY,JSON.stringify(a));return true;}catch(e){return false;}}
+function ciRecordFor(ts){return ciLoad().find(r=>r&&r.ts===ts)||null;}
+// Add a record for a session; an existing record for the same session is kept as it is.
+function ciAdd(rec){const a=ciLoad();if(a.some(r=>r&&r.ts===rec.ts))return false;a.push(rec);a.sort((x,y)=>y.ts-x.ts);return ciSave(a);}
+// Fill in the answers once; a record that already has them is left alone.
+function ciComplete(ts,ci){const a=ciLoad();const r=a.find(x=>x&&x.ts===ts);if(!r||r.ci)return false;r.ci=ci;return ciSave(a);}
+function ciForget(ts){const a=ciLoad();const b=a.filter(r=>!(r&&r.ts===ts));if(b.length!==a.length)ciSave(b);}
+function ciOn(){return CFG.ci!==false;}
+function toggleCi(){CFG.ci=!ciOn();saveCFG();_ciSettingsUI();}
+function _ciSettingsUI(){const b=document.getElementById('ci-toggle');if(b){b.classList.toggle('on',ciOn());b.setAttribute('aria-pressed',ciOn()?'true':'false');}}
+function _ciLocalDate(t){const d=new Date(t);const p=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}`;}
+// Called once the session is saved. Writes the session's record, then opens the check-in (when it is on) and calls next when it closes.
+function ciAfterSession(sess,next){
+  const show=ciOn()&&!!document.getElementById('ci-screen');
+  const now=Date.now();
+  ciAdd({v:CI_VERSION,ts:sess.ts,start:_ciStart,tz:-new Date(sess.ts).getTimezoneOffset(),shown:show?now:null,ci:null});
+  _ciStart=null;
+  if(!show){next();return;}
+  _ciOpen={ts:sess.ts,shown:now,next,rows:{},sleep:[null,0,null],ev:[],pick:null};
+  CI_ROWS.forEach(k=>_ciOpen.rows[k]=[null,0,null]);
+  _ciBuild();
+  document.getElementById('ci-screen').style.display='flex';
+}
+function _ciTouch(cell){if(cell[2]==null)cell[2]=Date.now()-_ciOpen.shown;cell[1]++;}
+function _ciBuild(){
+  const box=document.getElementById('ci-rows');if(!box)return;
+  box.innerHTML='';
+  CI_ROWS.forEach(k=>{
+    const row=document.createElement('div');row.className='ci-row';
+    row.innerHTML=`<div class="ci-head"><span class="ci-name">${esc(CI_TXT.rows[k][0])}</span><span class="ci-hint">${esc(CI_TXT.rows[k][1])}</span><span class="ci-state" data-ci-state="${k}"></span></div>`+
+      `<div class="ci-track" role="slider" tabindex="0" aria-label="${esc(CI_TXT.rows[k][0])}, ${esc(CI_TXT.rough)} to ${esc(CI_TXT.good)}" aria-valuemin="0" aria-valuemax="1000" data-ci="${k}"><div class="ci-line"></div><div class="ci-thumb"></div></div>`+
+      `<div class="ci-ends"><span>${esc(CI_TXT.rough)}</span><span>${esc(CI_TXT.good)}</span></div>`;
+    box.appendChild(row);
+    const tr=row.querySelector('.ci-track');
+    const at=x=>{const r=tr.getBoundingClientRect();const f=r.width>0?(x-r.left)/r.width:0.5;return Math.round(Math.max(0,Math.min(1,f))*1000);};
+    tr.addEventListener('pointerdown',e=>{e.preventDefault();try{tr.setPointerCapture(e.pointerId);}catch(err){}const c=_ciOpen.rows[k];_ciTouch(c);c[0]=at(e.clientX);_ciDraw();});
+    tr.addEventListener('pointermove',e=>{let cap=false;try{cap=tr.hasPointerCapture(e.pointerId);}catch(err){}if(!cap)return;_ciOpen.rows[k][0]=at(e.clientX);_ciDraw();});
+    tr.addEventListener('keydown',e=>{const c=_ciOpen.rows[k];let v=null;
+      if(e.key==='ArrowLeft'||e.key==='ArrowDown')v=c[0]==null?250:c[0]-50;else if(e.key==='ArrowRight'||e.key==='ArrowUp')v=c[0]==null?750:c[0]+50;
+      else if(e.key==='Home')v=0;else if(e.key==='End')v=1000;else return;
+      e.preventDefault();e.stopPropagation();_ciTouch(c);c[0]=Math.max(0,Math.min(1000,v));_ciDraw();});
+  });
+  const sl=document.getElementById('ci-sleep');
+  if(sl){sl.innerHTML='';CI_TXT.bands.forEach((lbl,i)=>{const b=document.createElement('button');b.type='button';b.className='ci-band';b.textContent=lbl;
+    b.addEventListener('click',()=>{const c=_ciOpen.sleep;_ciTouch(c);c[0]=c[0]===i?null:i;_ciDraw();});sl.appendChild(b);});}
+  const ty=document.getElementById('ci-ev-types');
+  if(ty){ty.innerHTML='';CI_EV_TYPES.forEach(t=>{const b=document.createElement('button');b.type='button';b.className='mood-tag';b.dataset.t=t;b.textContent=CI_TXT.ev[t];
+    b.addEventListener('click',()=>{_ciOpen.pick=_ciOpen.pick===t?null:t;_ciDraw();});ty.appendChild(b);});}
+  const dt=document.getElementById('ci-ev-date');if(dt){const today=_ciLocalDate(Date.now());dt.max=today;dt.value=today;}
+  const nt=document.getElementById('ci-ev-note');if(nt)nt.value='';
+  const pn=document.getElementById('ci-ev-panel');if(pn)pn.style.display='none';
+  _ciDraw();
+}
+function _ciDraw(){
+  if(!_ciOpen)return;
+  document.querySelectorAll('#ci-rows .ci-track').forEach(tr=>{const k=tr.dataset.ci,v=_ciOpen.rows[k][0];const th=tr.querySelector('.ci-thumb');
+    if(v==null){th.style.display='none';tr.setAttribute('aria-valuetext',CI_TXT.notset);tr.removeAttribute('aria-valuenow');}
+    else{th.style.display='block';th.style.left=(v/10)+'%';tr.setAttribute('aria-valuenow',String(v));tr.setAttribute('aria-valuetext',v<500?CI_TXT.rough:v>500?CI_TXT.good:CI_TXT.mid);}
+    const st=document.querySelector(`[data-ci-state="${k}"]`);if(st)st.textContent=v==null?CI_TXT.notset:'';});
+  document.querySelectorAll('#ci-sleep .ci-band').forEach((b,i)=>{const on=_ciOpen.sleep[0]===i;b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false');});
+  const ss=document.getElementById('ci-sleep-state');if(ss)ss.textContent=_ciOpen.sleep[0]==null?CI_TXT.notset:'';
+  document.querySelectorAll('#ci-ev-types .mood-tag').forEach(b=>b.classList.toggle('on',b.dataset.t===_ciOpen.pick));
+  const nt=document.getElementById('ci-ev-note');if(nt)nt.style.display=_ciOpen.pick==='other'?'block':'none';
+  const add=document.getElementById('ci-ev-add');if(add)add.disabled=!_ciOpen.pick;
+  const ls=document.getElementById('ci-ev-list');
+  if(ls)ls.innerHTML=_ciOpen.ev.map((e,i)=>`<div class="ci-ev-item"><span>${esc(CI_TXT.ev[e[0]])} · ${esc(e[1])}${e[3]?' · '+esc(e[3]):''}</span><button type="button" class="ci-ev-x" aria-label="${esc(CI_TXT.remove)}" onclick="ciDropEvent(${i})">×</button></div>`).join('');
+}
+function ciToggleEvents(){const pn=document.getElementById('ci-ev-panel');if(pn)pn.style.display=pn.style.display==='none'?'flex':'none';}
+// The event's own date: today by default, an earlier day allowed, never a later one.
+function _ciPendingEvent(o){
+  if(!o||!o.pick)return null;
+  const today=_ciLocalDate(Date.now());const dt=document.getElementById('ci-ev-date');
+  let d=dt&&/^\d{4}-\d{2}-\d{2}$/.test(dt.value)?dt.value:today;if(d>today)d=today;
+  const nt=document.getElementById('ci-ev-note');
+  const note=o.pick==='other'&&nt?String(nt.value||'').replace(/[|:\r\n]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60):'';
+  return [o.pick,d,Date.now(),note];
+}
+function ciAddEvent(){const e=_ciPendingEvent(_ciOpen);if(!e)return;_ciOpen.ev.push(e);_ciOpen.pick=null;const nt=document.getElementById('ci-ev-note');if(nt)nt.value='';_ciDraw();}
+function ciDropEvent(i){if(!_ciOpen)return;_ciOpen.ev.splice(i,1);_ciDraw();}
+function _ciClose(skip){
+  if(!_ciOpen)return;
+  const o=_ciOpen;_ciOpen=null;
+  const pend=_ciPendingEvent(o);if(pend)o.ev.push(pend); // a type picked but not added still counts
+  ciComplete(o.ts,{skip:skip?1:0,done:Date.now(),rows:o.rows,sleep:o.sleep,ev:o.ev});
+  const sc=document.getElementById('ci-screen');if(sc)sc.style.display='none';
+  if(o.next)o.next();
+}
+function ciDone(){_ciClose(false);}
+function ciSkip(){_ciClose(true);}
+function ciIsOpen(){return !!_ciOpen;}
+// Export: the record's columns, in the order of CI_CSV_COLS; empty where there is nothing.
+const CI_CSV_COLS=['session_start','tz_offset_min','ci_version','ci_shown','ci_skipped','ci_at','ci_ms_after_session','ci_duration_ms'].concat(CI_ROWS.map(k=>'ci_'+k),['ci_sleep_band','ci_raw','ci_events']);
+function ciCsvCells(r){
+  if(!r)return CI_CSV_COLS.map(()=> '');
+  const c=r.ci,iso=t=>t?new Date(t).toISOString():'';
+  const val=x=>x&&x[0]!=null?x[0]:'';
+  const raw=c?CI_ROWS.map(k=>[k].concat(_ciCell(c.rows&&c.rows[k])).join(':')).concat([['sleep'].concat(_ciCell(c.sleep)).join(':')]).join('|'):'';
+  return [iso(r.start),r.tz!=null?r.tz:'',r.v||'',r.shown?1:0,c?c.skip:'',c?iso(c.done):'',r.shown?r.shown-r.ts:'',c&&r.shown?c.done-r.shown:'']
+    .concat(CI_ROWS.map(k=>c&&!c.skip?val(c.rows&&c.rows[k]):''),[c&&!c.skip?val(c.sleep):'',raw,c?(c.ev||[]).map(e=>e.join(':')).join('|'):'']);
+}
+function _ciCell(x){x=x||[null,0,null];return [x[0]!=null?x[0]:'',x[1]||0,x[2]!=null?x[2]:''];}
+// Import: rebuild a record from a CSV row (get reads a column by name). Returns null when the row has no check-in columns.
+function ciFromCsv(ts,get0){
+  const get=c=>{const v=get0(c);return v==null?'':String(v);};
+  const st=get('session_start'),tz=get('tz_offset_min'),ver=get('ci_version');
+  if(st===''&&tz===''&&ver==='')return null;
+  const num=s=>s===''?null:parseInt(s,10);
+  const rec={v:num(ver)||CI_VERSION,ts,start:st?Date.parse(st)||null:null,tz:num(tz),shown:null,ci:null};
+  if(get('ci_shown')==='1'){const ma=num(get('ci_ms_after_session'));rec.shown=ma!=null?ts+ma:ts;}
+  if(get('ci_skipped')!==''){
+    const rows={};CI_ROWS.forEach(k=>rows[k]=[null,0,null]);let sleep=[null,0,null];
+    get('ci_raw').split('|').filter(Boolean).forEach(tok=>{const p=tok.split(':');const cell=[num(p[1]||''),num(p[2]||'')||0,num(p[3]||'')];
+      if(p[0]==='sleep')sleep=cell;else if(rows[p[0]])rows[p[0]]=cell;});
+    const ev=get('ci_events').split('|').filter(Boolean).map(tok=>{const p=tok.split(':');return [p[0],p[1]||'',num(p[2]||''),p.slice(3).join(':')];}).filter(e=>CI_EV_TYPES.includes(e[0]));
+    const at=get('ci_at'),du=num(get('ci_duration_ms'));
+    rec.ci={skip:get('ci_skipped')==='1'?1:0,done:at?Date.parse(at):(rec.shown!=null&&du!=null?rec.shown+du:null),rows,sleep,ev};
+  }
+  return rec;
+}
+const _CI_FROM_CSV=new WeakMap();
+// After an import has kept some sessions, keep their check-in records too (a session already here keeps its own).
+function ciAdopt(sessions){const a=ciLoad();const have=new Set(a.map(r=>r&&r.ts));let n=0;
+  (sessions||[]).forEach(s=>{const r=_CI_FROM_CSV.get(s);if(r&&!have.has(r.ts)){a.push(r);have.add(r.ts);n++;}});
+  if(n){a.sort((x,y)=>y.ts-x.ts);ciSave(a);}}
+// END CHECK-IN
 function v3kShowModal({title, description, inputType, confirmLabel, cancelLabel}) {
   return new Promise((resolve) => {
     const backdrop = document.getElementById('v3k-modal');
@@ -5010,7 +5199,7 @@ async function importFromClipboard() {
     const msg = _CSV_TXT.confirm_merge.replace('{n}', n).replace(/\{s\}/g, sfx).replace('{e}', e).replace('{se}', esfx);
     if (!(await v3kConfirm(_CLIP_TXT.title_paste, msg))) return;
     const merged = [...toAdd, ...existing].sort((a, b) => b.ts - a.ts).slice(0, 200);
-    try { (localStorage.setItem(LS_KEY,JSON.stringify(merged)),shareSessions()); }
+    try { (localStorage.setItem(LS_KEY,JSON.stringify(merged)),shareSessions()); ciAdopt(toAdd); }
     catch (storageErr) { _v3ktorShowDataMsg(_CSV_TXT.import_failed, true); return; }
     _v3ktorShowDataMsg(_CSV_TXT.imported.replace('{n}', n).replace('{s}', sfx));
     setTimeout(() => location.reload(), 900);
@@ -5018,7 +5207,7 @@ async function importFromClipboard() {
 }
 const _CSV_TXT = {"no_sessions": "Aucune session à exporter pour l’instant.", "passphrase_encrypt": "Phrase de passe pour chiffrer cet export (laissez vide pour du texte en clair) :", "passphrase_decrypt": "Phrase de passe pour déchiffrer ce fichier :", "exported_plain": "{n} session{s} exportée{s} · CSV en clair", "exported_enc": "{n} session{s} exportée{s} · chiffré", "export_failed": "Échec de l’export.", "could_not_read": "Lecture du fichier impossible.", "decrypt_failed": "Déchiffrement échoué · mauvaise phrase de passe ou fichier corrompu.", "invalid_csv": "Fichier invalide · ne ressemble pas à un CSV V3KTOR.", "no_rows": "Aucune ligne de session trouvée dans le fichier.", "all_present": "Les {n} session{s} de ce fichier sont déjà toutes dans votre journal.", "confirm_merge": "Importer {n} nouvelle{s} session{s} ?\n\nLes {e} session{se} déjà en place seront conservées (pas d’écrasement).", "imported": "{n} nouvelle{s} session{s} importée{s} · rechargement…", "import_failed": "Échec de l’import."};
 // resp column added at the end; older files without it still import (columns are read by name).
-const _CSV_HEADER = 'timestamp,mood,n,pos,neg,cfl,avg_rt,vad_v,vad_a,vad_d,max_rt,split_aff_v,split_aff_a,split_aff_d,split_rej_v,split_rej_a,split_rej_d,cat_served,pretap,pivot,pivot_response,pos_words,neg_words,cfl_words,fast_words,resp,fast_cold,state_v,state_a,state_d,state_e,timeouts,complete,keyboard,planned,ez_v,ez_a,ez_ter,ez_pc,sdt_d,sdt_c,pcs,outliers,hz,mode,note,misread,eng_pivots,eng_probes,eng_injected,ez_self_v,ez_self_a,ez_self_ter,ez_self_pc,sdt_self_d,sdt_self_c,self_ref_n,motor_l,motor_r,motor_miss,len_slope,freq_slope,events,cat_z,off_at_start,hold_med,hold_pos,hold_neg,motor_hold_l,motor_hold_r,rec,off_decl,off_dist,app_version,pool_hash';
+const _CSV_HEADER = 'timestamp,mood,n,pos,neg,cfl,avg_rt,vad_v,vad_a,vad_d,max_rt,split_aff_v,split_aff_a,split_aff_d,split_rej_v,split_rej_a,split_rej_d,cat_served,pretap,pivot,pivot_response,pos_words,neg_words,cfl_words,fast_words,resp,fast_cold,state_v,state_a,state_d,state_e,timeouts,complete,keyboard,planned,ez_v,ez_a,ez_ter,ez_pc,sdt_d,sdt_c,pcs,outliers,hz,mode,note,misread,eng_pivots,eng_probes,eng_injected,ez_self_v,ez_self_a,ez_self_ter,ez_self_pc,sdt_self_d,sdt_self_c,self_ref_n,motor_l,motor_r,motor_miss,len_slope,freq_slope,events,cat_z,off_at_start,hold_med,hold_pos,hold_neg,motor_hold_l,motor_hold_r,rec,off_decl,off_dist,app_version,pool_hash,' + CI_CSV_COLS.join(',');
 const _CSV_ENC_MAGIC = 'V3KTOR-ENCRYPTED-v1';
 function _csvEscape(v) {
   if (v === null || v === undefined) return '';
@@ -5046,6 +5235,7 @@ function _csvParseLine(line) {
 }
 function _sessionsToCSV(sessions) {
   const rows = [_CSV_HEADER];
+  const _ci = new Map(ciLoad().map(r => [r.ts, r]));
   sessions.forEach(s => {
     const vad = Array.isArray(s.vad) ? s.vad : [0, 0, 0];
     const sv = s.splitVAD || {};
@@ -5077,7 +5267,7 @@ function _sessionsToCSV(sessions) {
       s.ez?s.ez.v:'', s.ez?s.ez.a:'', s.ez?s.ez.ter:'', s.ez?s.ez.pc:'', s.sdt?s.sdt.d:'', s.sdt?s.sdt.c:'', s.pcs?s.pcs.pct:'', s.outliers||'', s.hz||'', s.mode||'', s.note||'', [...misreadSet(s.ts)].join('|'), s.engine?s.engine.pivots:'', s.engine?s.engine.probes:'', s.engine?s.engine.injected:'',
       s.ezSelf?s.ezSelf.v:'', s.ezSelf?s.ezSelf.a:'', s.ezSelf?s.ezSelf.ter:'', s.ezSelf?s.ezSelf.pc:'', s.sdtSelf?s.sdtSelf.d:'', s.sdtSelf?s.sdtSelf.c:'', s.selfRefN||'', s.motor&&s.motor.l!=null?s.motor.l:'', s.motor&&s.motor.r!=null?s.motor.r:'', s.motor?s.motor.miss:'', s.lenAdj?s.lenAdj.slope:'', s.lenAdj&&s.lenAdj.freqSlope!=null?s.lenAdj.freqSlope:'',
       (s.events||[]).join('|'), s.catZ?Object.entries(s.catZ).map(([k,v])=>`${k}:${v}`).join(';'):'', s.offAtStart===1?1:s.offAtStart===0?0:'',
-      s.hold?s.hold.med:'', s.hold&&s.hold.pos!=null?s.hold.pos:'', s.hold&&s.hold.neg!=null?s.hold.neg:'', s.motor&&s.motor.hl!=null?s.motor.hl:'', s.motor&&s.motor.hr!=null?s.motor.hr:'', s.rec||'', s.offDecl||'', s.offDist!=null?s.offDist:'', s.app||'', s.pool||''
+      s.hold?s.hold.med:'', s.hold&&s.hold.pos!=null?s.hold.pos:'', s.hold&&s.hold.neg!=null?s.hold.neg:'', s.motor&&s.motor.hl!=null?s.motor.hl:'', s.motor&&s.motor.hr!=null?s.motor.hr:'', s.rec||'', s.offDecl||'', s.offDist!=null?s.offDist:'', s.app||'', s.pool||'', ...ciCsvCells(_ci.get(s.ts))
     ].map(_csvEscape).join(',');
     rows.push(row);
   });
@@ -5225,6 +5415,8 @@ function _csvToSessions(csv) {
     if(sess.motor){const hl=get('motor_hold_l'),hr=get('motor_hold_r');if(hl!=='')sess.motor.hl=parseInt(hl,10);if(hr!=='')sess.motor.hr=parseInt(hr,10);}
     // Record version: the hold line and the word sheet read it to flag older sessions, so it has to survive the round trip.
     if(get('rec')!=='')sess.rec=parseInt(get('rec'),10)||0;
+    if(get('app_version')!=='')sess.app=get('app_version');if(get('pool_hash')!=='')sess.pool=get('pool_hash');
+    {const _r=ciFromCsv(ts,get);if(_r)_CI_FROM_CSV.set(sess,_r);}
     {const od=get('off_decl');if(od==='above'||od==='below'||od==='apart')sess.offDecl=od;const odi=get('off_dist');if(odi!=='')sess.offDist=parseInt(odi,10);}
     const _mrs=get('misread');if(_mrs){const o=loadWordNotes();_mrs.split('|').filter(Boolean).forEach(w=>{o[w]=o[w]||{};const m=o[w].misread||[];if(!m.includes(ts))m.push(ts);o[w].misread=m;});saveWordNotes(o);}
     if(sv!==''&&sa!==''&&sd!==''){sess.state={v:parseInt(sv,10)||0,a:parseInt(sa,10)||0,d:parseInt(sd,10)||0};if(se!=='')sess.state.e=parseInt(se,10)||0;}
@@ -5305,7 +5497,7 @@ async function handleImportCSVFile(event) {
       const msg = _CSV_TXT.confirm_merge.replace('{n}', n).replace(/\{s\}/g, s).replace('{e}', e).replace('{se}', se);
       if (!(await v3kConfirm('IMPORTER CSV', msg))) return;
       const merged = [...toAdd, ...existing].sort((a, b) => b.ts - a.ts).slice(0, 200);
-      try { (localStorage.setItem(LS_KEY,JSON.stringify(merged)),shareSessions()); }
+      try { (localStorage.setItem(LS_KEY,JSON.stringify(merged)),shareSessions()); ciAdopt(toAdd); }
       catch (storageErr) { _v3ktorShowDataMsg(_CSV_TXT.import_failed, true); return; }
       _v3ktorShowDataMsg(_CSV_TXT.imported.replace('{n}', n).replace('{s}', s));
       setTimeout(() => location.reload(), 900);
