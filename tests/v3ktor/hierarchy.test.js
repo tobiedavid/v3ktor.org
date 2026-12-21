@@ -4,7 +4,8 @@
 // before the test starts; a steady chooser (one fixed preference) goes through a whole test, picking by touch, with one press
 // outside the words; every pick is saved raw with its decision time, hold, places and gap, the top word random; the
 // chooser's own order comes back from the picks alone, and the dashboard's HIERARCHY tab shows exactly that order; a left
-// swipe during a test does nothing; Escape and the phone's Back button stop a test and keep its picks (the choice screen
+// swipe during a test does nothing; the two-bar pause button, Escape and the phone's Back button pause a test as in the
+// word session (CONTINUE shows the pair again, STOP ends it with its picks kept, taps on the paused screen aren't stray; the choice screen
 // stays behind), and a stopped test is not counted as done; a turned screen is logged and gets a new square; the four tabs'
 // text fits a 360-pixel-wide phone; the session store is never touched.
 //   node tests/v3ktor/hierarchy.test.js      (needs Playwright with Chromium)
@@ -115,8 +116,9 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
       ok(T + 'the record says how many sessions the words came from, and when the slider last moved', rec.ns === 3 && rec.slider.last >= rec.slider.ms, JSON.stringify([rec.ns, rec.slider]));
       await page.evaluate(() => hiClose());
 
-      // the no test: black; a left swipe does nothing; Escape stops it after 3 picks
+      // the no test: black; no pause button before START; a left swipe does nothing; Escape pauses it after 3 picks, STOP ends it
       await page.click('#hi-choice .hi-test-no');
+      same(T + 'no pause button before START', await page.evaluate(() => getComputedStyle(document.getElementById('hi-pause-btn')).display), 'none');
       same(T + 'no test: black screen', await page.evaluate(() => getComputedStyle(document.getElementById('hi-screen')).backgroundColor), 'rgb(0, 0, 0)');
       await touch(tr.x + tr.w * 0.8, tr.y + tr.h / 2, 60); await sleep(100); await page.click('#hi-go');
       for (let i = 0; i < 3; i++) {
@@ -133,11 +135,18 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
         }
       }
       await sleep(400); await page.keyboard.press('Escape'); await sleep(100);
+      same(T + 'Escape pauses the test: the paused screen, no pair, nothing ended', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-pause')).display, getComputedStyle(document.getElementById('hi-a')).visibility, _hiOpen.rec.done, _hiOpen.rec.ev.slice(-1)[0].k + ':' + _hiOpen.rec.ev.slice(-1)[0].d]), ['flex', 'hidden', null, 'p:k']);
+      await page.keyboard.press('Escape'); await sleep(100);
+      same(T + 'Escape on the paused screen does nothing', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-pause')).display, _hiOpen.rec.done]), ['flex', null]);
+      const strays0 = await page.evaluate(() => _hiOpen.rec.stray.length);
+      const stopB = await page.evaluate(() => { const r = document.querySelectorAll('#hi-pause .pause-btn-item')[1].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      await touch(stopB.x, stopB.y, 60); await sleep(150);
       const q = await page.evaluate(HK => JSON.parse(localStorage.getItem(HK))[0], HK);
-      same(T + 'Escape stops the test and keeps the picks made', [q.type, q.end, q.picks.length, Math.abs(q.slider.v - 800) <= 30], ['no', 'quit', 3, true]);
-      same(T + 'the end screen up, the choice still behind it', await page.evaluate(() => [document.getElementById('hi-end').style.display, document.getElementById('hi-choice').style.display]), ['flex', 'flex']);
-      await page.click('.hi-quit'); await sleep(100);
-      same(T + 'QUIT on the end screen closes it; the choice stays', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-screen')).display, document.getElementById('hi-choice').style.display, !!_hiOpen]), ['none', 'flex', false]);
+      same(T + 'STOP ends the test and keeps the picks made', [q.type, q.end, q.picks.length, Math.abs(q.slider.v - 800) <= 30], ['no', 'quit', 3, true]);
+      same(T + 'the tap on STOP is not a stray press', q.stray.length, strays0);
+      same(T + 'the end screen up, no pause button, the choice still behind it', await page.evaluate(() => [document.getElementById('hi-end').style.display, getComputedStyle(document.getElementById('hi-pause-btn')).display, document.getElementById('hi-choice').style.display]), ['flex', 'none', 'flex']);
+      await page.click('#hi-end .hi-btn'); await sleep(100);
+      same(T + 'BACK on the end screen closes it; the choice stays', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-screen')).display, document.getElementById('hi-choice').style.display, !!_hiOpen]), ['none', 'flex', false]);
 
       // the slowest test: the screen turned during it, then the phone's Back button
       await page.click('#hi-choice .hi-test-slow');
@@ -155,9 +164,22 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
       const turned = await page.evaluate(() => ({ ev: _hiOpen.rec.ev, sq: _hiOpen.rec.sq, z: document.getElementById('hi-zone').getBoundingClientRect().width }));
       ok(T + 'a turned screen is logged and the next pair gets a new square', turned.ev.some(e => e.k === 'r' && e.d === '760x400') && turned.sq.s === Math.round(Math.min(760 * 0.9, 400 * 0.62, 440)) && Math.round(turned.z) === turned.sq.s, JSON.stringify(turned));
       await page.setViewportSize({ width: 400, height: 760 }); await sleep(300);
+      // the two-bar pause button, by touch, then CONTINUE: the same pair again, and the pick after it is marked
+      const pair0 = await page.evaluate(() => [_hiOpen.cur.top, _hiOpen.cur.bot].sort().join());
+      const pbr = await page.evaluate(() => { const r = document.getElementById('hi-pause-btn').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      await touch(pbr.x, pbr.y, 60); await sleep(150);
+      same(T + 'the pause button pauses the test, and its tap is not a stray press', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-pause')).display, _hiOpen.rec.ev.slice(-1)[0].k + ':' + _hiOpen.rec.ev.slice(-1)[0].d, _hiOpen.rec.stray.length]), ['flex', 'p:b', 0]);
+      const contB = await page.evaluate(() => { const r = document.querySelectorAll('#hi-pause .pause-btn-item')[0].getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      await touch(contB.x, contB.y, 60); await sleep(100);
+      await page.waitForFunction(() => _hiOpen && _hiOpen.shown != null && _hiOpen.cur, null, { timeout: 5000 });
+      same(T + 'CONTINUE shows the same pair again; the tap on it is not a stray press', await page.evaluate(() => [[_hiOpen.cur.top, _hiOpen.cur.bot].sort().join(), _hiOpen.rec.ev.slice(-1)[0].k, _hiOpen.rec.stray.length]), [pair0, 'c', 0]);
+      await pickA(3);
+      same(T + 'the pick after CONTINUE is marked after_pause', await page.evaluate(() => [_hiOpen.rec.picks[2].ap, _hiOpen.rec.picks[1].ap]), [1, undefined]);
       await page.evaluate(() => history.back()); await sleep(300);
+      same(T + 'the phone\'s Back button pauses the test', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-pause')).display, _hiOpen.rec.done]), ['flex', null]);
+      await page.click('#hi-pause .pause-btn-item.ghost'); await sleep(150);
       const bk = await page.evaluate(HK => ({ rec: JSON.parse(localStorage.getItem(HK))[0], end: document.getElementById('hi-end').style.display, dash: document.getElementById('hi-choice').style.display }), HK);
-      same(T + 'the phone\'s Back button stops the test, keeps its picks, the choice stays', [bk.rec.type, bk.rec.end, bk.rec.picks.length, bk.end, bk.dash], ['slow', 'quit', 2, 'flex', 'flex']);
+      same(T + 'STOP after Back: picks kept, the choice stays', [bk.rec.type, bk.rec.end, bk.rec.picks.length, bk.end, bk.dash], ['slow', 'quit', 3, 'flex', 'flex']);
       await page.evaluate(() => history.back()); await sleep(300);
       same(T + 'Back again closes the end screen; the choice stays', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-screen')).display, document.getElementById('hi-choice').style.display]), ['none', 'flex']);
       const counts = await page.evaluate(() => ['yes', 'no', 'slow'].map(t => document.querySelector('#hi-choice .hi-test-' + t + ' .hi-test-sub').textContent));
