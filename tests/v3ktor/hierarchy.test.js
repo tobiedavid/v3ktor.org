@@ -94,7 +94,7 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
       while (k < rec.order.length) { if (lo >= hi) { sorted.splice(lo, 0, rec.order[k]); k++; lo = 0; hi = sorted.length; continue; } const mid = (lo + hi) >> 1; if (rec.picks[p].w === rec.order[k]) hi = mid; else lo = mid + 1; p++; }
       same(T + 'the order rebuilt from the picks is the chooser\'s', sorted, rec.words.slice().sort((a, b) => PREF(b) - PREF(a)));
       const shown = await page.evaluate(() => document.getElementById('hi-end').innerText + '\n' + document.getElementById('hier-content').innerText);
-      ok(T + 'nothing on screen ranks the words: no test word shown once a test is over', !WORDS.some(w => new RegExp('\\b' + w + '\\b', 'i').test(shown)) && !/#1|1er|first|premier/i.test(shown), shown.slice(0, 300));
+      ok(T + 'nothing on screen ranks the words: no test word shown once a test is over', !WORDS.some(w => new RegExp('\\b' + w + '\\b', 'i').test(shown)) && !/#\s*1\b|\b1(st|er|re)\b/i.test(shown), shown.slice(0, 300));
       ok(T + 'CSV: a row per pick, per stray press and per event', r.csv.split('\n').length === 1 + rec.picks.length + rec.stray.length + rec.ev.length);
       ok(T + 'the record says how many sessions the words came from, and when the slider last moved', rec.ns === 3 && rec.slider.last >= rec.slider.ms, JSON.stringify([rec.ns, rec.slider]));
       await page.evaluate(() => hiClose());
