@@ -62,7 +62,7 @@ Claude, Dec 20, 2026
 -->
 <html lang="fr">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 506df24 (v3ktor_fr.html); edit it there, then rebuild. VER='1.7.0+506df24' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR bcdd8ff (v3ktor_fr.html); edit it there, then rebuild. VER='1.7.1+bcdd8ff' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
      there, or, when this browser still holds sessions saved at v3ktor.app, to export.html, which saves them to a file first.
@@ -168,6 +168,21 @@ html,body,input,button,textarea{font-variant-numeric:lining-nums;-webkit-font-fe
 .hi-export{display:block;margin:18px auto 0}
 .hi-export:disabled{opacity:.4;cursor:default}
 #hi-screen{z-index:250;padding:0}
+#hi-choice{background:#050508;z-index:150;overflow-y:auto;justify-content:flex-start}
+#hi-choice-wrap{margin:auto 0}
+#hi-choice .sbtn{padding:13px 12px;letter-spacing:clamp(3px,1.4vw,8px)}
+#hi-choice .racine-menu-btn:disabled{opacity:.4;cursor:default}
+#hi-choice .hi-test{max-width:300px}
+.hi-order{width:100%;max-width:340px;margin:0 auto 14px;padding:14px 16px;border-radius:2px;box-sizing:border-box}
+.hi-order-yes{background:#f2f2ea;color:#0b0b0b;border:1px solid #f2f2ea}
+.hi-order-no{background:#000;color:#e8e8e0;border:1px solid rgba(255,255,255,.4)}
+.hi-order-slow{background:#c8c8c2;color:#111;border:1px solid #c8c8c2}
+.hi-order-name{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;text-align:center}
+.hi-order-meta{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;opacity:.75;text-align:center;margin:4px 0 10px;line-height:1.6}
+.hi-order ol{margin:0;padding:0;list-style:none;columns:2;column-gap:14px}
+.hi-order li{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:1px;line-height:1.55;break-inside:avoid;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:380px){.hi-order ol{columns:1}}
+.hi-rank{display:inline-block;min-width:26px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:0;opacity:.6}
 #hi-screen.hi-yes{background:#f2f2ea;color:#0b0b0b}
 #hi-screen.hi-no{background:#000;color:#e8e8e0}
 #hi-screen.hi-slow{background:#c8c8c2;color:#111}
@@ -642,7 +657,7 @@ body.in-briefing .hl{display:inline}
   <div class="menu-wrap">
     <div class="menu-title">V3KTOR</div>
     <div class="menu-sub">Cartographier le Soi</div>
-    <button class="sbtn" onclick="startFromMenu()">TEST</button>
+    <button class="sbtn" onclick="hiChoiceOpen()">TEST</button>
     <button class="mbtn racine-menu-btn" onclick="openDashboard()">TABLEAU DE BORD</button>
     <div class="menu-grid">
       <button class="mbtn" onclick="openSettings()">RÉGLAGES</button>
@@ -662,6 +677,7 @@ body.in-briefing .hl{display:inline}
     <div class="v3k-modal-buttons"><button class="v3k-modal-btn v3k-modal-btn-cancel" onclick="closeWordSheet(false)">ANNULER</button><button class="v3k-modal-btn v3k-modal-btn-ok" onclick="closeWordSheet(true)">ENREGISTRER</button></div>
   </div>
 </div>
+<div class="sc" id="hi-choice" style="display:none"><div class="menu-wrap" id="hi-choice-wrap"></div></div>
 <div class="sc" id="hi-screen" style="display:none">
   <div id="hi-zone-wrap">
     <button type="button" class="hi-quit" onclick="hiQuit()">QUITTER</button>
@@ -1744,7 +1760,7 @@ function scoreResponse(r,targetDir){
 function isConflict(dir,w){if(!dir)return false;return (dir==='pos'&&w[1]<0.35)||(dir==='neg'&&w[1]>0.65);}
 const SK='tc_settings_v3';
 // Build identity. Every export carries this line so a session can always be traced to the build and pool that made it.
-const APP_VERSION='1.7.0';const BUILD_DATE='2026-12-21';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
+const APP_VERSION='1.7.1';const BUILD_DATE='2026-12-21';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
 const DOI_METHOD='10.5281/zenodo.20277360',DOI_FORMAT='10.5281/zenodo.20277659',DOI_SOFTWARE='10.5281/zenodo.20277820';
 let _POOL_HASH=null;
 function poolHash(){if(_POOL_HASH)return _POOL_HASH;let h=2166136261;const str=POOL.map(w=>w[0]+':'+w[1]+':'+w[2]+':'+w[3]+':'+w[4]).join('|');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}_POOL_HASH=h.toString(16).padStart(8,'0');return _POOL_HASH;}
@@ -2731,6 +2747,7 @@ function isInTestFlow(){
 }
 function swipeBackHandler(){
   if(hiIsOpen())return true;
+  if(hiChoiceOpenNow()){hiChoiceBack();return true;}
   const panels=[
     ['settings-panel',closeSettings],
     ['help-panel',closeHelp],
@@ -5179,12 +5196,12 @@ function ciAdopt(sessions){const a=ciLoad();const have=new Set(a.map(r=>r&&r.ts)
   (sessions||[]).forEach(s=>{const r=_CI_FROM_CSV.get(s);if(r&&!have.has(r.ts)){a.push(r);have.add(r.ts);n++;}});
   if(n){a.sort((x,y)=>y.ts-x.ts);ciSave(a);}}
 // END CHECK-IN
-const HI_TXT={"title":"HIÉRARCHIE","nostore":"STOCKAGE LOCAL DÉSACTIVÉ","locked":"Trois tests face à face sur vos propres mots. Ils s’ouvrent après {n} sessions enregistrées.","progress":"{n} sur {m} sessions","intro":"Deux de vos propres mots à la fois : choisissez celui qui pèse le plus pour vous. Pas de bonne réponse, et aucun classement n’est affiché. Chaque choix est enregistré au moment où vous le faites.","tests":{"yes":"VOS OUI LES PLUS RAPIDES","no":"VOS NON LES PLUS RAPIDES","slow":"VOS PLUS LENTS"},"words":"{n} mots","few":"pas encore assez de mots","times":"fait {k}×","export":"EXPORTER LES CHOIX (CSV)","stays":"Reste sur cet appareil. Enregistré à part des sessions.","prompt":"LEQUEL PÈSE LE PLUS ?","notset":"non réglé","done":"Terminé · {n} choix enregistrés","quit":"Arrêté · {n} choix enregistrés","notsaved":"Stockage plein : ce test n'a pas été enregistré","exported":"{n} tests exportés","basedOn":"S’APPUIE SUR","cites":["Comparer les choses deux à deux plutôt que noter chacune seule.","La façon courante de tirer un ordre des victoires par paires ; les choix sont gardés ici pour une lecture de ce genre, faite plus tard.","L’effet de distance : plus deux choses sont proches, plus le choix est long. C’est pourquoi le temps de décision est gardé.","Pareil pour les choix de valeur, et l’endroit où va l’attention fait pencher le choix. C’est pourquoi les deux mots sont placés au hasard.","Le temps de réaction comme fenêtre sur les associations spontanées, à côté de ce que les gens disent.","Le best-worst scaling : les choix forcés montrent les priorités plus nettement que les échelles de notes."],"own":"L’ensemble est propre à V3KTOR, pas une méthode publiée : les mots de la même personne, d’abord un oui ou un non rapide, puis des paires réfléchies, l’écart entre les deux lu comme le frein."};
-// HIERARCHY (1.7.0). Three versus tests on the person's own words: the 20 they say yes to fastest, the 20 they say no to
+const HI_TXT={"title":"HIÉRARCHIE","nostore":"STOCKAGE LOCAL DÉSACTIVÉ","locked":"Trois tests face à face sur vos propres mots. Ils s’ouvrent après {n} sessions enregistrées.","progress":"{n} sur {m} sessions","intro":"Deux de vos propres mots à la fois : choisissez celui qui pèse le plus pour vous. Pas de bonne réponse. Chaque choix est enregistré au moment où vous le faites, et l’ordre s’affiche dans TABLEAU DE BORD › HIÉRARCHIE.","tests":{"yes":"VOS OUI LES PLUS RAPIDES","no":"VOS NON LES PLUS RAPIDES","slow":"VOS PLUS LENTS"},"words":"{n} mots","few":"pas encore assez de mots","times":"fait {k}×","export":"EXPORTER LES CHOIX (CSV)","stays":"Reste sur cet appareil. Enregistré à part des sessions.","prompt":"LEQUEL PÈSE LE PLUS ?","notset":"non réglé","done":"Terminé · {n} choix enregistrés · l’ordre est dans TABLEAU DE BORD › HIÉRARCHIE","quit":"Arrêté · {n} choix enregistrés","notsaved":"Stockage plein : ce test n'a pas été enregistré","exported":"{n} tests exportés","basedOn":"S’APPUIE SUR","cites":["Comparer les choses deux à deux plutôt que noter chacune seule.","La façon courante de tirer un ordre des victoires par paires ; les choix sont gardés ici pour une lecture de ce genre, faite plus tard.","L’effet de distance : plus deux choses sont proches, plus le choix est long. C’est pourquoi le temps de décision est gardé.","Pareil pour les choix de valeur, et l’endroit où va l’attention fait pencher le choix. C’est pourquoi les deux mots sont placés au hasard.","Le temps de réaction comme fenêtre sur les associations spontanées, à côté de ce que les gens disent.","Le best-worst scaling : les choix forcés montrent les priorités plus nettement que les échelles de notes."],"own":"L’ensemble est propre à V3KTOR, pas une méthode publiée : les mots de la même personne, d’abord un oui ou un non rapide, puis des paires réfléchies, l’écart entre les deux lu comme le frein.","choose":"// Choisir un test","word":"SESSION DE MOTS","back":"RETOUR","lockedShort":"S’ouvre après {n} sessions enregistrées · {k} sur {n}","orderIntro":"L’ordre dans lequel votre dernier test terminé est sorti, le mot qui a pesé le plus en premier.","none":"Pas encore fait. Lancez-le depuis TEST › HIÉRARCHIE.","meta":"{date} · journée {d}/10 · à partir de {n} sessions"};
+// HIERARCHY (1.7.0; run from TEST since 1.7.1, the dashboard tab shows the order). Three versus tests on the person's own words: the 20 they say yes to fastest, the 20 they say no to
 // fastest, the 20 they answer slowest. Two words at a time, pick one. Unlocks after HI_MIN_SESSIONS saved sessions.
 // Kept apart from the sessions, under its own key (HI_KEY), one record per test, written once at the start and completed once.
-// Raw only: the record holds the words as chosen, the slider, and every pick as it happened. The app shows no ranking and
-// computes none beyond the next pair to ask (binary insertion, at most 69 picks for 20 words, about 62 on average); any ordering is worked out later.
+// Raw only: the record holds the words as chosen, the slider, and every pick as it happened. The dashboard tab shows the order
+// each test's picks come to (hiOrder), computed when shown and never stored; nothing else is computed beyond the next pair to ask (binary insertion, at most 69 picks for 20 words, about 62 on average).
 // The engine, the session records, the baseline, the shared summary, the check-in and the session CSV never read it.
 //
 // Choosing the words (rule sel 1), from the saved standard-mode sessions that have word-by-word answers (resp):
@@ -5251,14 +5268,51 @@ function hiAvailable(){
 function renderHierarchy(){
   const el=document.getElementById('hier-content');if(!el)return;hiInit();
   if(!CFG.privacy){el.innerHTML=`<div class="calib-state" style="color:rgba(255,255,255,0.64)">${esc(HI_TXT.nostore)}</div>`;return;}
-  const av=hiAvailable(),done=hiLoad();
-  if(!av.open){el.innerHTML=`<div class="racine-locked-title">${esc(HI_TXT.title)}</div><div class="racine-locked-text">${esc(HI_TXT.locked.replace('{n}',HI_MIN_SESSIONS))}</div><div class="calib-sub">${esc(HI_TXT.progress.replace('{n}',av.n).replace('{m}',HI_MIN_SESSIONS))}</div>`;return;}
-  const btn=t=>{const n=av.words[t].length,k=done.filter(r=>r.type===t&&r.end==='done').length,ok=n>=HI_MIN_WORDS;
-    return `<button type="button" class="hi-test hi-test-${t}" ${ok?'':'disabled'} onclick="hiOpen('${t}')"><span class="hi-test-name">${esc(HI_TXT.tests[t])}</span><span class="hi-test-sub">${ok?esc(HI_TXT.words.replace('{n}',n)):esc(HI_TXT.few)}${k?' · '+esc(HI_TXT.times.replace('{k}',k)):''}</span></button>`;};
-  el.innerHTML=`<div class="calib-text" style="margin-top:0;margin-bottom:22px">${esc(HI_TXT.intro)}</div>${HI_TYPES.map(btn).join('')}`+
+  const av=hiAvailable(),done=hiLoad().filter(r=>r&&typeof r==='object'&&Array.isArray(r.picks));
+  const lock=`<div class="racine-locked-title">${esc(HI_TXT.title)}</div><div class="racine-locked-text">${esc(HI_TXT.locked.replace('{n}',HI_MIN_SESSIONS))}</div><div class="calib-sub" style="margin-bottom:22px">${esc(HI_TXT.progress.replace('{n}',av.n).replace('{m}',HI_MIN_SESSIONS))}</div>`;
+  if(!av.open&&!done.length){el.innerHTML=lock;return;}  // with tests saved, their orders and the export stay reachable while locked
+  // each test: the last one finished, its order rebuilt from its picks (a stopped test has no full order and is left out here)
+  const card=t=>{const r=done.filter(x=>x.type===t&&x.end==='done').sort((a,b)=>b.t-a.t)[0];
+    if(!r)return `<div class="hi-order hi-order-${t}"><div class="hi-order-name">${esc(HI_TXT.tests[t])}</div><div class="hi-order-meta">${esc(HI_TXT.none)}</div></div>`;
+    const o=hiOrder(r),d=r.slider&&r.slider.v!=null?(Math.round(r.slider.v/10)/10).toFixed(1):'–';
+    const meta=HI_TXT.meta.replace('{date}',fmtLocal(r.t).slice(0,16)).replace('{d}',d).replace('{n}',r.ns!=null?r.ns:'–');
+    return `<div class="hi-order hi-order-${t}"><div class="hi-order-name">${esc(HI_TXT.tests[t])}</div><div class="hi-order-meta">${esc(meta)}</div><ol>${o.map((w,i)=>`<li><span class="hi-rank">${i+1}</span>${esc(w.toUpperCase())}</li>`).join('')}</ol></div>`;};
+  el.innerHTML=(av.open?'':lock)+`<div class="calib-text" style="margin-top:0;margin-bottom:22px">${esc(HI_TXT.orderIntro)}</div>${HI_TYPES.map(card).join('')}`+
     `<button type="button" class="outro-btn outro-btn-secondary hi-export" onclick="hiExport()" ${done.length?'':'disabled'}>${esc(HI_TXT.export)}</button>`+
     `<div class="calib-sub" style="margin-top:12px">${esc(HI_TXT.stays)}</div>`+
     `<div class="hi-credits"><div class="hi-credits-title">${esc(HI_TXT.basedOn)}</div>${HI_CITES.map((c,i)=>`<div class="hi-cite"><span class="hi-cite-ref">${esc(c)}</span> ${esc(HI_TXT.cites[i])}</div>`).join('')}<div class="hi-cite">${esc(HI_TXT.own)}</div></div>`;
+}
+// the order a test's picks come to: binary insertion replayed over its order, the word that weighed most first
+function hiOrder(r){
+  const order=Array.isArray(r.order)?r.order.map(String):[],picks=Array.isArray(r.picks)?r.picks:[];if(!order.length)return[];
+  const sorted=[order[0]];let k=1,lo=0,hi=1,p=0;
+  while(k<order.length){
+    if(lo>=hi){sorted.splice(lo,0,order[k]);k++;lo=0;hi=sorted.length;continue;}
+    if(p>=picks.length||!picks[p])break;
+    const mid=(lo+hi)>>1;if(picks[p].w===order[k])hi=mid;else lo=mid+1;p++;
+  }
+  return sorted;
+}
+// TEST on the home menu opens this choice: the word session (as before), or the Hierarchy tests (after HI_MIN_SESSIONS sessions)
+let _hiLevel=null;
+function hiChoiceOpen(){hiInit();document.getElementById('menu').classList.add('hid');document.getElementById('hi-choice').style.display='flex';hiChoiceRender('top');}
+function hiChoiceOpenNow(){const c=document.getElementById('hi-choice');return !!c&&c.style.display==='flex';}
+function hiChoiceClose(){_hiLevel=null;document.getElementById('hi-choice').style.display='none';}
+function hiChoiceWord(){hiChoiceClose();startFromMenu();}
+function hiChoiceBack(){if(_hiLevel==='hier'){hiChoiceRender('top');return;}hiChoiceClose();document.getElementById('menu').classList.remove('hid');}
+function hiChoiceRender(level){
+  _hiLevel=level;const el=document.getElementById('hi-choice-wrap'),back=`<button class="mbtn" onclick="hiChoiceBack()">${esc(HI_TXT.back)}</button>`;
+  if(level==='top'){
+    const av=CFG.privacy?hiAvailable():{n:0,open:false},lock=CFG.privacy?HI_TXT.lockedShort.replace(/\{n\}/g,HI_MIN_SESSIONS).replace('{k}',av.n):HI_TXT.nostore;
+    el.innerHTML=`<div class="menu-title">TEST</div><div class="menu-sub">${esc(HI_TXT.choose)}</div><button class="sbtn" onclick="hiChoiceWord()">${esc(HI_TXT.word)}</button>`+
+      `<button class="mbtn racine-menu-btn" id="hi-choice-hier" onclick="hiChoiceRender('hier')" ${av.open?'':'disabled'}>${esc(HI_TXT.title)}</button>`+
+      (av.open?'':`<div class="calib-sub">${esc(lock)}</div>`)+`<div class="menu-grid">${back}</div>`;
+    return;
+  }
+  const av=hiAvailable(),done=hiLoad();
+  const btn=t=>{const n=av.words[t].length,k=done.filter(r=>r.type===t&&r.end==='done').length,ok=n>=HI_MIN_WORDS;
+    return `<button type="button" class="hi-test hi-test-${t}" ${ok?'':'disabled'} onclick="hiOpen('${t}')"><span class="hi-test-name">${esc(HI_TXT.tests[t])}</span><span class="hi-test-sub">${ok?esc(HI_TXT.words.replace('{n}',n)):esc(HI_TXT.few)}${k?' · '+esc(HI_TXT.times.replace('{k}',k)):''}</span></button>`;};
+  el.innerHTML=`<div class="panel-title" style="text-align:center">${esc(HI_TXT.title)}</div><div class="calib-text" style="margin-top:0;margin-bottom:22px">${esc(HI_TXT.intro)}</div>${HI_TYPES.map(btn).join('')}<div class="menu-grid">${back}</div>`;
 }
 // one test: _hiOpen holds it while it runs; the record is written at the start and rewritten as picks come (never after done)
 let _hiOpen=null;
@@ -5360,7 +5414,7 @@ function hiQuit(){if(!_hiOpen)return;if(!_hiOpen.rec.sq||_hiOpen.rec.done){hiClo
 // Back and Escape (navBack): before START or on the end screen they close the test screen; during a test they stop it
 function hiIsOpen(){return !!_hiOpen;}
 function hiBack(){hiQuit();}
-function hiClose(){_hiOpen=null;document.getElementById('hi-screen').style.display='none';renderHierarchy();}
+function hiClose(){_hiOpen=null;document.getElementById('hi-screen').style.display='none';if(hiChoiceOpenNow())hiChoiceRender('hier');}
 // CSV of every test: one row per pick, one per stray press, one for a test with neither (so its slider is kept)
 const HI_CSV_COLS=['test_start','tz_offset_min','type','app_version','hi_version','sel','n_sessions','n_words','words','order','vp','sq_x','sq_y','sq_size',
   'slider','slider_touches','slider_ms','slider_last_ms','start_ms','end','end_at','row','i','top','bottom','chosen','rt','hold','hold_end','at_ms','input',
