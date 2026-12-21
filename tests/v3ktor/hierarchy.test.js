@@ -69,7 +69,7 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
       const before = await page.evaluate(LS => localStorage.getItem(LS), LS);
 
       // the yes test, run to the end
-      await page.click('#hi-choice .hi-test-yes');
+      await page.click('#hi-choice .hi-test:has(.hi-sw-yes)');
       const scr = await page.evaluate(() => ({ shown: getComputedStyle(document.getElementById('hi-screen')).display, bg: getComputedStyle(document.getElementById('hi-screen')).backgroundColor, go: document.getElementById('hi-go').disabled }));
       same(T + 'yes test: white screen, START waits for the slider', [scr.shown, scr.bg, scr.go], ['flex', 'rgb(242, 242, 234)', true]);
       const tr = await page.evaluate(() => { const r = document.getElementById('hi-track').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
@@ -117,7 +117,7 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
       await page.evaluate(() => hiClose());
 
       // the no test: black; no pause button before START; a left swipe does nothing; Escape pauses it after 3 picks, STOP ends it
-      await page.click('#hi-choice .hi-test-no');
+      await page.click('#hi-choice .hi-test:has(.hi-sw-no)');
       same(T + 'no pause button before START', await page.evaluate(() => getComputedStyle(document.getElementById('hi-pause-btn')).display), 'none');
       same(T + 'no test: black screen', await page.evaluate(() => getComputedStyle(document.getElementById('hi-screen')).backgroundColor), 'rgb(0, 0, 0)');
       await touch(tr.x + tr.w * 0.8, tr.y + tr.h / 2, 60); await sleep(100); await page.click('#hi-go');
@@ -149,7 +149,7 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
       same(T + 'BACK on the end screen closes it; the choice stays', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-screen')).display, document.getElementById('hi-choice').style.display, !!_hiOpen]), ['none', 'flex', false]);
 
       // the slowest test: the screen turned during it, then the phone's Back button
-      await page.click('#hi-choice .hi-test-slow');
+      await page.click('#hi-choice .hi-test:has(.hi-sw-slow)');
       await touch(tr.x + tr.w * 0.5, tr.y + tr.h / 2, 60); await sleep(100); await page.click('#hi-go');
       const pickA = async k => {
         await page.waitForFunction(() => _hiOpen && _hiOpen.shown != null && !_hiOpen.busy && _hiOpen.cur && getComputedStyle(document.getElementById('hi-a')).visibility === 'visible', null, { timeout: 5000 });
@@ -182,14 +182,14 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
       same(T + 'STOP after Back: picks kept, the choice stays', [bk.rec.type, bk.rec.end, bk.rec.picks.length, bk.end, bk.dash], ['slow', 'quit', 3, 'flex', 'flex']);
       await page.evaluate(() => history.back()); await sleep(300);
       same(T + 'Back again closes the end screen; the choice stays', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-screen')).display, document.getElementById('hi-choice').style.display]), ['none', 'flex']);
-      const counts = await page.evaluate(() => ['yes', 'no', 'slow'].map(t => document.querySelector('#hi-choice .hi-test-' + t + ' .hi-test-sub').textContent));
+      const counts = await page.evaluate(() => ['yes', 'no', 'slow'].map(t => document.querySelector('#hi-choice .hi-test:has(.hi-sw-' + t + ') .hi-test-sub').textContent));
       ok(T + 'only the finished test counts as done', /1×/.test(counts[0]) && !/×/.test(counts[1]) && !/×/.test(counts[2]), JSON.stringify(counts));
 
       // the dashboard's HIERARCHY tab: the order the yes test came to, which is the chooser's own; the stopped tests have none
       await page.evaluate(() => { hiChoiceClose(); openDashboard(); switchDashboardTab('hier'); }); await sleep(150);
-      const tab = await page.evaluate(() => ({ yes: [...document.querySelectorAll('#hier-content .hi-order-yes li')].map(l => l.textContent.replace(/^\d+/, '')),
-        no: document.querySelectorAll('#hier-content .hi-order-no li').length, slow: document.querySelectorAll('#hier-content .hi-order-slow li').length,
-        meta: document.querySelector('#hier-content .hi-order-yes .hi-order-meta').textContent, cites: document.querySelectorAll('#hier-content .hi-cite').length,
+      const tab = await page.evaluate(() => ({ yes: [...document.querySelectorAll('#hier-content .hi-order:has(.hi-sw-yes) li')].map(l => l.textContent.replace(/^\d+/, '')),
+        no: document.querySelectorAll('#hier-content .hi-order:has(.hi-sw-no) li').length, slow: document.querySelectorAll('#hier-content .hi-order:has(.hi-sw-slow) li').length,
+        meta: document.querySelector('#hier-content .hi-order:has(.hi-sw-yes) .hi-order-meta').textContent, cites: document.querySelectorAll('#hier-content .hi-cite').length,
         exp: !document.querySelector('#hier-content .hi-export').disabled, tests: document.querySelectorAll('#hier-content .hi-test').length, text: document.getElementById('hier-content').innerText }));
       same(T + 'the tab shows the yes test\'s order, the chooser\'s own, 1 to ' + rec.words.length, tab.yes, rec.words.slice().sort((a, b) => PREF(b) - PREF(a)).map(w => w.toUpperCase()));
       same(T + 'stopped tests show no order; credits and EXPORT PICKS there; no test runs from the tab', [tab.no, tab.slow, tab.cites, tab.exp, tab.tests], [0, 0, 7, true, 0]);
