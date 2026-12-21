@@ -62,7 +62,7 @@ Claude, Dec 20, 2026
 -->
 <html lang="fr">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 647181f (v3ktor_fr.html); edit it there, then rebuild. VER='1.5.0+647181f' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR b2f4c1e (v3ktor_fr.html); edit it there, then rebuild. VER='1.5.0+b2f4c1e' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
      there, or, when this browser still holds sessions saved at v3ktor.app, to export.html, which saves them to a file first.
@@ -1806,8 +1806,8 @@ function saveSession(d){
   if(!CFG.privacy)return;
   let s,stripped=0,strippedRaw=0;
   try{s=loadSessions();s.unshift(d);if(s.length>SESSION_CAP)s=s.slice(0,SESSION_CAP);}catch(e){return;}
-  for(let attempt=0;attempt<=s.length;attempt++){
-    try{(localStorage.setItem(LS_KEY,JSON.stringify(s)),shareSessions());if(stripped)storeFull();else if(strippedRaw){try{showCopyToast('Stockage plein.\nDes sessions anciennes ont perdu\nleur journal touche par touche.\nExportez une sauvegarde.');}catch(err){}}return;}
+  for(let attempt=0;attempt<=2*s.length;attempt++){
+    try{(localStorage.setItem(LS_KEY,JSON.stringify(s)),shareSessions());if(stripped)storeFull();else if(strippedRaw){try{showCopyToast('Stockage plein.\nDes sessions ont perdu\nleur journal touche par touche.\nExportez une sauvegarde.');}catch(err){}}return;}
     catch(e){
       let dropped=false;
       for(let i=s.length-1;i>=0;i--){if(s[i]&&s[i].raw){delete s[i].raw;dropped=true;strippedRaw++;break;}}
@@ -2611,11 +2611,11 @@ function resumeTest(){setZoomLock(true);_queuedTap=null;_lastInput=null; // a ta
   document.getElementById('pause-overlay').style.display='none';
   _paused=false;
   // The interrupted word sat on screen for the whole pause: its RT would be meaningless. Drop it and move on.
-  if(_awaiting&&currentWord){_awaiting=false;_pausedDrops++;_rawDrop(currentWord[0],window._wt);currentWord=null;blocked=true;_renderPending=false;_fixationShown=false;renderWord();return;}
+  if(_awaiting&&currentWord){_awaiting=false;_pausedDrops++;if(!_motor.active)_rawDrop(currentWord[0],window._wt);currentWord=null;blocked=true;_renderPending=false;_fixationShown=false;renderWord();return;}
   // A word that came due during the pause was held back; show it now. (If none did, the next one is still on its timer.)
   if(_renderPending){_renderPending=false;renderWord();}
 }
-function pauseToResults(){_paused=false;_renderPending=false;_cutShort=true;document.getElementById('pause-overlay').style.display='none';show('pause-btn',false);showResults();}
+function pauseToResults(){if(_awaiting&&currentWord&&!_motor.active)_rawDrop(currentWord[0],window._wt);_paused=false;_renderPending=false;_cutShort=true;document.getElementById('pause-overlay').style.display='none';show('pause-btn',false);showResults();}
 /* MENU on the pause screen drops the session. With answers already given it asks first; RESULTS is the way to keep them. */
 function pauseMenuAsk(){if(!responses.length){pauseToMenu();return;}v3kConfirm('QUITTER SANS ENREGISTRER?',`MENU abandonne ce que vous avez répondu jusqu’ici.\n\nRÉSULTATS l’affiche, et enregistre la session si au moins ${MIN_SAVE_ANSWERS} réponses sont valides.`).then(ok=>{if(ok)pauseToMenu();});}
 function pauseToMenu(){setZoomLock(false);_queuedTap=null;_lastInput=null;_testActive=false;_paused=false;_renderPending=false;document.getElementById('pause-overlay').style.display='none';show('pause-btn',false);['field','pw','ct','ww','rtw','cal-overlay'].forEach(id=>show(id,false));const _ms=document.getElementById('mood-screen');if(_ms)_ms.style.display='none';_currentMood=null;_currentState=null;_moodOnDone=null;responses=[];blocked=false;_queuedTap=null;showMenu();}
