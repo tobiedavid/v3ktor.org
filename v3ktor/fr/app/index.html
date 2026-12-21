@@ -62,7 +62,7 @@ Claude, Dec 20, 2026
 -->
 <html lang="fr">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR b2f4c1e (v3ktor_fr.html); edit it there, then rebuild. VER='1.5.0+b2f4c1e' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 507abde (v3ktor_fr.html); edit it there, then rebuild. VER='1.6.0+507abde' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
      there, or, when this browser still holds sessions saved at v3ktor.app, to export.html, which saves them to a file first.
@@ -1688,7 +1688,7 @@ function scoreResponse(r,targetDir){
 function isConflict(dir,w){if(!dir)return false;return (dir==='pos'&&w[1]<0.35)||(dir==='neg'&&w[1]>0.65);}
 const SK='tc_settings_v3';
 // Build identity. Every export carries this line so a session can always be traced to the build and pool that made it.
-const APP_VERSION='1.5.0';const BUILD_DATE='2026-12-21';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
+const APP_VERSION='1.6.0';const BUILD_DATE='2026-12-21';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
 const DOI_METHOD='10.5281/zenodo.20277360',DOI_FORMAT='10.5281/zenodo.20277659',DOI_SOFTWARE='10.5281/zenodo.20277820';
 let _POOL_HASH=null;
 function poolHash(){if(_POOL_HASH)return _POOL_HASH;let h=2166136261;const str=POOL.map(w=>w[0]+':'+w[1]+':'+w[2]+':'+w[3]+':'+w[4]).join('|');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}_POOL_HASH=h.toString(16).padStart(8,'0');return _POOL_HASH;}
@@ -2510,7 +2510,7 @@ let currentWord=null,responses=[],blocked=false,rtTimer=null,timeoutPending=null
 // _pausedDrops: words that were on screen during a pause; dropped, never recorded.
 let _awaiting=false,_postBreak=false,_pausedDrops=0,_cutShort=false;
 // _rawT0/_rawWall: the session's clock origin on the performance clock and the wall clock; _rawDrops: words dropped at a pause.
-let _rawT0=0,_rawWall=0,_rawDrops=[];
+let _rawT0=0,_rawWall=0,_rawDrops=[],_rawEv=[],_rawVp='';
 // _testActive: a session is running (false on results / menu, so stray timers can't restart it).
 // _paused: the pause overlay is up; a word due to appear waits in _renderPending until CONTINUE.
 let _testActive=false,_paused=false,_renderPending=false;
@@ -2545,7 +2545,7 @@ function _launchCalibrationCore(){setZoomLock(true);_ciStart=Date.now();
   const bk=document.getElementById('bk');
   bk.style.display='none';bk.style.zIndex='';bk.style.opacity='';bk.style.transition='';
   document.getElementById('bk-overlay').style.display='';
-  responses=[];blocked=true;_queuedTap=null;currentWord=null;_awaiting=false;_postBreak=false;_pausedDrops=0;_rawT0=nowMs();_rawWall=Date.now();_rawDrops=[];_keyboardUsed=false;_lastInput=null;_cutShort=false;_fixationShown=false;initEngine(TOTAL);
+  responses=[];blocked=true;_queuedTap=null;currentWord=null;_awaiting=false;_postBreak=false;_pausedDrops=0;_rawT0=nowMs();_rawWall=Date.now();_rawDrops=[];_rawEv=[];_rawVp=innerWidth+'x'+innerHeight;_keyboardUsed=false;_lastInput=null;_cutShort=false;_fixationShown=false;initEngine(TOTAL);
   const _ctEl=document.getElementById('ct');if(_ctEl)_ctEl.innerText=`0 / ${TOTAL}`;
   const _pbEl=document.getElementById('pb');if(_pbEl)_pbEl.style.width='0%';
   const _wEl=document.getElementById('w');if(_wEl){_wEl.innerText='';_wEl.removeAttribute('data-word');}
@@ -2606,8 +2606,8 @@ function toggleFaq(i){
 function closeHelp(){document.getElementById('help-panel').style.display='none';_faqOpen=new Set();}
 function returnToMenu(){responses=[];document.getElementById('res').style.display='none';document.getElementById('dp-panel').style.display='none';clearShootingStars();showMenu();}
 function closeDonnees(){document.getElementById('dp-panel').style.display='none';}
-function openPause(){if(document.getElementById('pause-overlay').style.display==='flex')return;setZoomLock(false);_paused=true;blocked=true;_queuedTap=null;clearInterval(rtTimer);stopRTBar();if(timeoutPending){clearTimeout(timeoutPending);timeoutPending=null;}document.getElementById('rtb').style.transition='none';document.getElementById('pause-overlay').style.display='flex';}
-function resumeTest(){setZoomLock(true);_queuedTap=null;_lastInput=null; // a tap made on the pause screen must not answer the next word
+function openPause(){if(document.getElementById('pause-overlay').style.display==='flex')return;_rawMark('P');setZoomLock(false);_paused=true;blocked=true;_queuedTap=null;clearInterval(rtTimer);stopRTBar();if(timeoutPending){clearTimeout(timeoutPending);timeoutPending=null;}document.getElementById('rtb').style.transition='none';document.getElementById('pause-overlay').style.display='flex';}
+function resumeTest(){_rawEnd('P','r');setZoomLock(true);_queuedTap=null;_lastInput=null; // a tap made on the pause screen must not answer the next word
   document.getElementById('pause-overlay').style.display='none';
   _paused=false;
   // The interrupted word sat on screen for the whole pause: its RT would be meaningless. Drop it and move on.
@@ -2615,7 +2615,7 @@ function resumeTest(){setZoomLock(true);_queuedTap=null;_lastInput=null; // a ta
   // A word that came due during the pause was held back; show it now. (If none did, the next one is still on its timer.)
   if(_renderPending){_renderPending=false;renderWord();}
 }
-function pauseToResults(){if(_awaiting&&currentWord&&!_motor.active)_rawDrop(currentWord[0],window._wt);_paused=false;_renderPending=false;_cutShort=true;document.getElementById('pause-overlay').style.display='none';show('pause-btn',false);showResults();}
+function pauseToResults(){_rawEnd('P','e');if(_awaiting&&currentWord&&!_motor.active)_rawDrop(currentWord[0],window._wt);_paused=false;_renderPending=false;_cutShort=true;document.getElementById('pause-overlay').style.display='none';show('pause-btn',false);showResults();}
 /* MENU on the pause screen drops the session. With answers already given it asks first; RESULTS is the way to keep them. */
 function pauseMenuAsk(){if(!responses.length){pauseToMenu();return;}v3kConfirm('QUITTER SANS ENREGISTRER?',`MENU abandonne ce que vous avez répondu jusqu’ici.\n\nRÉSULTATS l’affiche, et enregistre la session si au moins ${MIN_SAVE_ANSWERS} réponses sont valides.`).then(ok=>{if(ok)pauseToMenu();});}
 function pauseToMenu(){setZoomLock(false);_queuedTap=null;_lastInput=null;_testActive=false;_paused=false;_renderPending=false;document.getElementById('pause-overlay').style.display='none';show('pause-btn',false);['field','pw','ct','ww','rtw','cal-overlay'].forEach(id=>show(id,false));const _ms=document.getElementById('mood-screen');if(_ms)_ms.style.display='none';_currentMood=null;_currentState=null;_moodOnDone=null;responses=[];blocked=false;_queuedTap=null;showMenu();}
@@ -2659,7 +2659,7 @@ function startRT(){
 // The countdown bar is a CSS transition, so clearing the timers does not stop it: without this it kept draining after a tap,
 // through the flash and the gap before the next word, as if the tap had not landed. Freeze it where it is on an answer or a pause.
 function stopRTBar(){try{const bar=document.getElementById('rtb');if(!bar)return;const w=getComputedStyle(bar).width;bar.style.transition='none';bar.style.width=w;}catch(e){}}
-function rec(dir,queued,t0){if(_motor.active){_motorRec(dir,t0);return;}if(blocked){if(dir&&currentWord&&_awaiting&&!_paused)_queuedTap=dir;_lastInput=null;return;}if(!currentWord||!_awaiting)return;blocked=true;_awaiting=false;clearInterval(rtTimer);stopRTBar();if(timeoutPending){clearTimeout(timeoutPending);timeoutPending=null;}if(dir)vibe();const maxRt=getMaxRT();const rt=Math.max(0,Math.round((t0!=null?t0:nowMs())-window._wt)),w=currentWord;const pb=_postBreak;_postBreak=false;const inp=dir?(_lastInput||{type:'tap',hold:null}):{type:null,hold:null};_lastInput=null;responses.push({word:w[0],valence:w[1],arousal:w[2],dominance:w[3],direction:dir,rt:dir?rt:maxRt,conflict:isConflict(dir,w),timeout:!dir,injected:engine.earnedWords.has(w[0]),queued:!!queued,postBreak:pb,idx:engine.shownCount,input:inp.type,hold:inp.hold,on:Math.round(window._wt-_rawT0)});onResponse(w[0],dir,(dir&&!queued&&engine.shownCount>WARMUP_WORDS&&!pb)?rt:maxRt);const el=document.getElementById('w');if(dir==='neg'){el.classList.add('fn');document.getElementById('lh').style.background='#111120';}else if(dir==='pos'){el.classList.add('fp');document.getElementById('rh').style.background='#e8e8e0';}else el.classList.add('ft');setTimeout(()=>{el.classList.remove('fn','fp','ft');applyContrast(CFG.ct);if(!_testActive)return;const cnt=engine.shownCount;if(cnt>0&&cnt%BATCH===0&&cnt<engine.total)doBreak(()=>renderWord());else renderWord();},dir?350:320);}
+function rec(dir,queued,t0){if(_motor.active){_motorRec(dir,t0);return;}if(blocked){const _q=!!(dir&&currentWord&&_awaiting&&!_paused);if(_q)_queuedTap=dir;if(dir)_rawStray(_q?'q':'b',t0,_lastInput);_lastInput=null;return;}if(!currentWord||!_awaiting){if(dir)_rawStray('i',t0,_lastInput);return;}blocked=true;_awaiting=false;clearInterval(rtTimer);stopRTBar();if(timeoutPending){clearTimeout(timeoutPending);timeoutPending=null;}if(dir)vibe();const maxRt=getMaxRT();const rt=Math.max(0,Math.round((t0!=null?t0:nowMs())-window._wt)),w=currentWord;const pb=_postBreak;_postBreak=false;const inp=dir?(_lastInput||{type:'tap',hold:null}):{type:null,hold:null};_lastInput=null;responses.push({word:w[0],valence:w[1],arousal:w[2],dominance:w[3],direction:dir,rt:dir?rt:maxRt,conflict:isConflict(dir,w),timeout:!dir,injected:engine.earnedWords.has(w[0]),queued:!!queued,postBreak:pb,idx:engine.shownCount,input:inp.type,hold:inp.hold,on:Math.round(window._wt-_rawT0),xy:_rawXY(inp)});onResponse(w[0],dir,(dir&&!queued&&engine.shownCount>WARMUP_WORDS&&!pb)?rt:maxRt);const el=document.getElementById('w');if(dir==='neg'){el.classList.add('fn');document.getElementById('lh').style.background='#111120';}else if(dir==='pos'){el.classList.add('fp');document.getElementById('rh').style.background='#e8e8e0';}else el.classList.add('ft');setTimeout(()=>{el.classList.remove('fn','fp','ft');applyContrast(CFG.ct);if(!_testActive)return;const cnt=engine.shownCount;if(cnt>0&&cnt%BATCH===0&&cnt<engine.total)doBreak(()=>renderWord());else renderWord();},dir?350:320);}
 let _queuedTap=null;
 let _tx=0,_ty=0,_tDown=0,_touchHandled=false,_lastTouchEnd=-1e9,_userIsTouching=false;
 let _lastInput=null; // {type:'tap'|'mouse'|'key', hold:ms} for the response being recorded
@@ -2722,9 +2722,9 @@ document.addEventListener('touchend',e=>{
     // Reaction time is taken at finger-down (_tDown); the lift only resolves the direction.
     _touchHandled=true;
     // Taps only. A swipe adds travel time that varies with the finger, so it no longer counts as an answer.
-    if(absDx>=40&&absDx>absDy*1.2)return;
+    if(absDx>=40&&absDx>absDy*1.2){_rawStray('w',_tDown,{type:'swipe',x:_tx,y:_ty});return;}
     // Hold = finger-down to lift, both ends on the event clock (the same clock the RT uses), so handler queueing delay is out.
-    _lastInput={type:'tap',hold:Math.round(_evTime(e)-_tDown)};
+    _lastInput={type:'tap',hold:Math.round(_evTime(e)-_tDown),x:_tx,y:_ty};
     rec(x1<window.innerWidth/2?'neg':'pos',false,_tDown);
     return;
   }
@@ -2734,7 +2734,7 @@ document.addEventListener('touchend',e=>{
   }
 },{passive:true});
 // Mouse: react on button-down, not click. Synthetic mouse events that follow a touch are ignored.
-function _mouseRec(dir){return e=>{if(e.button!==0)return;if(nowMs()-_lastTouchEnd<700)return;if(document.getElementById('briefing').style.display!=='none'&&document.getElementById('briefing').style.display!=='')return;_lastInput={type:'mouse',hold:null};rec(dir,false,_evTime(e));};}
+function _mouseRec(dir){return e=>{if(e.button!==0)return;if(nowMs()-_lastTouchEnd<700)return;if(document.getElementById('briefing').style.display!=='none'&&document.getElementById('briefing').style.display!=='')return;_lastInput={type:'mouse',hold:null,x:e.clientX,y:e.clientY};rec(dir,false,_evTime(e));};}
 document.getElementById('lh').addEventListener('mousedown',_mouseRec('neg'));
 document.getElementById('rh').addEventListener('mousedown',_mouseRec('pos'));
 // A call, a notification, a switch to another app: pause, and the interrupted word is dropped on return.
@@ -2755,6 +2755,7 @@ document.addEventListener('DOMContentLoaded',()=>{initSettings();renderStoreNote
 function doBreak(cb){
   if(!_testActive)return;
   if(BREAK_SECS<=0){cb();return;}
+  _rawMark('B');
   _queuedTap=null;
   ['field','pw','ct','ww','rtw'].forEach(id=>show(id,false));
   const bk=document.getElementById('bk');
@@ -2774,6 +2775,7 @@ function doBreak(cb){
     bk.style.display='none';
     show('field',true);show('pw',true);show('ct',true);show('ww',true);show('rtw',true);
     _queuedTap=null;
+    _rawEnd('B');
     _postBreak=true;
     _fixationNext=true;
     cb();
@@ -2895,13 +2897,13 @@ function _motorNext(){
   },350+Math.floor(Math.random()*300));
 }
 function _motorRec(dir,t0){
-  if(blocked||!_awaiting||!currentWord)return;
+  if(blocked||!_awaiting||!currentWord){if(dir)_rawStray('m',t0,_lastInput);return;}
   blocked=true;_awaiting=false;clearInterval(rtTimer);stopRTBar();if(timeoutPending){clearTimeout(timeoutPending);timeoutPending=null;}
   const side=_motor.plan[_motor.idx];
   const rt=Math.max(0,Math.round((t0!=null?t0:nowMs())-window._wt));
   // Each thumb's plain release time on the arrows, so the yes/no hold split (yes is always the right thumb) can be read net of hand.
-  const hold=(dir&&_lastInput&&_lastInput.type==='tap'&&_lastInput.hold>0)?_lastInput.hold:null;_lastInput=null;
-  _motor.trials.push({side,dir:dir||null,rt:dir?rt:null,ok:dir===side,hold});
+  const _xy=dir?_rawXY(_lastInput):null;const hold=(dir&&_lastInput&&_lastInput.type==='tap'&&_lastInput.hold>0)?_lastInput.hold:null;_lastInput=null;
+  _motor.trials.push({side,dir:dir||null,rt:dir?rt:null,ok:dir===side,hold,on:Math.round(window._wt-_rawT0),xy:_xy});
   if(dir)vibe();
   _motor.idx++;currentWord=null;
   const el=document.getElementById('w');el.style.opacity='0';
@@ -3081,10 +3083,33 @@ function rawLog(){
   const all=responses.map(r=>r).concat(_rawDrops).map((r,i)=>({r,i})).sort((a,b)=>(a.r.idx-b.r.idx)||(a.i-b.i)).map(x=>x.r);
   const IN={tap:'t',mouse:'m',key:'k'};
   const log=all.map(r=>{const d=r.direction==='pos'?'p':r.direction==='neg'?'n':'';
-    return [r.word,d,d?r.rt:'',r.hold!=null?r.hold:'',IN[r.input]||'',r.on!=null?r.on:'',r.injected?(engine.reason[r.word]||'q'):'',(r.postBreak?'b':'')+(r.queued?'q':'')+(r.drop?'x':'')].join(':');}).join('|');
-  return{v:1,t0:_rawWall,log};
+    return [r.word,d,d?r.rt:'',r.hold!=null?r.hold:'',IN[r.input]||'',r.on!=null?r.on:'',r.injected?(engine.reason[r.word]||'q'):'',(r.postBreak?'b':'')+(r.queued?'q':'')+(r.drop?'x':''),r.xy?r.xy[0]:'',r.xy?r.xy[1]:''].join(':');}).join('|');
+  return{v:2,t0:_rawWall,log,ev:rawEvents(),vp:_rawVp};
 }
 // END PRESS-BY-PRESS LOG
+// PRESS-BY-PRESS EVENTS (1.6.0). Raw only, like the log above: what happened around the answers, with the same clock.
+// Saved with the session as raw.ev and exported as raw_ev. Nothing in the app reads it back. Entries separated by |:
+//   P:open:close:how      the pause screen: opened, closed, how it closed (r resumed, e ended the session early)
+//   B:start:end           a built-in break between sets
+//   M:side:answer:rt:hold:on:x:y   a thumb-check arrow: side shown (p right / n left), the press (p, n or empty), as for a word
+//   S:at:kind:input:x:y   a press that answered nothing: kind b (between words or during a fade-in), q (between words, held over
+//                         to answer the next word), i (no word waiting), w (a swipe, not counted), m (between thumb-check arrows),
+//                         p (on the pause screen)
+// Times are ms from raw t0 on the page's clock. x and y are where the finger (or pointer) went down, in thousandths of the
+// screen's width and height at that moment (0 left/top, 1000 right/bottom); empty for keys. raw.vp is the screen size at launch.
+function _rawXY(i){if(!i||i.x==null||!(innerWidth>0)||!(innerHeight>0))return null;return[Math.round(1000*i.x/innerWidth),Math.round(1000*i.y/innerHeight)];}
+function _rawAt(t){return Math.round((t!=null?t:nowMs())-_rawT0);}
+function _rawStray(kind,t0,inp){if(!_testActive)return;if(_paused)kind='p';const xy=_rawXY(inp);_rawEv.push({k:'S',at:_rawAt(t0),kind,inp:inp?inp.type:null,xy});}
+function _rawMark(k){if(!_testActive)return;_rawEv.push({k,at:_rawAt(),end:null,how:null});}
+function _rawEnd(k,how){for(let i=_rawEv.length-1;i>=0;i--){const e=_rawEv[i];if(e.k===k){if(e.end==null){e.end=_rawAt();e.how=how||null;}return;}}}
+function rawEvents(){
+  const IN={tap:'t',mouse:'m',key:'k',swipe:'s'},xy=a=>a?a[0]+':'+a[1]:':',v=x=>x!=null?x:'';
+  const ev=_rawEv.map(e=>e.k==='S'?{at:e.at,s:['S',e.at,e.kind,IN[e.inp]||'',xy(e.xy)].join(':')}
+    :e.k==='P'?{at:e.at,s:['P',e.at,v(e.end),v(e.how)].join(':')}:{at:e.at,s:['B',e.at,v(e.end)].join(':')});
+  for(const t of (_motor&&_motor.trials)||[])if(t.on!=null)ev.push({at:t.on,s:['M',t.side==='pos'?'p':'n',t.dir==='pos'?'p':t.dir==='neg'?'n':'',t.dir?v(t.rt):'',v(t.hold),t.on,xy(t.xy)].join(':')});
+  return ev.map((e,i)=>({e,i})).sort((a,b)=>(a.e.at-b.e.at)||(a.i-b.i)).map(x=>x.e.s).join('|');
+}
+// END PRESS-BY-PRESS EVENTS
 function buildSessionData(R){
   return{
     ts:Date.now(),
@@ -5247,7 +5272,7 @@ async function importFromClipboard() {
 }
 const _CSV_TXT = {"no_sessions": "Aucune session à exporter pour l’instant.", "passphrase_encrypt": "Phrase de passe pour chiffrer cet export (laissez vide pour du texte en clair) :", "passphrase_decrypt": "Phrase de passe pour déchiffrer ce fichier :", "exported_plain": "{n} session{s} exportée{s} · CSV en clair", "exported_enc": "{n} session{s} exportée{s} · chiffré", "export_failed": "Échec de l’export.", "could_not_read": "Lecture du fichier impossible.", "decrypt_failed": "Déchiffrement échoué · mauvaise phrase de passe ou fichier corrompu.", "invalid_csv": "Fichier invalide · ne ressemble pas à un CSV V3KTOR.", "no_rows": "Aucune ligne de session trouvée dans le fichier.", "all_present": "Les {n} session{s} de ce fichier sont déjà toutes dans votre journal.", "confirm_merge": "Importer {n} nouvelle{s} session{s} ?\n\nLes {e} session{se} déjà en place seront conservées (pas d’écrasement).", "imported": "{n} nouvelle{s} session{s} importée{s} · rechargement…", "import_failed": "Échec de l’import."};
 // resp column added at the end; older files without it still import (columns are read by name).
-const _CSV_HEADER = 'timestamp,mood,n,pos,neg,cfl,avg_rt,vad_v,vad_a,vad_d,max_rt,split_aff_v,split_aff_a,split_aff_d,split_rej_v,split_rej_a,split_rej_d,cat_served,pretap,pivot,pivot_response,pos_words,neg_words,cfl_words,fast_words,resp,fast_cold,state_v,state_a,state_d,state_e,timeouts,complete,keyboard,planned,ez_v,ez_a,ez_ter,ez_pc,sdt_d,sdt_c,pcs,outliers,hz,mode,note,misread,eng_pivots,eng_probes,eng_injected,ez_self_v,ez_self_a,ez_self_ter,ez_self_pc,sdt_self_d,sdt_self_c,self_ref_n,motor_l,motor_r,motor_miss,len_slope,freq_slope,events,cat_z,off_at_start,hold_med,hold_pos,hold_neg,motor_hold_l,motor_hold_r,rec,off_decl,off_dist,app_version,pool_hash,warm,queued,paused,carry_pct,carry_same,carry_switch,drift_rt_first,drift_rt_last,drift_yes_first,drift_yes_last,raw_v,raw_t0,raw,' + CI_CSV_COLS.join(',');
+const _CSV_HEADER = 'timestamp,mood,n,pos,neg,cfl,avg_rt,vad_v,vad_a,vad_d,max_rt,split_aff_v,split_aff_a,split_aff_d,split_rej_v,split_rej_a,split_rej_d,cat_served,pretap,pivot,pivot_response,pos_words,neg_words,cfl_words,fast_words,resp,fast_cold,state_v,state_a,state_d,state_e,timeouts,complete,keyboard,planned,ez_v,ez_a,ez_ter,ez_pc,sdt_d,sdt_c,pcs,outliers,hz,mode,note,misread,eng_pivots,eng_probes,eng_injected,ez_self_v,ez_self_a,ez_self_ter,ez_self_pc,sdt_self_d,sdt_self_c,self_ref_n,motor_l,motor_r,motor_miss,len_slope,freq_slope,events,cat_z,off_at_start,hold_med,hold_pos,hold_neg,motor_hold_l,motor_hold_r,rec,off_decl,off_dist,app_version,pool_hash,warm,queued,paused,carry_pct,carry_same,carry_switch,drift_rt_first,drift_rt_last,drift_yes_first,drift_yes_last,raw_v,raw_t0,raw,raw_ev,raw_vp,' + CI_CSV_COLS.join(',');
 const _CSV_ENC_MAGIC = 'V3KTOR-ENCRYPTED-v1';
 function _csvEscape(v) {
   if (v === null || v === undefined) return '';
@@ -5311,7 +5336,7 @@ function _sessionsToCSV(sessions) {
       s.warm!=null?s.warm:'', s.queued!=null?s.queued:'', s.paused!=null?s.paused:'',
       s.carry?s.carry.pct:'', s.carry?s.carry.nSame:'', s.carry?s.carry.nSwitch:'',
       s.drift?s.drift.rtFirst:'', s.drift?s.drift.rtLast:'', s.drift?s.drift.yesFirst:'', s.drift?s.drift.yesLast:'',
-      s.raw?s.raw.v:'', s.raw&&s.raw.t0?new Date(s.raw.t0).toISOString():'', s.raw?s.raw.log:'', ...ciCsvCells(_ci.get(s.ts))
+      s.raw?s.raw.v:'', s.raw&&s.raw.t0?new Date(s.raw.t0).toISOString():'', s.raw?s.raw.log:'', s.raw&&s.raw.ev!=null?s.raw.ev:'', s.raw&&s.raw.vp?s.raw.vp:'', ...ciCsvCells(_ci.get(s.ts))
     ].map(_csvEscape).join(',');
     rows.push(row);
   });
@@ -5464,7 +5489,7 @@ function _csvToSessions(csv) {
     {const gi=k=>{const x=get(k);return x!==''?parseInt(x,10):null;};for(const k of ['warm','queued','paused']){const v=gi(k);if(v!=null&&!isNaN(v))sess[k]=v;}
      if(get('carry_pct')!=='')sess.carry={pct:gi('carry_pct'),nSame:gi('carry_same'),nSwitch:gi('carry_switch')};
      if(get('drift_rt_first')!=='')sess.drift={rtFirst:gi('drift_rt_first'),rtLast:gi('drift_rt_last'),yesFirst:gi('drift_yes_first'),yesLast:gi('drift_yes_last')};
-     if(get('raw')!=='')sess.raw={v:gi('raw_v')||1,t0:get('raw_t0')!==''?Date.parse(get('raw_t0')):null,log:get('raw')};}
+     if(get('raw')!==''){sess.raw={v:gi('raw_v')||1,t0:get('raw_t0')!==''?Date.parse(get('raw_t0')):null,log:get('raw')};if(sess.raw.v>=2){sess.raw.ev=get('raw_ev');sess.raw.vp=get('raw_vp');}}}
     {const _r=ciFromCsv(ts,get);if(_r)_CI_FROM_CSV.set(sess,_r);}
     {const od=get('off_decl');if(od==='above'||od==='below'||od==='apart')sess.offDecl=od;const odi=get('off_dist');if(odi!=='')sess.offDist=parseInt(odi,10);}
     const _mrs=get('misread');if(_mrs){const o=loadWordNotes();_mrs.split('|').filter(Boolean).forEach(w=>{o[w]=o[w]||{};const m=o[w].misread||[];if(!m.includes(ts))m.push(ts);o[w].misread=m;});saveWordNotes(o);}
