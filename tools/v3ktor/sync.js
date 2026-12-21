@@ -58,7 +58,7 @@ function build(L) {
   h = rule(h, 'faint gold text', /(^|[^-])color:(\s*)rgba\(212,160,23,(0?\.\d+)\)/g, (m, b, sp, a) => `${b}color:${sp}rgba(212,160,23,${Math.max(+a, 0.82)})`, [40, 150]);
   h = rule(h, '9px text', /font-size:(\s*)9(?:\.5)?px/g, 'font-size:$110px', [10, 60]);
   h = rule(h, 'the // before the tagline', lit(L.tagline[0]), L.tagline[1], 1);
-  h = rule(h, 'the // before the pause title', lit(L.paused[0]), L.paused[1], 1);
+  h = rule(h, 'the // before the pause title', lit(L.paused[0]), L.paused[1], 2);   // the word session's and, since 1.7.2, the Hierarchy test's
   h = rule(h, 'the plain line on the first screen', /<div class="inv-offer inv-line">/g, `<div class="inv-trust inv-line" style="margin-bottom:10px">${L.plain}</div>\n    <div class="inv-offer inv-line">`, 1);
   // what it is, where it comes from, and the version the offline cache is named after
   h = rule(h, 'the head', /<head>/g, `<head>\n<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR ${short} (${L.file}); edit it there, then rebuild. VER='${ver}+${short}' -->`, 1);
