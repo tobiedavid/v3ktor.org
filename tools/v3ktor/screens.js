@@ -84,6 +84,11 @@ async function run(browser, srv, lang, at, vw, vh, tag, full) {
     await page.evaluate(() => { closeSettings(); });
     await step('23-faq', async () => { await page.evaluate(() => openHelp()); });
     await page.evaluate(() => { closeHelp(); });
+    // the check-in, as after a saved session
+    await page.evaluate(() => { try { CFG.ci = true; } catch (e) {} });
+    await step('24-check-in', async () => { await page.evaluate(() => { document.getElementById('menu').classList.add('hid'); ciAfterSession(loadSessions()[0], () => {}); }); });
+    await step('25-check-in-events', async () => { await page.evaluate(() => ciToggleEvents()); });
+    await page.evaluate(() => { try { ciSkip(); } catch (e) {} showMenu(); });
     // a word session, from the notice to the results
     await page.evaluate(() => { CFG.motor = true; CFG.wc = 12; CFG.bs = 6; CFG.bd = 1; try { CFG.ci = true; } catch (e) {} });
     await step('30-notice', async () => { await page.evaluate(() => { hiChoiceOpen(); hiChoiceWord(); }); });
@@ -104,9 +109,6 @@ async function run(browser, srv, lang, at, vw, vh, tag, full) {
       await page.waitForFunction(w => !_awaiting || !currentWord || currentWord[0] !== w, st.word, { timeout: 5000 }).catch(() => {});
     }
     await sleep(800);
-    await step('37-check-in', async () => { await page.waitForFunction(() => getComputedStyle(document.getElementById('ci-screen')).display !== 'none', null, { timeout: 6000 }); });
-    await step('38-check-in-events', async () => { await page.evaluate(() => ciToggleEvents()); });
-    await page.evaluate(() => { try { ciSkip(); } catch (e) {} });
     await step('39-results', async () => { await sleep(6000); });
     await step('40-results-later', async () => { await sleep(6000); });
   }
