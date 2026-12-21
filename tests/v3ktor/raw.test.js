@@ -75,7 +75,7 @@ const TOTAL = 26, BATCH = 10, TIMEOUT_AT = 6, PAUSE_AT = 9;   // words: 1-10, br
         return { s, csv, back, header: csv.split('\n')[0].split(','), ver: APP_VERSION };
       });
       const s = r.s;
-      ok(T + 'the session is saved with its log', !!(s && s.raw && s.raw.v === 1 && typeof s.raw.log === 'string'), JSON.stringify(s && s.raw).slice(0, 200));
+      ok(T + 'the session is saved with its log', !!(s && s.raw && s.raw.v === 2 && typeof s.raw.log === 'string'), JSON.stringify(s && s.raw).slice(0, 200));
       const E = s.raw.log.split('|').map(e => e.split(':'));
       same(T + 'one entry per word served, in the order served, warm-ups, the unanswered word and the dropped word included', E.map(e => e[0]), did.map(d => d[0]));
       same(T + 'each answer as given', E.map(e => e[1]), did.map(d => d[1]));
@@ -97,7 +97,8 @@ const TOTAL = 26, BATCH = 10, TIMEOUT_AT = 6, PAUSE_AT = 9;   // words: 1-10, br
       ok(T + 'the log holds the three warm-ups that resp leaves out', E.slice(0, 3).every(e => e[1]) && !s.resp.some(x => x[0] === E[0][0]));
       // 1.6.0: where each press landed, and the events
       const Y = Math.round(1000 * 520 / 760);
-      same(T + 'each answer keeps where the finger went down, in thousandths of the screen', E.map(e => [e[8], e[9]]), did.map(d => d[1] ? [String(Math.round(1000 * d[4] / 400)), String(Y)] : ['', '']));
+      same(T + 'each answer keeps where the finger went down and lifted, in thousandths of the screen', E.map(e => e.slice(8, 12)), did.map(d => d[1] ? [String(Math.round(1000 * d[4] / 400)), String(Y), String(Math.round(1000 * d[4] / 400)), String(Y)] : ['', '', '', '']));
+      ok(T + 'twelve fields per entry', E.every(e => e.length === 12));
       same(T + 'the log is version 2 and keeps the screen size', [s.raw.v, s.raw.vp], [2, '400x760']);
       const EV = s.raw.ev.split('|').map(e => e.split(':'));
       const M = EV.filter(e => e[0] === 'M'), B = EV.filter(e => e[0] === 'B'), P = EV.filter(e => e[0] === 'P'), S = EV.filter(e => e[0] === 'S');
@@ -108,7 +109,8 @@ const TOTAL = 26, BATCH = 10, TIMEOUT_AT = 6, PAUSE_AT = 9;   // words: 1-10, br
       ok(T + 'both breaks, each with a start before its end and before the first word after it', B.length === 2 && B.every((e, i) => +e[1] < +e[2] && +e[2] <= +E[bIdx[i]][5]), JSON.stringify(B));
       ok(T + 'the pause: opened, then resumed', P.length === 1 && +P[0][1] < +P[0][2] && P[0][3] === 'r', JSON.stringify(P));
       same(T + 'the presses that answered nothing, by kind', S.map(e => e[2]).filter(k => k !== 'b').concat(S.some(e => e[2] === 'b') ? ['b'] : []).sort(), strays.slice().sort());
-      ok(T + 'the swipe kept where it started', S.some(e => e[2] === 'w' && e[3] === 's' && e[4] === '250' && e[5] === String(Math.round(1000 * 400 / 760))), JSON.stringify(S));
+      ok(T + 'the swipe kept where it started and ended', S.some(e => e[2] === 'w' && e[3] === 's' && e[4] === '250' && e[5] === String(Math.round(1000 * 400 / 760)) && e[6] === '550' && e[7] === String(Math.round(1000 * 405 / 760))), JSON.stringify(S));
+      ok(T + 'no screen size change logged when the screen did not change', !EV.some(e => e[0] === 'V'));
       ok(T + 'events in time order', EV.every((e, i) => i === 0 || +(EV[i][0] === 'M' ? EV[i][5] : EV[i][1]) >= +(EV[i - 1][0] === 'M' ? EV[i - 1][5] : EV[i - 1][1])));
       same(T + 'saved counts: five warm-ups answered (three at the start, one after each break), one word dropped at the pause', [s.warm, s.paused, s.rec, s.app], [5, 1, 7, r.ver]);
       ok(T + 'version 1.6.0 or later', /^1\.([6-9])\.|^[2-9]\./.test(r.ver), r.ver);
