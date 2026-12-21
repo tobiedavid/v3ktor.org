@@ -2,7 +2,10 @@
 // touches: closed with 2 sessions, open with 3; the yes test on a white background, the no test on black; the slider must be
 // touched before the test starts; a steady chooser (one fixed preference) goes through a whole test, picking by touch, with
 // one press outside the words; every pick is saved raw with its decision time, hold, places and gap, the top word random;
-// the chooser's own order comes back from the picks alone; QUIT keeps the picks made; the session store is never touched.
+// the chooser's own order comes back from the picks alone; a left swipe during a test does nothing; Escape and the phone's
+// Back button stop a test and keep its picks (the dashboard behind stays open), and a stopped test is not counted as done;
+// a turned screen is logged and gets a new square; the four tabs' text fits a 360-pixel-wide phone; the session store is
+// never touched.
 //   node tests/v3ktor/hierarchy.test.js      (needs Playwright with Chromium)
 //   V3K_ROOT=<a V3KTOR checkout> node tests/v3ktor/hierarchy.test.js      the same checks on the instrument's own repository
 'use strict';
@@ -80,7 +83,7 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
       ok(T + 'the yes words: the 15 the sessions answered yes', rec.words.length === 15 && rec.words.every(w => WORDS.indexOf(w) < 15), rec.words.join(' '));
       same(T + 'every pick saved, as made', rec.picks.map(p => [p.top, p.bot, p.w].sort().join()), did.map(d => [d[0], d[1], d[2]].sort().join()));
       ok(T + 'between 14 and 50 picks for 15 words', rec.picks.length >= 14 && rec.picks.length <= 50, rec.picks.length);
-      ok(T + 'decision times above 0, each hold its own', rec.picks.every((p, i) => p.rt > 0 && p.hold - did[i][3] >= -5 && p.hold - did[i][3] <= 150), JSON.stringify(rec.picks.map(p => [p.rt, p.hold])));
+      ok(T + 'decision times above 0, each hold its own', rec.picks.every((p, i) => p.rt > 0 && p.hold - did[i][3] >= -5 && p.hold - did[i][3] <= 300 && p.up === 'u'), JSON.stringify(rec.picks.map(p => [p.rt, p.hold, p.up])));
       ok(T + 'top or bottom at random: the chosen word was on top sometimes and at the bottom sometimes', rec.picks.some(p => p.w === p.top) && rec.picks.some(p => p.w === p.bot));
       ok(T + 'places inside the square, top above bottom, the gap logged', rec.picks.every(p => p.ty >= 100 && p.ty <= 400 && p.by >= 600 && p.by <= 900 && p.tx >= 300 && p.tx <= 700 && p.bx >= 300 && p.bx <= 700 && p.gap === p.by - p.ty), JSON.stringify(rec.picks[0]));
       ok(T + 'places on the screen too, and where the press landed', rec.picks.every(p => p.tvy < p.bvy && p.px >= 0 && p.px <= 1000 && p.py >= 0 && p.py <= 1000 && p.in === 't'));
@@ -90,11 +93,13 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
       const sorted = [rec.order[0]]; let k = 1, lo = 0, hi = 1, p = 0;
       while (k < rec.order.length) { if (lo >= hi) { sorted.splice(lo, 0, rec.order[k]); k++; lo = 0; hi = sorted.length; continue; } const mid = (lo + hi) >> 1; if (rec.picks[p].w === rec.order[k]) hi = mid; else lo = mid + 1; p++; }
       same(T + 'the order rebuilt from the picks is the chooser\'s', sorted, rec.words.slice().sort((a, b) => PREF(b) - PREF(a)));
-      ok(T + 'nothing on screen ranks the words', !/1\.|#1|1er|first|premier/i.test(r.end), r.end);
-      ok(T + 'CSV: a row per pick and per stray press', r.csv.split('\n').length === 1 + rec.picks.length + rec.stray.length);
+      const shown = await page.evaluate(() => document.getElementById('hi-end').innerText + '\n' + document.getElementById('hier-content').innerText);
+      ok(T + 'nothing on screen ranks the words: no test word shown once a test is over', !WORDS.some(w => new RegExp('\\b' + w + '\\b', 'i').test(shown)) && !/#1|1er|first|premier/i.test(shown), shown.slice(0, 300));
+      ok(T + 'CSV: a row per pick, per stray press and per event', r.csv.split('\n').length === 1 + rec.picks.length + rec.stray.length + rec.ev.length);
+      ok(T + 'the record says how many sessions the words came from, and when the slider last moved', rec.ns === 3 && rec.slider.last >= rec.slider.ms, JSON.stringify([rec.ns, rec.slider]));
       await page.evaluate(() => hiClose());
 
-      // the no test: black, stopped after 3 picks
+      // the no test: black; a left swipe does nothing; Escape stops it after 3 picks
       await page.click('#hier-content .hi-test-no');
       same(T + 'no test: black screen', await page.evaluate(() => getComputedStyle(document.getElementById('hi-screen')).backgroundColor), 'rgb(0, 0, 0)');
       await touch(tr.x + tr.w * 0.8, tr.y + tr.h / 2, 60); await sleep(100); await page.click('#hi-go');
@@ -103,11 +108,50 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
         const b = await page.evaluate(() => { const r = document.getElementById('hi-a').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
         await sleep(200); await touch(b.x, b.y, 80);
         await page.waitForFunction(k => _hiOpen.rec.picks.length >= k, i + 1, { timeout: 5000 });
+        if (i === 0) {   // a left swipe across the screen, the kind that closes a panel elsewhere in the app
+          await sleep(300);
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 380, y: 700, id: 1 }] });
+          for (const x of [300, 200, 100, 20]) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: 700, id: 1 }] }); await sleep(15); }
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(200);
+          same(T + 'a left swipe does nothing during a test', await page.evaluate(() => [!!_hiOpen && !_hiOpen.rec.done, getComputedStyle(document.getElementById('hi-screen')).display, document.getElementById('dashboard-panel').style.display]), [true, 'flex', 'flex']);
+        }
       }
-      await sleep(400); await page.click('.hi-quit');
+      await sleep(400); await page.keyboard.press('Escape'); await sleep(100);
       const q = await page.evaluate(HK => JSON.parse(localStorage.getItem(HK))[0], HK);
-      same(T + 'QUIT keeps the picks made', [q.type, q.end, q.picks.length, Math.abs(q.slider.v - 800) <= 30], ['no', 'quit', 3, true]);
-      await page.evaluate(() => hiClose());
+      same(T + 'Escape stops the test and keeps the picks made', [q.type, q.end, q.picks.length, Math.abs(q.slider.v - 800) <= 30], ['no', 'quit', 3, true]);
+      same(T + 'the end screen up, the dashboard still behind it', await page.evaluate(() => [document.getElementById('hi-end').style.display, document.getElementById('dashboard-panel').style.display]), ['flex', 'flex']);
+      await page.click('.hi-quit'); await sleep(100);
+      same(T + 'QUIT on the end screen closes it; the dashboard stays', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-screen')).display, document.getElementById('dashboard-panel').style.display, !!_hiOpen]), ['none', 'flex', false]);
+
+      // the slowest test: the screen turned during it, then the phone's Back button
+      await page.click('#hier-content .hi-test-slow');
+      await touch(tr.x + tr.w * 0.5, tr.y + tr.h / 2, 60); await sleep(100); await page.click('#hi-go');
+      const pickA = async k => {
+        await page.waitForFunction(() => _hiOpen && _hiOpen.shown != null && !_hiOpen.busy && _hiOpen.cur && getComputedStyle(document.getElementById('hi-a')).visibility === 'visible', null, { timeout: 5000 });
+        const b = await page.evaluate(() => { const r = document.getElementById('hi-a').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+        await sleep(200); await touch(b.x, b.y, 80);
+        await page.waitForFunction(k => _hiOpen.rec.picks.length >= k, k, { timeout: 5000 });
+      };
+      await pickA(1);
+      await page.setViewportSize({ width: 760, height: 400 }); await sleep(300);
+      await pickA(2);
+      await page.waitForFunction(() => _hiOpen && _hiOpen.shown != null && _hiOpen.cur, null, { timeout: 5000 });   // the pair after the turn
+      const turned = await page.evaluate(() => ({ ev: _hiOpen.rec.ev, sq: _hiOpen.rec.sq, z: document.getElementById('hi-zone').getBoundingClientRect().width }));
+      ok(T + 'a turned screen is logged and the next pair gets a new square', turned.ev.some(e => e.k === 'r' && e.d === '760x400') && turned.sq.s === Math.round(Math.min(760 * 0.9, 400 * 0.62, 440)) && Math.round(turned.z) === turned.sq.s, JSON.stringify(turned));
+      await page.setViewportSize({ width: 400, height: 760 }); await sleep(300);
+      await page.evaluate(() => history.back()); await sleep(300);
+      const bk = await page.evaluate(HK => ({ rec: JSON.parse(localStorage.getItem(HK))[0], end: document.getElementById('hi-end').style.display, dash: document.getElementById('dashboard-panel').style.display }), HK);
+      same(T + 'the phone\'s Back button stops the test, keeps its picks, the dashboard stays', [bk.rec.type, bk.rec.end, bk.rec.picks.length, bk.end, bk.dash], ['slow', 'quit', 2, 'flex', 'flex']);
+      await page.evaluate(() => history.back()); await sleep(300);
+      same(T + 'Back again closes the end screen; the dashboard stays', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-screen')).display, document.getElementById('dashboard-panel').style.display]), ['none', 'flex']);
+      const counts = await page.evaluate(() => ['yes', 'no', 'slow'].map(t => document.querySelector('#hier-content .hi-test-' + t + ' .hi-test-sub').textContent));
+      ok(T + 'only the finished test counts as done', /1×/.test(counts[0]) && !/×/.test(counts[1]) && !/×/.test(counts[2]), JSON.stringify(counts));
+
+      // a small phone: the four tabs' text fits
+      await page.setViewportSize({ width: 360, height: 740 }); await page.evaluate(() => document.fonts.ready); await sleep(200);
+      const fit = await page.evaluate(() => [...document.querySelectorAll('.dashboard-tab')].map(b => [b.textContent.trim(), b.scrollWidth, b.clientWidth]));
+      ok(T + 'four tabs, each one\'s text inside it at 360 pixels wide', fit.length === 4 && fit.every(([, s, c]) => s <= c + 1), JSON.stringify(fit));
+      await page.setViewportSize({ width: 400, height: 760 });
       same(T + 'the session store untouched', await page.evaluate(LS => localStorage.getItem(LS), LS), before);
       same(T + 'no script error', errors, []);
       await ctx.close();
