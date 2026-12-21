@@ -42,6 +42,7 @@ const TESTS = [
   ['v3ktor/body.test.js', true, 'The V3KTOR instrument beside the body: The Patch’s days next to each session, off until asked, read and never written'],
   ['v3ktor/yes.test.js', true, 'The V3KTOR instrument shows the share of yes where it showed the composite: rows, by mood, after a session; the composite still stored and exported'],
   ['v3ktor/raw.test.js', true, 'The V3KTOR instrument\'s press-by-press log: a real session with real taps, every word served in order with its hold and its clock, the breaks, the unanswered and the dropped word; exported and read back exactly'],
+  ['v3ktor/hierarchy.test.js', true, 'The V3KTOR instrument\'s Hierarchy tab: closed until 3 sessions, a whole versus test by touch, every pick saved raw with its time, hold, places and gap, the chooser\'s order back from the picks, QUIT keeps picks, sessions untouched'],
   ['v3ktor/share.test.js', true, 'The V3KTOR instrument shares a summary of its sessions on the phone only when asked: recounted, no words or answers, clusters only behind their own switch, backups keep the phone\'s choice'],
   ['library/screens.test.js', true, 'The Library: every picture, both languages, 320 pixels, labels inside, keyboard, swipe, addresses'],
 ];

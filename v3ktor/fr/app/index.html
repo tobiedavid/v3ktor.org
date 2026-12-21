@@ -62,7 +62,7 @@ Claude, Dec 20, 2026
 -->
 <html lang="fr">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 15c3746 (v3ktor_fr.html); edit it there, then rebuild. VER='1.6.0+15c3746' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 506df24 (v3ktor_fr.html); edit it there, then rebuild. VER='1.7.0+506df24' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
      there, or, when this browser still holds sessions saved at v3ktor.app, to export.html, which saves them to a file first.
@@ -156,6 +156,43 @@ html,body,input,button,textarea{font-variant-numeric:lining-nums;-webkit-font-fe
 .mood-btn{background:rgba(212,160,23,.06);border:1px solid rgba(212,160,23,.4);color:rgba(212,160,23,0.88);padding:14px 6px;font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:2px;cursor:pointer;border-radius:2px;-webkit-appearance:none;touch-action:manipulation;transition:background .15s,border-color .15s,color .15s;text-align:center}
 .mood-btn:active{background:rgba(212,160,23,.2);border-color:rgba(212,160,23,.75);color:#d4a017}
 .mood-skip{margin-top:8px;background:transparent;border:none;color:rgba(255,255,255,0.64);padding:12px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:2px;cursor:pointer;touch-action:manipulation}
+/* hierarchy (1.7.0) */
+.dashboard-tabs .dashboard-tab{min-width:0;padding:14px 2px;font-size:clamp(11px,3.3vw,16px);letter-spacing:clamp(1px,.35vw,3px)}
+.hi-test{display:flex;flex-direction:column;align-items:center;gap:4px;width:100%;max-width:340px;margin:0 auto 12px;padding:14px 10px;border-radius:2px;cursor:pointer;touch-action:manipulation;-webkit-appearance:none;font-family:'Bebas Neue',sans-serif}
+.hi-test:disabled{opacity:.4;cursor:default}
+.hi-test-name{font-size:18px;letter-spacing:2px}
+.hi-test-sub{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;opacity:.75}
+.hi-test-yes{background:#f2f2ea;color:#0b0b0b;border:1px solid #f2f2ea}
+.hi-test-no{background:#000;color:#e8e8e0;border:1px solid rgba(255,255,255,.4)}
+.hi-test-slow{background:#c8c8c2;color:#111;border:1px solid #c8c8c2}
+.hi-export{display:block;margin:18px auto 0}
+.hi-export:disabled{opacity:.4;cursor:default}
+#hi-screen{z-index:250;padding:0}
+#hi-screen.hi-yes{background:#f2f2ea;color:#0b0b0b}
+#hi-screen.hi-no{background:#000;color:#e8e8e0}
+#hi-screen.hi-slow{background:#c8c8c2;color:#111}
+#hi-zone-wrap{position:absolute;inset:0}
+#hi-slider-box,#hi-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;box-sizing:border-box}
+.hi-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(26px,7vw,36px);letter-spacing:3px;margin-bottom:6px;text-align:center}
+.hi-sub{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;opacity:.75;margin-bottom:26px;text-align:center}
+.hi-slider{width:100%;max-width:340px}
+#hi-track{position:relative;height:44px;touch-action:none;cursor:pointer;outline:none}
+#hi-track:focus-visible{outline:2px solid rgba(80,140,200,.9);outline-offset:2px}
+.hi-line{position:absolute;left:0;right:0;top:21px;height:2px;background:currentColor;opacity:.3;border-radius:1px}
+#hi-thumb{position:absolute;top:12px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#d4a017;display:none}
+.hi-ends{display:flex;justify-content:space-between;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;opacity:.8}
+#hi-slider-state{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;opacity:.75;margin:10px 0 22px;min-height:14px}
+.hi-btn{appearance:none;background:transparent;border:1px solid currentColor;color:inherit;padding:12px 26px;border-radius:999px;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;cursor:pointer;touch-action:manipulation}
+.hi-btn:disabled{opacity:.35;cursor:default}
+.hi-quit{position:absolute;top:14px;right:14px;z-index:2;appearance:none;background:transparent;border:none;color:inherit;opacity:.7;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;padding:10px;cursor:pointer}
+#hi-zone{position:absolute;display:none;border:1px solid currentColor;border-color:rgba(128,128,128,.35);box-sizing:border-box}
+#hi-prompt{position:absolute;left:0;right:0;top:-38px;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:1.5px;opacity:.8}
+.hi-word{position:absolute;transform:translate(-50%,-50%);appearance:none;background:transparent;border:none;color:inherit;font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,7vw,32px);letter-spacing:1.5px;padding:14px 18px;white-space:nowrap;cursor:pointer;touch-action:none;visibility:hidden;-webkit-tap-highlight-color:transparent}
+.hi-credits{max-width:340px;margin:28px auto 0;text-align:left}
+.hi-credits-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;color:rgba(212,160,23,0.85);margin-bottom:8px}
+.hi-cite{font-family:'JetBrains Mono',monospace;font-size:10px;line-height:1.6;color:rgba(255,255,255,0.66);margin-bottom:8px}
+.hi-cite-ref{color:rgba(232,232,224,.88)}
+#hi-end-text{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:1px;margin-bottom:24px;text-align:center}
 /* after-session check-in */
 #ci-screen{background:#050508;z-index:130;overflow-y:auto;align-items:flex-start;justify-content:flex-start;padding:28px 18px 36px;box-sizing:border-box}
 .ci-wrap{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:380px;margin:0 auto}
@@ -625,6 +662,21 @@ body.in-briefing .hl{display:inline}
     <div class="v3k-modal-buttons"><button class="v3k-modal-btn v3k-modal-btn-cancel" onclick="closeWordSheet(false)">ANNULER</button><button class="v3k-modal-btn v3k-modal-btn-ok" onclick="closeWordSheet(true)">ENREGISTRER</button></div>
   </div>
 </div>
+<div class="sc" id="hi-screen" style="display:none">
+  <div id="hi-zone-wrap">
+    <button type="button" class="hi-quit" onclick="hiQuit()">QUITTER</button>
+    <div id="hi-slider-box">
+      <div class="hi-title">AUJOURD’HUI</div>
+      <div class="hi-sub">où se situe aujourd’hui · réglez-le pour commencer</div>
+      <div class="hi-slider"><div id="hi-track" role="slider" tabindex="0" aria-label="Aujourd’hui, du pire jour au meilleur jour" aria-valuemin="0" aria-valuemax="1000"><div class="hi-line"></div><div id="hi-thumb"></div></div>
+      <div class="hi-ends"><span>pire jour</span><span>meilleur jour</span></div></div>
+      <div id="hi-slider-state"></div>
+      <button type="button" class="hi-btn" id="hi-go" onclick="hiStart()" disabled>COMMENCER</button>
+    </div>
+    <div id="hi-zone"><div id="hi-prompt"></div><button type="button" class="hi-word" id="hi-a"></button><button type="button" class="hi-word" id="hi-b"></button></div>
+    <div id="hi-end" style="display:none"><div id="hi-end-text"></div><button type="button" class="hi-btn" onclick="hiClose()">RETOUR</button></div>
+  </div>
+</div>
 <div class="sc" id="ci-screen" style="display:none">
   <div class="ci-wrap">
     <div class="mood-title">CES TEMPS-CI</div>
@@ -747,6 +799,7 @@ body.in-briefing .hl{display:inline}
     <button class="dashboard-tab" id="dash-tab-baseline" onclick="switchDashboardTab('baseline')">BASELINE</button>
     <button class="dashboard-tab" id="dash-tab-calib" onclick="switchDashboardTab('calib')">CALIBRATION</button>
     <button class="dashboard-tab" id="dash-tab-log" onclick="switchDashboardTab('log')">JOURNAL</button>
+    <button class="dashboard-tab" id="dash-tab-hier" onclick="switchDashboardTab('hier')">HIÉRARCHIE</button>
   </div>
   <div class="dashboard-view" id="dash-view-calib" style="display:none">
     <div class="racine-content" id="calib-content"></div>
@@ -772,6 +825,9 @@ body.in-briefing .hl{display:inline}
         <div class="racine-locked-progress" id="racine-progress"></div>
       </div>
     </div>
+  </div>
+  <div class="dashboard-view" id="dash-view-hier" style="display:none">
+    <div class="racine-content" id="hier-content"></div>
   </div>
   <div class="dashboard-view" id="dash-view-log" style="display:none">
     <div id="saved-list"></div>
@@ -1688,7 +1744,7 @@ function scoreResponse(r,targetDir){
 function isConflict(dir,w){if(!dir)return false;return (dir==='pos'&&w[1]<0.35)||(dir==='neg'&&w[1]>0.65);}
 const SK='tc_settings_v3';
 // Build identity. Every export carries this line so a session can always be traced to the build and pool that made it.
-const APP_VERSION='1.6.0';const BUILD_DATE='2026-12-21';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
+const APP_VERSION='1.7.0';const BUILD_DATE='2026-12-21';const LEXICON_ID='Warriner 2013';const FREQ_ID='Lexique 3.83';
 const DOI_METHOD='10.5281/zenodo.20277360',DOI_FORMAT='10.5281/zenodo.20277659',DOI_SOFTWARE='10.5281/zenodo.20277820';
 let _POOL_HASH=null;
 function poolHash(){if(_POOL_HASH)return _POOL_HASH;let h=2166136261;const str=POOL.map(w=>w[0]+':'+w[1]+':'+w[2]+':'+w[3]+':'+w[4]).join('|');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}_POOL_HASH=h.toString(16).padStart(8,'0');return _POOL_HASH;}
@@ -2674,6 +2730,7 @@ function isInTestFlow(){
       || (field&&field.style.display==='flex'&&ww&&ww.style.display==='flex');
 }
 function swipeBackHandler(){
+  if(hiIsOpen())return true;
   const panels=[
     ['settings-panel',closeSettings],
     ['help-panel',closeHelp],
@@ -2694,6 +2751,7 @@ function swipeBackHandler(){
    Returns false when there is nothing to go back to: the menu, the invitation, the tutorial. */
 function navBack(){
   const m=document.getElementById('v3k-modal');if(m&&m.classList.contains('show')){const c=document.getElementById('v3k-modal-cancel');if(c)c.click();return true;}
+  if(hiIsOpen()){hiBack();return true;}
   if(ciIsOpen()){ciSkip();return true;}
   const ws=document.getElementById('word-sheet');if(ws&&ws.style.display&&ws.style.display!=='none'){closeWordSheet(true);return true;}
   const po=document.getElementById('pause-overlay');if(po&&po.style.display==='flex')return true;
@@ -3446,8 +3504,8 @@ function closeDashboard(){
 }
 function switchDashboardTab(tab){
   _dashTab=tab;
-  ['baseline','calib','log'].forEach(t=>{document.getElementById('dash-tab-'+t).classList.toggle('active',tab===t);document.getElementById('dash-view-'+t).style.display=tab===t?'block':'none';});
-  if(tab==='baseline'){renderRacine();}else if(tab==='calib'){renderCalibration();}else{populateLogView();}
+  ['baseline','calib','log','hier'].forEach(t=>{document.getElementById('dash-tab-'+t).classList.toggle('active',tab===t);document.getElementById('dash-view-'+t).style.display=tab===t?'block':'none';});
+  if(tab==='baseline'){renderRacine();}else if(tab==='calib'){renderCalibration();}else if(tab==='hier'){renderHierarchy();}else{populateLogView();}
 }
 function openRacine(){openDashboard();}
 function closeRacine(){closeDashboard();}
@@ -5121,6 +5179,223 @@ function ciAdopt(sessions){const a=ciLoad();const have=new Set(a.map(r=>r&&r.ts)
   (sessions||[]).forEach(s=>{const r=_CI_FROM_CSV.get(s);if(r&&!have.has(r.ts)){a.push(r);have.add(r.ts);n++;}});
   if(n){a.sort((x,y)=>y.ts-x.ts);ciSave(a);}}
 // END CHECK-IN
+const HI_TXT={"title":"HIÉRARCHIE","nostore":"STOCKAGE LOCAL DÉSACTIVÉ","locked":"Trois tests face à face sur vos propres mots. Ils s’ouvrent après {n} sessions enregistrées.","progress":"{n} sur {m} sessions","intro":"Deux de vos propres mots à la fois : choisissez celui qui pèse le plus pour vous. Pas de bonne réponse, et aucun classement n’est affiché. Chaque choix est enregistré au moment où vous le faites.","tests":{"yes":"VOS OUI LES PLUS RAPIDES","no":"VOS NON LES PLUS RAPIDES","slow":"VOS PLUS LENTS"},"words":"{n} mots","few":"pas encore assez de mots","times":"fait {k}×","export":"EXPORTER LES CHOIX (CSV)","stays":"Reste sur cet appareil. Enregistré à part des sessions.","prompt":"LEQUEL PÈSE LE PLUS ?","notset":"non réglé","done":"Terminé · {n} choix enregistrés","quit":"Arrêté · {n} choix enregistrés","notsaved":"Stockage plein : ce test n'a pas été enregistré","exported":"{n} tests exportés","basedOn":"S’APPUIE SUR","cites":["Comparer les choses deux à deux plutôt que noter chacune seule.","La façon courante de tirer un ordre des victoires par paires ; les choix sont gardés ici pour une lecture de ce genre, faite plus tard.","L’effet de distance : plus deux choses sont proches, plus le choix est long. C’est pourquoi le temps de décision est gardé.","Pareil pour les choix de valeur, et l’endroit où va l’attention fait pencher le choix. C’est pourquoi les deux mots sont placés au hasard.","Le temps de réaction comme fenêtre sur les associations spontanées, à côté de ce que les gens disent.","Le best-worst scaling : les choix forcés montrent les priorités plus nettement que les échelles de notes."],"own":"L’ensemble est propre à V3KTOR, pas une méthode publiée : les mots de la même personne, d’abord un oui ou un non rapide, puis des paires réfléchies, l’écart entre les deux lu comme le frein."};
+// HIERARCHY (1.7.0). Three versus tests on the person's own words: the 20 they say yes to fastest, the 20 they say no to
+// fastest, the 20 they answer slowest. Two words at a time, pick one. Unlocks after HI_MIN_SESSIONS saved sessions.
+// Kept apart from the sessions, under its own key (HI_KEY), one record per test, written once at the start and completed once.
+// Raw only: the record holds the words as chosen, the slider, and every pick as it happened. The app shows no ranking and
+// computes none beyond the next pair to ask (binary insertion, at most 69 picks for 20 words, about 62 on average); any ordering is worked out later.
+// The engine, the session records, the baseline, the shared summary, the check-in and the session CSV never read it.
+//
+// Choosing the words (rule sel 1), from the saved standard-mode sessions that have word-by-word answers (resp):
+//   in each session, z = (ln ms - median ln ms) / (1.4826 x MAD of ln ms) over its counted answers; cold answers only
+//   (engine-served words left out), misread answers left out, |z| > 3 left out (lapses). Warm-ups, queued taps and pre-taps
+//   are not in resp. Per word: yes test = words answered yes more often than no, by the median z of their yes answers,
+//   lowest 20; no test = words answered no more often than yes, by the median z of their no answers, lowest 20;
+//   slow test = every word, by the median z of all its answers, highest 20. Ties broken by the word, alphabetically.
+// A test needs at least HI_MIN_WORDS words; with fewer than 20 it uses what there is.
+//
+// Each pair is placed inside a square zone in the middle of the screen: which word is on top is random, and so are both
+// words' heights and sideways places (logged). The decision time runs from the moment both words are on screen (the frame
+// they appear) to finger-down on a word; the hold from finger-down to lift. Presses outside the two words are logged as stray.
+const HI_KEY=/_fr_/.test(LS_KEY)?'tc_hier_fr_v1':'tc_hier_en_v1';
+const HI_MIN_SESSIONS=3,HI_N=20,HI_MIN_WORDS=4,HI_SEL=1,HI_V=1,HI_GAP_MS=250;
+const HI_TYPES=['yes','no','slow'];
+// What the test is built on (HI_TXT.cites says what each one gives it, in the page's language)
+const HI_CITES=['Thurstone, L. L. (1927). A law of comparative judgment. Psychological Review, 34(4), 273–286.',
+  'Bradley, R. A., & Terry, M. E. (1952). Rank analysis of incomplete block designs: I. The method of paired comparisons. Biometrika, 39(3/4), 324–345.',
+  'Moyer, R. S., & Landauer, T. K. (1967). Time required for judgements of numerical inequality. Nature, 215, 1519–1520.',
+  'Krajbich, I., Armel, C., & Rangel, A. (2010). Visual fixations and the computation and comparison of value in simple choice. Nature Neuroscience, 13(10), 1292–1298.',
+  'Greenwald, A. G., McGhee, D. E., & Schwartz, J. L. K. (1998). Measuring individual differences in implicit cognition: The implicit association test. Journal of Personality and Social Psychology, 74(6), 1464–1480.',
+  'Finn, A., & Louviere, J. J. (1992). Determining the appropriate response to evidence of public concern: The case of food safety. Journal of Public Policy & Marketing, 11(2), 12–25.'];
+function hiLoad(){try{const a=JSON.parse(localStorage.getItem(HI_KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return[];}}
+function hiSave(a){try{localStorage.setItem(HI_KEY,JSON.stringify(a));return true;}catch(e){return false;}}
+// the saved sessions the tests are built from
+function hiSessions(){return CFG.privacy?baselineSessions().filter(s=>Array.isArray(s.resp)&&s.resp.length):[];}
+function hiPickWords(type,sessions){
+  const by={},md=a=>{const s=a.slice().sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;};
+  for(const s of sessions){
+    const mr=misreadSet(s.ts);
+    const rs=s.resp.filter(r=>r&&typeof r[2]==='number'&&r[2]>0&&!r[3]&&!mr.has(r[0]));
+    if(rs.length<5)continue;
+    const l=rs.map(r=>Math.log(r[2])),med=md(l),mad=md(l.map(x=>Math.abs(x-med)))*1.4826;
+    if(!(mad>0))continue;
+    rs.forEach((r,i)=>{const z=(l[i]-med)/mad;if(Math.abs(z)>3)return;const w=by[r[0]]||(by[r[0]]={y:[],n:[]});(r[1]?w.y:w.n).push(z);});
+  }
+  let c=[];
+  for(const w of Object.keys(by)){const o=by[w];
+    if(type==='yes'&&o.y.length>o.n.length)c.push([w,md(o.y)]);
+    else if(type==='no'&&o.n.length>o.y.length)c.push([w,md(o.n)]);
+    else if(type==='slow')c.push([w,md(o.y.concat(o.n))]);}
+  c.sort((a,b)=>(type==='slow'?b[1]-a[1]:a[1]-b[1])||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
+  return c.slice(0,HI_N).map(x=>x[0]);
+}
+function hiShuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+// binary insertion: the state needed to choose the next pair, rebuilt from the picks so far (nothing else is stored)
+function hiNext(order,picks){
+  const sorted=[order[0]];let k=1,lo=0,hi=1,p=0;
+  while(k<order.length){
+    const cur=order[k];
+    if(lo>=hi){sorted.splice(lo,0,cur);k++;lo=0;hi=sorted.length;continue;}
+    const mid=(lo+hi)>>1;
+    if(p>=picks.length)return{a:cur,b:sorted[mid]};
+    if(picks[p].w===cur)hi=mid;else lo=mid+1;p++;
+  }
+  return null;
+}
+function hiAvailable(){
+  const ss=hiSessions(),out={n:ss.length,open:ss.length>=HI_MIN_SESSIONS,words:{}};
+  if(out.open)HI_TYPES.forEach(t=>out.words[t]=hiPickWords(t,ss));
+  return out;
+}
+function renderHierarchy(){
+  const el=document.getElementById('hier-content');if(!el)return;hiInit();
+  if(!CFG.privacy){el.innerHTML=`<div class="calib-state" style="color:rgba(255,255,255,0.64)">${esc(HI_TXT.nostore)}</div>`;return;}
+  const av=hiAvailable(),done=hiLoad();
+  if(!av.open){el.innerHTML=`<div class="racine-locked-title">${esc(HI_TXT.title)}</div><div class="racine-locked-text">${esc(HI_TXT.locked.replace('{n}',HI_MIN_SESSIONS))}</div><div class="calib-sub">${esc(HI_TXT.progress.replace('{n}',av.n).replace('{m}',HI_MIN_SESSIONS))}</div>`;return;}
+  const btn=t=>{const n=av.words[t].length,k=done.filter(r=>r.type===t&&r.end==='done').length,ok=n>=HI_MIN_WORDS;
+    return `<button type="button" class="hi-test hi-test-${t}" ${ok?'':'disabled'} onclick="hiOpen('${t}')"><span class="hi-test-name">${esc(HI_TXT.tests[t])}</span><span class="hi-test-sub">${ok?esc(HI_TXT.words.replace('{n}',n)):esc(HI_TXT.few)}${k?' · '+esc(HI_TXT.times.replace('{k}',k)):''}</span></button>`;};
+  el.innerHTML=`<div class="calib-text" style="margin-top:0;margin-bottom:22px">${esc(HI_TXT.intro)}</div>${HI_TYPES.map(btn).join('')}`+
+    `<button type="button" class="outro-btn outro-btn-secondary hi-export" onclick="hiExport()" ${done.length?'':'disabled'}>${esc(HI_TXT.export)}</button>`+
+    `<div class="calib-sub" style="margin-top:12px">${esc(HI_TXT.stays)}</div>`+
+    `<div class="hi-credits"><div class="hi-credits-title">${esc(HI_TXT.basedOn)}</div>${HI_CITES.map((c,i)=>`<div class="hi-cite"><span class="hi-cite-ref">${esc(c)}</span> ${esc(HI_TXT.cites[i])}</div>`).join('')}<div class="hi-cite">${esc(HI_TXT.own)}</div></div>`;
+}
+// one test: _hiOpen holds it while it runs; the record is written at the start and rewritten as picks come (never after done)
+let _hiOpen=null;
+function hiOpen(type){
+  hiInit();const av=hiAvailable();if(!av.open)return;
+  const words=av.words[type];if(words.length<HI_MIN_WORDS)return;
+  const rec={v:HI_V,app:APP_VERSION,type,sel:HI_SEL,t:Date.now(),tz:-new Date().getTimezoneOffset(),ns:av.n,words,order:hiShuffle(words),
+    vp:innerWidth+'x'+innerHeight,sq:null,slider:{v:null,touches:0,ms:null,last:null},start:null,picks:[],stray:[],ev:[],done:null,end:null};
+  _hiOpen={rec,t0:nowMs(),shown:null,down:null,busy:false,nosave:false};
+  const sc=document.getElementById('hi-screen');sc.className='sc hi-'+type;sc.style.display='flex';
+  document.getElementById('hi-prompt').textContent=HI_TXT.prompt;
+  document.getElementById('hi-slider-box').style.display='flex';document.getElementById('hi-zone').style.display='none';
+  document.getElementById('hi-end').style.display='none';
+  document.getElementById('hi-go').disabled=true;
+  _hiDrawSlider();
+}
+function _hiSliderAt(x){const tr=document.getElementById('hi-track'),r=tr.getBoundingClientRect();const f=r.width>0?(x-r.left)/r.width:0.5;return Math.round(Math.max(0,Math.min(1,f))*1000);}
+function _hiSliderTouch(v){const s=_hiOpen.rec.slider;if(s.ms==null)s.ms=Math.round(nowMs()-_hiOpen.t0);s.touches++;s.v=v;s.last=Math.round(nowMs()-_hiOpen.t0);_hiDrawSlider();}
+function _hiDrawSlider(){
+  const s=_hiOpen.rec.slider,th=document.getElementById('hi-thumb'),st=document.getElementById('hi-slider-state'),tr=document.getElementById('hi-track');
+  if(s.v==null){th.style.display='none';st.textContent=HI_TXT.notset;tr.removeAttribute('aria-valuenow');}
+  else{th.style.display='block';th.style.left=(s.v/10)+'%';st.textContent='';tr.setAttribute('aria-valuenow',String(s.v));}
+  document.getElementById('hi-go').disabled=s.v==null;
+}
+function hiStart(){
+  if(!_hiOpen||_hiOpen.rec.slider.v==null)return;
+  const rec=_hiOpen.rec,sc=document.getElementById('hi-screen');
+  rec.start=Math.round(nowMs()-_hiOpen.t0);
+  document.getElementById('hi-slider-box').style.display='none';
+  document.getElementById('hi-zone').style.display='block';
+  _hiSquare();
+  const all=hiLoad();all.unshift(rec);if(!hiSave(all))_hiOpen.nosave=true;
+  _hiPair();
+}
+// the square the words appear in, in screen pixels (rec.sq); worked out again before a pair when the screen size changed
+function _hiSquare(){
+  const z=document.getElementById('hi-zone'),S=Math.round(Math.min(innerWidth*0.9,innerHeight*0.62,440)),L=Math.round((innerWidth-S)/2),T=Math.round(Math.max(80,(innerHeight-S)/2+20));
+  z.style.width=z.style.height=S+'px';z.style.left=L+'px';z.style.top=T+'px';
+  _hiOpen.rec.sq={x:L,y:T,s:S};_hiOpen.vp=innerWidth+'x'+innerHeight;
+}
+// a save that fails (storage full) is noted, and the end screen says the test was not kept
+function _hiStore(){const o=_hiOpen,all=hiLoad(),i=all.findIndex(r=>r.t===o.rec.t&&!r.done);if(i>=0){all[i]=o.rec;if(!hiSave(all))o.nosave=true;}else o.nosave=true;}
+// events during a test: h = screen hidden (call, app switch, lock), s = shown again, r = screen size changed (detail = new size)
+function _hiEvent(k,d){if(!_hiOpen||_hiOpen.rec.done)return;const e={k,at:Math.round(nowMs()-_hiOpen.t0)};if(d!=null)e.d=d;_hiOpen.rec.ev.push(e);}
+function _hiPair(){
+  const rec=_hiOpen.rec,nx=hiNext(rec.order,rec.picks),A=document.getElementById('hi-a'),B=document.getElementById('hi-b');
+  if(!nx){_hiFinish('done');return;}
+  if(_hiOpen.vp!==innerWidth+'x'+innerHeight)_hiSquare();
+  const topFirst=Math.random()<0.5,top=topFirst?nx.a:nx.b,bot=topFirst?nx.b:nx.a;
+  const r=(a,b)=>a+Math.random()*(b-a);
+  const yt=r(0.1,0.4),yb=r(0.6,0.9),xt=r(0.3,0.7),xb=r(0.3,0.7),S=rec.sq.s;
+  _hiOpen.cur={top,bot,yt,yb,xt,xb};
+  [[A,top,xt,yt],[B,bot,xb,yb]].forEach(([el,w,x,y])=>{el.textContent=w.toUpperCase();el.dataset.w=w;el.style.left=(x*S)+'px';el.style.top=(y*S)+'px';el.style.visibility='visible';});
+  _hiOpen.shown=null;_hiOpen.busy=false;
+  requestAnimationFrame(ts=>{if(_hiOpen&&_hiOpen.cur&&_hiOpen.cur.top===top)_hiOpen.shown=(ts&&ts>0)?ts:nowMs();});
+}
+function _hiDown(e,el){
+  if(!_hiOpen||!_hiOpen.cur)return;
+  if(_hiOpen.busy||_hiOpen.shown==null){_hiStray(e,_hiOpen.busy?'b':'e');return;}
+  e.preventDefault();
+  const t=_evTime(e);_hiOpen.busy=true;_hiOpen.down={w:el.dataset.w,t,input:e.pointerType==='mouse'?'m':'t',x:e.clientX,y:e.clientY};
+  const o=_hiOpen,up=ev=>{document.removeEventListener('pointerup',up,true);document.removeEventListener('pointercancel',up,true);clearTimeout(o.upTimer);if(_hiOpen!==o||!o.down)return;o.down.end=ev?(ev.type==='pointerup'?'u':'c'):'t';_hiPick(ev&&ev.type==='pointerup'?_evTime(ev):null);};
+  document.addEventListener('pointerup',up,true);document.addEventListener('pointercancel',up,true);
+  _hiOpen.upTimer=setTimeout(()=>up(null),3000);
+}
+function _hiKey(e,el){ // a key (Enter or Space on a focused word) picks it, with no hold
+  if(!_hiOpen||!_hiOpen.cur||_hiOpen.busy||_hiOpen.shown==null)return;
+  if(e.key!=='Enter'&&e.key!==' ')return;
+  e.preventDefault();_hiOpen.busy=true;_hiOpen.down={w:el.dataset.w,t:_evTime(e),input:'k',x:null,y:null,end:'k'};_hiPick(null);
+}
+function _hiPick(tUp){
+  const o=_hiOpen;if(!o||!o.down||o.rec.done)return;
+  const c=o.cur,d=o.down,rec=o.rec,S=rec.sq.s,f=v=>Math.round(v*1000);
+  const vx=x=>Math.round(1000*(rec.sq.x+x*S)/innerWidth),vy=y=>Math.round(1000*(rec.sq.y+y*S)/innerHeight);
+  rec.picks.push({top:c.top,bot:c.bot,w:d.w,rt:Math.max(0,Math.round(d.t-o.shown)),hold:tUp!=null&&d.input!=='k'?Math.max(0,Math.round(tUp-d.t)):null,
+    at:Math.round(o.shown-o.t0),in:d.input,tx:f(c.xt),ty:f(c.yt),bx:f(c.xb),by:f(c.yb),gap:f(c.yb)-f(c.yt),tvx:vx(c.xt),tvy:vy(c.yt),bvx:vx(c.xb),bvy:vy(c.yb),
+    px:d.x!=null?Math.round(1000*d.x/innerWidth):null,py:d.y!=null?Math.round(1000*d.y/innerHeight):null,up:d.end||null});
+  o.down=null;o.cur=null;_hiStore();
+  ['hi-a','hi-b'].forEach(id=>{const el=document.getElementById(id);el.style.visibility='hidden';});
+  setTimeout(()=>{if(_hiOpen===o)_hiPair();},HI_GAP_MS);
+}
+// stray kinds: o = outside both words, e = on a word before the pair was on screen, b = on a word while another press was held
+function _hiStray(e,k){
+  if(!_hiOpen||!_hiOpen.rec.sq||_hiOpen.rec.done||!k&&e.target&&e.target.closest&&e.target.closest('.hi-word,.hi-quit'))return;
+  _hiOpen.rec.stray.push({at:Math.round(_evTime(e)-_hiOpen.t0),x:Math.round(1000*e.clientX/innerWidth),y:Math.round(1000*e.clientY/innerHeight),in:e.pointerType==='mouse'?'m':'t',k:k||'o'});
+}
+function _hiFinish(how){
+  const o=_hiOpen;if(!o)return;
+  if(o.rec.done)return;
+  clearTimeout(o.upTimer);o.down=null;
+  o.rec.done=Date.now();o.rec.end=how;
+  if(o.rec.sq)_hiStore();
+  o.cur=null;
+  document.getElementById('hi-zone').style.display='none';document.getElementById('hi-slider-box').style.display='none';
+  const e=document.getElementById('hi-end');e.style.display='flex';
+  document.getElementById('hi-end-text').textContent=o.nosave?HI_TXT.notsaved:(how==='done'?HI_TXT.done:HI_TXT.quit).replace('{n}',o.rec.picks.length);
+}
+function hiQuit(){if(!_hiOpen)return;if(!_hiOpen.rec.sq||_hiOpen.rec.done){hiClose();return;}_hiFinish('quit');}
+// Back and Escape (navBack): before START or on the end screen they close the test screen; during a test they stop it
+function hiIsOpen(){return !!_hiOpen;}
+function hiBack(){hiQuit();}
+function hiClose(){_hiOpen=null;document.getElementById('hi-screen').style.display='none';renderHierarchy();}
+// CSV of every test: one row per pick, one per stray press, one for a test with neither (so its slider is kept)
+const HI_CSV_COLS=['test_start','tz_offset_min','type','app_version','hi_version','sel','n_sessions','n_words','words','order','vp','sq_x','sq_y','sq_size',
+  'slider','slider_touches','slider_ms','slider_last_ms','start_ms','end','end_at','row','i','top','bottom','chosen','rt','hold','hold_end','at_ms','input',
+  'top_x','top_y','bottom_x','bottom_y','gap','top_vx','top_vy','bottom_vx','bottom_vy','press_x','press_y','kind','detail'];
+function hiCSV(all){
+  const rows=[HI_CSV_COLS.join(',')],q=v=>_csvEscape(v);
+  for(const r of all.slice().sort((a,b)=>a.t-b.t)){
+    const n=v=>v==null?'':v,s=r.sq||{},sl=r.slider||{},pre=[new Date(r.t).toISOString(),r.tz,r.type,r.app,r.v,r.sel,n(r.ns),r.words.length,r.words.join('|'),r.order.join('|'),r.vp,s.x,s.y,s.s,
+      n(sl.v),sl.touches,n(sl.ms),n(sl.last),n(r.start),r.end||'',r.done?new Date(r.done).toISOString():''],E=k=>Array(k).fill('');
+    r.picks.forEach((p,i)=>rows.push(pre.concat(['pick',i+1,p.top,p.bot,p.w,p.rt,n(p.hold),n(p.up),p.at,p.in,p.tx,p.ty,p.bx,p.by,p.gap,p.tvx,p.tvy,p.bvx,p.bvy,n(p.px),n(p.py),'','']).map(q).join(',')));
+    (r.stray||[]).forEach((p,i)=>rows.push(pre.concat(['stray',i+1],E(6),[p.at,p.in],E(9),[p.x,p.y,n(p.k),'']).map(q).join(',')));
+    (r.ev||[]).forEach((p,i)=>rows.push(pre.concat(['event',i+1],E(6),[p.at],E(12),[p.k,n(p.d)]).map(q).join(',')));
+    if(!r.picks.length&&!(r.stray||[]).length&&!(r.ev||[]).length)rows.push(pre.concat(['none'],E(22)).map(q).join(','));
+  }
+  return rows.join('\n');
+}
+function hiExport(){
+  const all=hiLoad();if(!all.length)return;
+  const d=fmtLocal(Date.now()).slice(0,10);
+  const r=_v3kDownload(hiCSV(all),`v3ktor-hierarchy-${d}.csv`,'text/csv');
+  if(r!=='webview'){try{showCopyToast(HI_TXT.exported.replace('{n}',all.length));}catch(e){}}
+}
+function hiInit(){
+  const tr=document.getElementById('hi-track');if(!tr||tr._hi)return;tr._hi=1;
+  tr.addEventListener('pointerdown',e=>{if(!_hiOpen)return;e.preventDefault();try{tr.setPointerCapture(e.pointerId);}catch(err){}_hiSliderTouch(_hiSliderAt(e.clientX));});
+  tr.addEventListener('pointermove',e=>{if(!_hiOpen)return;let cap=false;try{cap=tr.hasPointerCapture(e.pointerId);}catch(err){}if(cap){const s=_hiOpen.rec.slider;s.v=_hiSliderAt(e.clientX);s.last=Math.round(nowMs()-_hiOpen.t0);_hiDrawSlider();}});
+  tr.addEventListener('keydown',e=>{if(!_hiOpen)return;const v0=_hiOpen.rec.slider.v;let v=null;
+    if(e.key==='ArrowLeft'||e.key==='ArrowDown')v=v0==null?250:v0-50;else if(e.key==='ArrowRight'||e.key==='ArrowUp')v=v0==null?750:v0+50;else return;
+    e.preventDefault();_hiSliderTouch(Math.max(0,Math.min(1000,v)));});
+  ['hi-a','hi-b'].forEach(id=>{const el=document.getElementById(id);el.addEventListener('pointerdown',e=>_hiDown(e,el));el.addEventListener('keydown',e=>_hiKey(e,el));});
+  document.getElementById('hi-zone-wrap').addEventListener('pointerdown',e=>_hiStray(e));
+  document.addEventListener('visibilitychange',()=>{if(_hiOpen&&_hiOpen.rec.sq)_hiEvent(document.hidden?'h':'s');});
+  window.addEventListener('resize',()=>{if(!_hiOpen||!_hiOpen.rec.sq)return;const v=innerWidth+'x'+innerHeight,ev=_hiOpen.rec.ev,l=ev.length?ev[ev.length-1]:null;if(l&&l.k==='r'&&l.d===v)return;if(!(l&&l.k==='r')&&v===_hiOpen.vp)return;_hiEvent('r',v);});
+}
+// END HIERARCHY
 function v3kShowModal({title, description, inputType, confirmLabel, cancelLabel}) {
   return new Promise((resolve) => {
     const backdrop = document.getElementById('v3k-modal');
