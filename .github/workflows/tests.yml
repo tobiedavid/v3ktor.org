@@ -27,3 +27,21 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Every screen, both languages, and the six-week walkthroughs
         run: node tests/run.js --browser
+  # Pictures of every screen of the V3KTOR instrument, printed into this job's log, for a look at a pull request before it
+  # is merged (tools/v3ktor/screens.js). Checks nothing and can't fail the tests above.
+  screens:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Every screen, as pictures in this log
+        run: node tools/v3ktor/screens.js --log
