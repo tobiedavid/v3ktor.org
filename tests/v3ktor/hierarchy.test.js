@@ -43,6 +43,7 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
         await page.evaluate(([LS, S]) => {
           CFG.showIntro = false; CFG.privacy = true;
           for (const id of ['invitation', 'briefing']) { const e = document.getElementById(id); if (e) e.style.display = 'none'; }
+          document.documentElement.removeAttribute('data-first-launch');   // the intro a first launch plays, skipped
           localStorage.setItem(LS, JSON.stringify(S)); hiChoiceClose(); showMenu();
         }, [LS, sessions(n)]);
         await sleep(150); await page.click('#menu .sbtn'); await sleep(150);
