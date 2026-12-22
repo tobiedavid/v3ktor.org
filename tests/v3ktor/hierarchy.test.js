@@ -77,7 +77,7 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
       const goal = await page.evaluate(() => { const g = document.getElementById('hi-goal'); return [getComputedStyle(g).display, g.querySelector('.mood-hint-title').textContent, g.querySelectorAll('.mood-hint-text').length]; });
       same(T + 'the first test opens on the goal screen', goal, ['flex', lang === 'fr' ? 'À QUOI SERT CE TEST' : 'WHAT THIS TEST IS FOR', 3]);
       await sleep(400); await page.click('#hi-goal .hi-goal-ok'); await sleep(100);
-      same(T + 'GOT IT closes it, the test is still there', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-goal')).display, !!_hiOpen, _hiOpen.rec.goal && _hiOpen.rec.goal.ms >= 300]), ['none', true, true]);
+      same(T + 'GOT IT closes it, the test is still there', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-goal')).display, !!_hiOpen, _hiOpen.rec.goal >= 300]), ['none', true, true]);
       const scr = await page.evaluate(() => ({ shown: getComputedStyle(document.getElementById('hi-screen')).display, bg: getComputedStyle(document.getElementById('hi-screen')).backgroundColor, go: document.getElementById('hi-go').disabled }));
       same(T + 'yes test: white screen, START waits for the slider', [scr.shown, scr.bg, scr.go], ['flex', 'rgb(242, 242, 234)', true]);
       const tr = await page.evaluate(() => { const r = document.getElementById('hi-track').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; });
@@ -126,6 +126,8 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
       const shown = await page.evaluate(() => document.getElementById('hi-end').innerText + '\n' + document.getElementById('hi-choice').innerText);
       ok(T + 'nothing on screen ranks the words: no test word shown once a test is over', !WORDS.some(w => new RegExp('\\b' + w + '\\b', 'i').test(shown)) && !/#\s*1\b|\b1(st|er|re)\b/i.test(shown), shown.slice(0, 300));
       ok(T + 'CSV: a row per practice pick, per pick, per stray press and per event', r.csv.split('\n').length === 1 + rec.practice.length + rec.picks.length + rec.stray.length + rec.ev.length);
+      { const rows = r.csv.split('\n'), h = rows[0].split(','), pc = h.indexOf('practice'), rw = h.indexOf('row');
+        same(T + 'CSV: the practice column marks the three practice picks', rows.slice(1).filter(l => l.split(',')[rw] === 'practice').map(l => l.split(',')[pc]), ['1', '1', '1']); }
       ok(T + 'the record says how many sessions the words came from, and when the slider last moved', rec.ns === 3 && rec.slider.last >= rec.slider.ms, JSON.stringify([rec.ns, rec.slider]));
       await page.evaluate(() => hiClose());
 
