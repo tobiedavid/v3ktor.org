@@ -165,7 +165,8 @@ const PREF = w => -WORDS.indexOf(w);   // the steady chooser: always the word ea
 
       // the slowest no test (dark grey): the screen turned during it, then the phone's Back button
       await page.click('#hi-choice .hi-test:has(.hi-sw-sno)');
-      same(T + 'slowest no: dark grey screen', await page.evaluate(() => [getComputedStyle(document.getElementById('hi-screen')).backgroundColor, _hiOpen.rec.words.length, _hiOpen.rec.words.every(w => WORDS.indexOf(w) >= 45)]), ['rgb(58, 58, 55)', 5, true]);
+      { const sn = await page.evaluate(() => [getComputedStyle(document.getElementById('hi-screen')).backgroundColor, _hiOpen.rec.words]);
+        same(T + 'slowest no: dark grey screen, the 5 slowest no words', [sn[0], sn[1].length, sn[1].every(w => WORDS.indexOf(w) >= 45)], ['rgb(58, 58, 55)', 5, true]); }
       await touch(tr.x + tr.w * 0.5, tr.y + tr.h / 2, 60); await sleep(100); await page.click('#hi-go');
       const pickA = async k => {
         await page.waitForFunction(() => _hiOpen && _hiOpen.shown != null && !_hiOpen.busy && _hiOpen.cur && getComputedStyle(document.getElementById('hi-a')).visibility === 'visible', null, { timeout: 5000 });
