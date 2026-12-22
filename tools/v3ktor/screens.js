@@ -12,10 +12,11 @@ const ROOT = path.join(__dirname, '..', '..'), LOG = process.argv.includes('--lo
 if (!LOG && !OUT) { console.error('usage: node tools/v3ktor/screens.js <folder> | --log'); process.exit(2); }
 if (OUT) fs.mkdirSync(OUT, { recursive: true });
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const WORDS = 'anchor bond craft dawn ember forge grain harbor iron journey keel lantern meadow north orchard pillar quarry ridge stone timber umber vessel willow yarrow zenith ashen brine cinder dusk ebb'.split(' ');
+const WORDS = ('anchor bond craft dawn ember forge grain harbor iron journey keel lantern meadow north orchard pillar quarry ridge stone timber umber vessel willow yarrow zenith ' +
+  'ashen brine cinder dusk ebb fallow gale hearth isle juniper kindle loam moor nettle oak pebble quill rook sage thistle upland vale wren yew zephyr').split(' ');
 function sessions(n) {
   return Array.from({ length: n }, (_, s) => ({ ts: Date.UTC(2026, 11, 1 + s, 16), mode: 'standard', complete: 1, n: 30, pos: 15, neg: 15, rt: 650, cfl: 0, vad: [50, 50, 50],
-    posWords: [], negWords: [], cflWords: [], fastWords: [], resp: WORDS.map((w, i) => [w, (i < 15) !== (i === s + 3) ? 1 : 0, 480 + i * 11 + s, 0]) }));
+    posWords: [], negWords: [], cflWords: [], fastWords: [], resp: WORDS.map((w, i) => [w, (i < 25) !== (i === s + 3) ? 1 : 0, 480 + i * 11 + s, 0]) }));
 }
 async function shoot(page, name) {
   await sleep(250);
@@ -49,9 +50,12 @@ async function run(browser, srv, lang, at, vw, vh, tag, full) {
     await reset(3);
   }
   // Hierarchy: each test, slider then pairs; the yes test to its end
-  for (const t of (full ? ['yes', 'no', 'slow'] : ['yes'])) {
+  for (const t of (full ? ['yes', 'syes', 'no', 'sno'] : ['yes'])) {
     await page.evaluate(() => { hiChoiceOpen(); hiChoiceRender('hier'); });
-    await step(`10-${t}-slider`, async () => { await page.evaluate(t => hiOpen(t), t); });
+    if (t === 'yes') {   // the first test of this version: the goal screen, then the slider; its first pairs are practice
+      await step('09-yes-goal', async () => { await page.evaluate(t => hiOpen(t), t); });
+      await step(`10-${t}-slider`, async () => { await page.evaluate(() => hiGoalOk()); });
+    } else await step(`10-${t}-slider`, async () => { await page.evaluate(t => hiOpen(t), t); });
     await step(`11-${t}-slider-set`, async () => {
       const r = await page.evaluate(() => { const b = document.getElementById('hi-track').getBoundingClientRect(); return { x: b.left + b.width * 0.35, y: b.top + b.height / 2 }; });
       await touch(r.x, r.y, 60);
@@ -61,7 +65,7 @@ async function run(browser, srv, lang, at, vw, vh, tag, full) {
       await step(`13-${t}-paused`, async () => { await page.evaluate(() => hiPause('b')); });
       await page.evaluate(() => hiResume());
       await step(`14-${t}-end`, async () => {
-        for (let i = 0; i < 80; i++) {
+        for (let i = 0; i < 120; i++) {
           const st = await page.evaluate(() => document.getElementById('hi-end').style.display !== 'none' ? 'end' : (_hiOpen && _hiOpen.shown != null && !_hiOpen.busy && _hiOpen.cur ? 'pair' : 'wait'));
           if (st === 'end') break; if (st === 'wait') { await sleep(60); continue; }
           const b = await page.evaluate(() => { const r = document.getElementById('hi-a').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
@@ -71,6 +75,8 @@ async function run(browser, srv, lang, at, vw, vh, tag, full) {
     } else await page.evaluate(() => { hiPause('b'); hiStop(); });
     await page.evaluate(() => hiClose());
   }
+  if (full) await step('05-goal-from-list', async () => { await page.evaluate(() => { hiChoiceOpen(); hiChoiceRender('hier'); hiGoal(null); }); });
+  await page.evaluate(() => { if (hiGoalOpen()) hiGoalOk(); });
   await step('15-dashboard-hierarchy', async () => { await page.evaluate(() => { hiChoiceClose(); openDashboard(); switchDashboardTab('hier'); }); });
   await step('16-dashboard-hierarchy-bottom', async () => { await page.evaluate(() => { const p = document.getElementById('dashboard-panel'); p.scrollTop = p.scrollHeight; }); });
   await step('17-dashboard-baseline', async () => { await page.evaluate(() => { const p = document.getElementById('dashboard-panel'); p.scrollTop = 0; switchDashboardTab('baseline'); }); });

@@ -62,7 +62,7 @@ Claude, Dec 20, 2026
 -->
 <html lang="en">
 <head>
-<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 62e700a (v3ktor_eng.html); edit it there, then rebuild. VER='1.7.2+62e700a' -->
+<!-- The V3KTOR instrument, as served on v3ktor.org. Built by tools/v3ktor/sync.js from tobiedavid/V3KTOR 3bd019c (v3ktor_eng.html); edit it there, then rebuild. VER='1.8.0+3bd019c' -->
 <meta charset="UTF-8">
 <!-- v3ktor.app has moved: the instrument now lives on v3ktor.org with the other tools. On v3ktor.app this page sends the visitor
      there, or, when this browser still holds sessions saved at v3ktor.app, to export.html, which saves them to a file first.
@@ -160,7 +160,8 @@ html,body,input,button,textarea{font-variant-numeric:lining-nums;-webkit-font-fe
 .hi-sw{display:inline-block;width:10px;height:10px;flex:none;border:1px solid rgba(255,255,255,.45);box-sizing:border-box}
 .hi-sw-yes{background:#f2f2ea}
 .hi-sw-no{background:#000}
-.hi-sw-slow{background:#c8c8c2}
+.hi-sw-syes,.hi-sw-slow{background:#c8c8c2}
+.hi-sw-sno{background:#3a3a37}
 .hi-export{display:block;margin:18px auto 0}
 .hi-export:disabled{opacity:.4;cursor:default}
 #hi-choice{background:#050508;z-index:150;overflow-y:auto;justify-content:flex-start}
@@ -177,8 +178,12 @@ html,body,input,button,textarea{font-variant-numeric:lining-nums;-webkit-font-fe
 #hi-screen{z-index:250;padding:0;--hi-acc:#d4a017;--hi-acc-b:rgba(212,160,23,.5);--hi-acc-bg:rgba(212,160,23,.08)}
 #hi-screen.hi-yes{background:#f2f2ea;color:#0b0b0b}
 #hi-screen.hi-no{background:#000;color:#e8e8e0}
-#hi-screen.hi-slow{background:#c8c8c2;color:#111}
-#hi-screen.hi-yes,#hi-screen.hi-slow{--hi-acc:#7a5a05;--hi-acc-b:rgba(122,90,5,.55);--hi-acc-bg:rgba(122,90,5,.08)}
+#hi-screen.hi-syes{background:#c8c8c2;color:#111}
+#hi-screen.hi-sno{background:#3a3a37;color:#e8e8e0}
+#hi-screen.hi-yes,#hi-screen.hi-syes{--hi-acc:#7a5a05;--hi-acc-b:rgba(122,90,5,.55);--hi-acc-bg:rgba(122,90,5,.08)}
+#hi-goal{position:fixed;inset:0;background:rgba(5,5,8,.97);z-index:260;align-items:center;justify-content:center;padding:24px;overflow-y:auto}
+#hi-goal .hi-goal-ok{--hi-acc:#d4a017;--hi-acc-b:rgba(212,160,23,.5);--hi-acc-bg:rgba(212,160,23,.08);margin-top:8px}
+#hi-note{position:absolute;left:0;right:0;top:calc(100% + 14px);text-align:center;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1px;opacity:.75}
 #hi-zone-wrap{position:absolute;inset:0}
 #hi-slider-box,#hi-end{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;box-sizing:border-box}
 .hi-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(26px,7vw,36px);letter-spacing:3px;color:var(--hi-acc);margin-bottom:6px;text-align:center;line-height:1.1}
@@ -200,7 +205,7 @@ html,body,input,button,textarea{font-variant-numeric:lining-nums;-webkit-font-fe
 #hi-pause .hi-pause-modal{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;max-width:260px;padding:0 32px;box-sizing:border-box}
 #hi-pause .hi-pause-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:2.5px;color:rgba(255,255,255,0.64);margin-bottom:12px}
 #hi-zone{position:absolute;display:none;border:1px solid currentColor;border-color:rgba(128,128,128,.35);box-sizing:border-box}
-#hi-prompt{position:absolute;left:0;right:0;top:-42px;text-align:center;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:3px;color:var(--hi-acc)}
+#hi-prompt{position:absolute;left:0;right:0;bottom:calc(100% + 12px);text-align:center;font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:2px;line-height:1.2;color:var(--hi-acc)}
 .hi-word{position:absolute;transform:translate(-50%,-50%);appearance:none;background:transparent;border:none;color:inherit;font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,7vw,32px);letter-spacing:1.5px;padding:14px 18px;white-space:nowrap;cursor:pointer;touch-action:none;visibility:hidden;-webkit-tap-highlight-color:transparent}
 .hi-credits{max-width:340px;margin:28px auto 0;text-align:left}
 .hi-credits-title{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;color:rgba(212,160,23,0.85);margin-bottom:8px}
@@ -658,6 +663,7 @@ body.in-briefing .hl{display:inline}
   </div>
 </div>
 <div class="sc" id="hi-choice" style="display:none"><div class="menu-wrap" id="hi-choice-wrap"></div></div>
+<div id="hi-goal" style="display:none"><div class="mood-hint-box"><div class="mood-hint-title">WHAT THIS TEST IS FOR</div><div class="mood-hint-text">Your word sessions measure how fast you answer. This asks something else: between two of your own words, which one is more positive to you, or more negative.</div><div class="mood-hint-text">Fast doesn’t always mean strong. Set beside your speed, the order shows what carries the most weight for you, and how it moves with the day you’re having.</div><div class="mood-hint-text">No right answer. Go with your first sense. The first time, three practice pairs come first; they are not counted.</div><button type="button" class="hi-btn hi-goal-ok" onclick="hiGoalOk()">GOT IT</button></div></div>
 <div class="sc" id="hi-screen" style="display:none">
   <div id="hi-zone-wrap">
     <div class="hi-pause" id="hi-pause-btn" role="button" tabindex="0" aria-label="Pause" onclick="hiPause('b')"><span></span><span></span></div>
@@ -669,7 +675,7 @@ body.in-briefing .hl{display:inline}
       <div id="hi-slider-state"></div>
       <button type="button" class="hi-btn" id="hi-go" onclick="hiStart()" disabled>START</button>
     </div>
-    <div id="hi-zone"><div id="hi-prompt"></div><button type="button" class="hi-word" id="hi-a"></button><button type="button" class="hi-word" id="hi-b"></button></div>
+    <div id="hi-zone"><div id="hi-prompt"></div><button type="button" class="hi-word" id="hi-a"></button><button type="button" class="hi-word" id="hi-b"></button><div id="hi-note"></div></div>
     <div id="hi-pause"><div class="hi-pause-modal"><div class="hi-pause-title">TEST PAUSED</div><button type="button" class="pause-btn-item" onclick="hiResume()">CONTINUE</button><button type="button" class="pause-btn-item ghost" onclick="hiStop()">STOP</button></div></div>
     <div id="hi-end" style="display:none"><div id="hi-end-text"></div><button type="button" class="hi-btn" onclick="hiClose()">BACK</button></div>
   </div>
@@ -1267,7 +1273,7 @@ function scoreResponse(r,targetDir){
 function isConflict(dir,w){if(!dir)return false;return (dir==='pos'&&w[1]<0.35)||(dir==='neg'&&w[1]>0.65);}
 const SK='tc_settings_v3';
 // Build identity. Every export carries this line so a session can always be traced to the build and pool that made it.
-const APP_VERSION='1.7.2';const BUILD_DATE='2026-12-21';const LEXICON_ID='Warriner 2013';const FREQ_ID='SUBTLEX-US';
+const APP_VERSION='1.8.0';const BUILD_DATE='2026-12-21';const LEXICON_ID='Warriner 2013';const FREQ_ID='SUBTLEX-US';
 const DOI_METHOD='10.5281/zenodo.20277360',DOI_FORMAT='10.5281/zenodo.20277659',DOI_SOFTWARE='10.5281/zenodo.20277820';
 let _POOL_HASH=null;
 function poolHash(){if(_POOL_HASH)return _POOL_HASH;let h=2166136261;const str=POOL.map(w=>w[0]+':'+w[1]+':'+w[2]+':'+w[3]+':'+w[4]).join('|');for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)>>>0;}_POOL_HASH=h.toString(16).padStart(8,'0');return _POOL_HASH;}
@@ -4703,28 +4709,33 @@ function ciAdopt(sessions){const a=ciLoad();const have=new Set(a.map(r=>r&&r.ts)
   (sessions||[]).forEach(s=>{const r=_CI_FROM_CSV.get(s);if(r&&!have.has(r.ts)){a.push(r);have.add(r.ts);n++;}});
   if(n){a.sort((x,y)=>y.ts-x.ts);ciSave(a);}}
 // END CHECK-IN
-const HI_TXT={"title":"HIERARCHY","nostore":"LOCAL STORAGE DISABLED","locked":"Three versus tests on your own words. They open after {n} saved sessions.","progress":"{n} of {m} sessions","intro":"Two of your own words at a time: pick the one that weighs more for you. No right answer. Every pick is saved as you make it, and the order shows in DASHBOARD › HIERARCHY.","tests":{"yes":"YOUR FASTEST YES","no":"YOUR FASTEST NO","slow":"YOUR SLOWEST"},"words":"{n} words","few":"not enough words yet","times":"done {k}×","export":"EXPORT PICKS (CSV)","stays":"Stays on this device. Saved apart from the sessions.","prompt":"WHICH WEIGHS MORE?","notset":"not set","done":"Done · {n} picks saved · the order is in DASHBOARD › HIERARCHY","quit":"Stopped · {n} picks saved","notsaved":"Storage full: this test was not saved","exported":"Exported {n} tests","basedOn":"BASED ON","cites":["Comparing things two at a time instead of rating each alone.","The standard way to turn pair wins into an order; the picks here are saved for a reading like it, done later.","The distance effect: the closer two things are, the longer the choice takes. Why the decision time is kept.","The same for choices about value, and where attention goes tips the pick. Why the two words are placed at random.","Reaction time as a window on gut associations, apart from what people say.","Best-worst scaling: forced choices show priorities more clearly than rating scales."],"own":"The combination is V3KTOR’s own, not a published method: the same person’s words, a fast yes or no first, then deliberate pairs, with the gap between the two read as the brake.","choose":"// Choose a test","word":"WORD SESSION","back":"BACK","lockedShort":"Opens after {n} saved sessions · {k} of {n}","orderIntro":"The order your last finished test came out in, the word that weighed most first.","none":"Not done yet. Run it from TEST › HIERARCHY.","meta":"{date} · day {d}/10 · from {n} sessions"};
-// HIERARCHY (1.7.0; run from TEST since 1.7.1, the dashboard tab shows the order). Three versus tests on the person's own words: the 20 they say yes to fastest, the 20 they say no to
-// fastest, the 20 they answer slowest. Two words at a time, pick one. Unlocks after HI_MIN_SESSIONS saved sessions.
+const HI_TXT={"title":"HIERARCHY","nostore":"LOCAL STORAGE DISABLED","locked":"Four versus tests on your own words. They open after {n} saved sessions.","progress":"{n} of {m} sessions","intro":"Two of your own words at a time. In the yes tests, pick the more positive one to you; in the no tests, the more negative one. No right answer. Every pick is saved as you make it, and the order shows in DASHBOARD › HIERARCHY.","tests":{"yes":"YOUR FASTEST YES","syes":"YOUR SLOWEST YES","no":"YOUR FASTEST NO","sno":"YOUR SLOWEST NO","slow":"YOUR SLOWEST"},"words":"{n} words","few":"not enough words yet","times":"done {k}×","export":"EXPORT PICKS (CSV)","stays":"Stays on this device. Saved apart from the sessions.","notset":"not set","done":"Done · {n} picks saved · the order is in DASHBOARD › HIERARCHY","quit":"Stopped · {n} picks saved","notsaved":"Storage full: this test was not saved","exported":"Exported {n} tests","basedOn":"BASED ON","cites":["Comparing things two at a time instead of rating each alone.","The standard way to turn pair wins into an order; the picks here are saved for a reading like it, done later.","The distance effect: the closer two things are, the longer the choice takes. Why the decision time is kept.","The same for choices about value, and where attention goes tips the pick. Why the two words are placed at random.","Reaction time as a window on gut associations, apart from what people say.","Best-worst scaling: forced choices show priorities more clearly than rating scales."],"own":"The combination is V3KTOR’s own, not a published method: the same person’s words, a fast yes or no first, then deliberate pairs, with the gap between the two read as the brake.","choose":"// Choose a test","word":"WORD SESSION","back":"BACK","lockedShort":"Opens after {n} saved sessions · {k} of {n}","orderIntro":"The order your last finished test came out in: in the yes tests the most positive word first, in the no tests the most negative.","none":"Not done yet. Run it from TEST › HIERARCHY.","meta":"{date} · day {d}/10 · from {n} sessions","promptYes":"CHOOSE THE MOST POSITIVE WORD TO YOU","promptNo":"CHOOSE THE MOST NEGATIVE WORD TO YOU","oldSlow":"First version of this test: every word, yes or no, asked which weighs more.","goalTitle":"WHAT THIS TEST IS FOR","goal":["Your word sessions measure how fast you answer. This asks something else: between two of your own words, which one is more positive to you, or more negative.","Fast doesn’t always mean strong. Set beside your speed, the order shows what carries the most weight for you, and how it moves with the day you’re having.","No right answer. Go with your first sense. The first time, three practice pairs come first; they are not counted."],"goalOk":"GOT IT","why":"WHAT IT’S FOR","prac":"practice {i} of {n} · not counted","pracWords":[["bread","river"],["stone","morning"],["road","light"]]};
+// HIERARCHY (1.7.0; run from TEST since 1.7.1, the dashboard tab shows the order; four tests since 1.8.0). Four versus tests on the
+// person's own words: the 20 they say yes to fastest and the 20 slowest, the 20 they say no to fastest and the 20 slowest. Two words at a
+// time: in a yes test pick the more positive one, in a no test the more negative one (rec.q pos or neg). Unlocks after HI_MIN_SESSIONS saved sessions.
+// The first time (no version 2 record yet), a goal screen says what the test is for (rec.goal: how long it was up) and three practice pairs
+// on fixed everyday words come before the test's own pairs; they are kept in rec.practice, never in rec.picks, so they never touch the order.
+// Records of version 1 (1.7.x: yes, no and slow, the slow test on every word, asked which weighs more) are kept as they were and still shown.
 // Kept apart from the sessions, under its own key (HI_KEY), one record per test, written once at the start and completed once.
 // Raw only: the record holds the words as chosen, the slider, and every pick as it happened. The dashboard tab shows the order
 // each test's picks come to (hiOrder), computed when shown and never stored; nothing else is computed beyond the next pair to ask (binary insertion, at most 69 picks for 20 words, about 62 on average).
 // The engine, the session records, the baseline, the shared summary, the check-in and the session CSV never read it.
 //
-// Choosing the words (rule sel 1), from the saved standard-mode sessions that have word-by-word answers (resp):
+// Choosing the words (rule sel 2; sel 1 had one slow test on every word, by the median z of all its answers), from the saved standard-mode sessions that have word-by-word answers (resp):
 //   in each session, z = (ln ms - median ln ms) / (1.4826 x MAD of ln ms) over its counted answers; cold answers only
 //   (engine-served words left out), misread answers left out, |z| > 3 left out (lapses). Warm-ups, queued taps and pre-taps
-//   are not in resp. Per word: yes test = words answered yes more often than no, by the median z of their yes answers,
-//   lowest 20; no test = words answered no more often than yes, by the median z of their no answers, lowest 20;
-//   slow test = every word, by the median z of all its answers, highest 20. Ties broken by the word, alphabetically.
+//   are not in resp. Each word goes to the side it was answered more often (yes or no); a word answered as often each way is left out.
+//   Fastest yes = yes-side words by the median z of their yes answers, lowest 20; slowest yes = the same list's highest 20, leaving
+//   out the fastest yes words (so a short list is split, never shared); fastest and slowest no the same with the no answers.
+//   Ties broken by the word, alphabetically.
 // A test needs at least HI_MIN_WORDS words; with fewer than 20 it uses what there is.
 //
 // Each pair is placed inside a square zone in the middle of the screen: which word is on top is random, and so are both
 // words' heights and sideways places (logged). The decision time runs from the moment both words are on screen (the frame
 // they appear) to finger-down on a word; the hold from finger-down to lift. Presses outside the two words are logged as stray.
 const HI_KEY=/_fr_/.test(LS_KEY)?'tc_hier_fr_v1':'tc_hier_en_v1';
-const HI_MIN_SESSIONS=3,HI_N=20,HI_MIN_WORDS=4,HI_SEL=1,HI_V=1,HI_GAP_MS=250;
-const HI_TYPES=['yes','no','slow'];
+const HI_MIN_SESSIONS=3,HI_N=20,HI_MIN_WORDS=4,HI_SEL=2,HI_V=2,HI_GAP_MS=250,HI_PRAC=3;
+const HI_TYPES=['yes','syes','no','sno'];
 // What the test is built on (HI_TXT.cites says what each one gives it, in the page's language)
 const HI_CITES=['Thurstone, L. L. (1927). A law of comparative judgment. Psychological Review, 34(4), 273–286.',
   'Bradley, R. A., & Terry, M. E. (1952). Rank analysis of incomplete block designs: I. The method of paired comparisons. Biometrika, 39(3/4), 324–345.',
@@ -4746,13 +4757,13 @@ function hiPickWords(type,sessions){
     if(!(mad>0))continue;
     rs.forEach((r,i)=>{const z=(l[i]-med)/mad;if(Math.abs(z)>3)return;const w=by[r[0]]||(by[r[0]]={y:[],n:[]});(r[1]?w.y:w.n).push(z);});
   }
-  let c=[];
+  const yes=type==='yes'||type==='syes',c=[];
   for(const w of Object.keys(by)){const o=by[w];
-    if(type==='yes'&&o.y.length>o.n.length)c.push([w,md(o.y)]);
-    else if(type==='no'&&o.n.length>o.y.length)c.push([w,md(o.n)]);
-    else if(type==='slow')c.push([w,md(o.y.concat(o.n))]);}
-  c.sort((a,b)=>(type==='slow'?b[1]-a[1]:a[1]-b[1])||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
-  return c.slice(0,HI_N).map(x=>x[0]);
+    if(yes&&o.y.length>o.n.length)c.push([w,md(o.y)]);
+    else if(!yes&&o.n.length>o.y.length)c.push([w,md(o.n)]);}
+  c.sort((a,b)=>(a[1]-b[1])||(a[0]<b[0]?-1:a[0]>b[0]?1:0));
+  const fast=c.slice(0,HI_N);if(type==='yes'||type==='no')return fast.map(x=>x[0]);
+  return c.slice(fast.length).reverse().slice(0,HI_N).map(x=>x[0]);
 }
 function hiShuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
 // binary insertion: the state needed to choose the next pair, rebuilt from the picks so far (nothing else is stored)
@@ -4779,12 +4790,12 @@ function renderHierarchy(){
   const lock=`<div class="racine-locked-title">${esc(HI_TXT.title)}</div><div class="racine-locked-text">${esc(HI_TXT.locked.replace('{n}',HI_MIN_SESSIONS))}</div><div class="calib-sub" style="margin-bottom:22px">${esc(HI_TXT.progress.replace('{n}',av.n).replace('{m}',HI_MIN_SESSIONS))}</div>`;
   if(!av.open&&!done.length){el.innerHTML=lock;return;}  // with tests saved, their orders and the export stay reachable while locked
   // each test: the last one finished, its order rebuilt from its picks (a stopped test has no full order and is left out here)
-  const card=t=>{const r=done.filter(x=>x.type===t&&x.end==='done').sort((a,b)=>b.t-a.t)[0];
+  const card=t=>{const r=done.filter(x=>x.type===t&&x.end==='done').sort((a,b)=>b.t-a.t)[0],old=t==='slow'?`<div class="hi-order-meta">${esc(HI_TXT.oldSlow)}</div>`:'';
     if(!r)return `<div class="hi-order"><div class="hi-order-name"><span class="hi-sw hi-sw-${t}"></span>${esc(HI_TXT.tests[t])}</div><div class="hi-order-meta">${esc(HI_TXT.none)}</div></div>`;
     const o=hiOrder(r),d=r.slider&&r.slider.v!=null?(Math.round(r.slider.v/10)/10).toFixed(1):'–';
     const meta=HI_TXT.meta.replace('{date}',fmtLocal(r.t).slice(0,16)).replace('{d}',d).replace('{n}',r.ns!=null?r.ns:'–');
-    return `<div class="hi-order"><div class="hi-order-name"><span class="hi-sw hi-sw-${t}"></span>${esc(HI_TXT.tests[t])}</div><div class="hi-order-meta">${esc(meta)}</div><ol>${o.map((w,i)=>`<li><span class="hi-rank">${i+1}</span>${esc(w.toUpperCase())}</li>`).join('')}</ol></div>`;};
-  el.innerHTML=(av.open?'':lock)+`<div class="calib-text" style="margin-top:0;margin-bottom:22px">${esc(HI_TXT.orderIntro)}</div>${HI_TYPES.map(card).join('')}`+
+    return `<div class="hi-order"><div class="hi-order-name"><span class="hi-sw hi-sw-${t}"></span>${esc(HI_TXT.tests[t])}</div><div class="hi-order-meta">${esc(meta)}</div>${old}<ol>${o.map((w,i)=>`<li><span class="hi-rank">${i+1}</span>${esc(w.toUpperCase())}</li>`).join('')}</ol></div>`;};
+  el.innerHTML=(av.open?'':lock)+`<div class="calib-text" style="margin-top:0;margin-bottom:22px">${esc(HI_TXT.orderIntro)}</div>${HI_TYPES.concat(done.some(x=>x.type==='slow'&&x.end==='done')?['slow']:[]).map(card).join('')}`+
     `<button type="button" class="outro-btn outro-btn-secondary hi-export" onclick="hiExport()" ${done.length?'':'disabled'}>${esc(HI_TXT.export)}</button>`+
     `<div class="calib-sub" style="margin-top:12px">${esc(HI_TXT.stays)}</div>`+
     `<div class="hi-credits"><div class="hi-credits-title">${esc(HI_TXT.basedOn)}</div>${HI_CITES.map((c,i)=>`<div class="hi-cite"><span class="hi-cite-ref">${esc(c)}</span> ${esc(HI_TXT.cites[i])}</div>`).join('')}<div class="hi-cite">${esc(HI_TXT.own)}</div></div>`;
@@ -4819,24 +4830,32 @@ function hiChoiceRender(level){
   const av=hiAvailable(),done=hiLoad();
   const btn=t=>{const n=av.words[t].length,k=done.filter(r=>r.type===t&&r.end==='done').length,ok=n>=HI_MIN_WORDS;
     return `<button type="button" class="mbtn racine-menu-btn hi-test" ${ok?'':'disabled'} onclick="hiOpen('${t}')"><span class="hi-test-name"><span class="hi-sw hi-sw-${t}"></span>${esc(HI_TXT.tests[t])}</span><span class="hi-test-sub">${ok?esc(HI_TXT.words.replace('{n}',n)):esc(HI_TXT.few)}${k?' · '+esc(HI_TXT.times.replace('{k}',k)):''}</span></button>`;};
-  el.innerHTML=`<div class="panel-title" style="text-align:center">${esc(HI_TXT.title)}</div><div class="calib-text" style="margin-top:0;margin-bottom:22px">${esc(HI_TXT.intro)}</div>${HI_TYPES.map(btn).join('')}<div class="menu-grid">${back}</div>`;
+  el.innerHTML=`<div class="panel-title" style="text-align:center">${esc(HI_TXT.title)}</div><div class="calib-text" style="margin-top:0;margin-bottom:22px">${esc(HI_TXT.intro)}</div>${HI_TYPES.map(btn).join('')}<div class="menu-grid"><button class="mbtn" id="hi-why" onclick="hiGoal(null)">${esc(HI_TXT.why)}</button>${back}</div>`;
 }
 // one test: _hiOpen holds it while it runs; the record is written at the start and rewritten as picks come (never after done)
 let _hiOpen=null;
 function hiOpen(type){
   hiInit();const av=hiAvailable();if(!av.open)return;
   const words=av.words[type];if(words.length<HI_MIN_WORDS)return;
-  const rec={v:HI_V,app:APP_VERSION,type,sel:HI_SEL,t:Date.now(),tz:-new Date().getTimezoneOffset(),ns:av.n,words,order:hiShuffle(words),
-    vp:innerWidth+'x'+innerHeight,sq:null,slider:{v:null,touches:0,ms:null,last:null},start:null,picks:[],stray:[],ev:[],done:null,end:null};
-  _hiOpen={rec,t0:nowMs(),shown:null,down:null,busy:false,nosave:false,paused:false};
+  const past=hiLoad().filter(r=>r&&r.v>=2),first=!past.length,prac=past.some(r=>Array.isArray(r.practice)&&r.practice.length>=HI_PRAC)?HI_PRAC:0;
+  const rec={v:HI_V,app:APP_VERSION,type,sel:HI_SEL,q:type==='yes'||type==='syes'?'pos':'neg',t:Date.now(),tz:-new Date().getTimezoneOffset(),ns:av.n,words,order:hiShuffle(words),
+    vp:innerWidth+'x'+innerHeight,sq:null,slider:{v:null,touches:0,ms:null,last:null},goal:null,start:null,practice:[],picks:[],stray:[],ev:[],done:null,end:null};
+  _hiOpen={rec,t0:nowMs(),shown:null,down:null,busy:false,nosave:false,paused:false,prac};
   document.getElementById('hi-pause').style.display='none';document.getElementById('hi-pause-btn').style.display='none';
   const sc=document.getElementById('hi-screen');sc.className='sc hi-'+type;sc.style.display='flex';
-  document.getElementById('hi-prompt').textContent=HI_TXT.prompt;
+  document.getElementById('hi-prompt').textContent=rec.q==='pos'?HI_TXT.promptYes:HI_TXT.promptNo;document.getElementById('hi-note').textContent='';
   document.getElementById('hi-slider-box').style.display='flex';document.getElementById('hi-zone').style.display='none';
   document.getElementById('hi-end').style.display='none';
   document.getElementById('hi-go').disabled=true;
   _hiDrawSlider();
+  if(first)hiGoal(()=>{});
 }
+// the goal screen: before the first test of this version (its time on screen kept in rec.goal), or from WHAT IT'S FOR on the list
+let _hiGoal=null;
+function hiGoal(then){_hiGoal={then,t:nowMs()};document.getElementById('hi-goal').style.display='flex';}
+function hiGoalOpen(){return !!_hiGoal;}
+function hiGoalOk(){const g=_hiGoal;if(!g)return;_hiGoal=null;document.getElementById('hi-goal').style.display='none';
+  if(g.then&&_hiOpen&&!_hiOpen.rec.sq){_hiOpen.rec.goal={at:Math.round(g.t-_hiOpen.t0),ms:Math.round(nowMs()-g.t)};g.then();}}
 function _hiSliderAt(x){const tr=document.getElementById('hi-track'),r=tr.getBoundingClientRect();const f=r.width>0?(x-r.left)/r.width:0.5;return Math.round(Math.max(0,Math.min(1,f))*1000);}
 function _hiSliderTouch(v){const s=_hiOpen.rec.slider;if(s.ms==null)s.ms=Math.round(nowMs()-_hiOpen.t0);s.touches++;s.v=v;s.last=Math.round(nowMs()-_hiOpen.t0);_hiDrawSlider();}
 function _hiDrawSlider(){
@@ -4868,13 +4887,14 @@ function _hiStore(){const o=_hiOpen,all=hiLoad(),i=all.findIndex(r=>r.t===o.rec.
 function _hiEvent(k,d){if(!_hiOpen||_hiOpen.rec.done)return;const e={k,at:Math.round(nowMs()-_hiOpen.t0)};if(d!=null)e.d=d;_hiOpen.rec.ev.push(e);}
 function _hiPair(){
   if(_hiOpen.paused)return;
-  const rec=_hiOpen.rec,nx=hiNext(rec.order,rec.picks),A=document.getElementById('hi-a'),B=document.getElementById('hi-b');
+  const o=_hiOpen,rec=o.rec,pr=o.prac<HI_PRAC,pw=pr?HI_TXT.pracWords[o.prac]:null,nx=pr?{a:pw[0],b:pw[1]}:hiNext(rec.order,rec.picks),A=document.getElementById('hi-a'),B=document.getElementById('hi-b');
   if(!nx){_hiFinish('done');return;}
+  document.getElementById('hi-note').textContent=pr?HI_TXT.prac.replace('{i}',o.prac+1).replace('{n}',HI_PRAC):'';
   if(_hiOpen.vp!==innerWidth+'x'+innerHeight)_hiSquare();
   const topFirst=Math.random()<0.5,top=topFirst?nx.a:nx.b,bot=topFirst?nx.b:nx.a;
   const r=(a,b)=>a+Math.random()*(b-a);
   const yt=r(0.1,0.4),yb=r(0.6,0.9),xt=r(0.3,0.7),xb=r(0.3,0.7),S=rec.sq.s;
-  _hiOpen.cur={top,bot,yt,yb,xt,xb};
+  _hiOpen.cur={top,bot,yt,yb,xt,xb,pr};
   [[A,top,xt,yt],[B,bot,xb,yb]].forEach(([el,w,x,y])=>{el.textContent=w.toUpperCase();el.dataset.w=w;el.style.left=(x*S)+'px';el.style.top=(y*S)+'px';el.style.visibility='visible';});
   _hiOpen.shown=null;_hiOpen.busy=false;
   requestAnimationFrame(ts=>{if(_hiOpen&&_hiOpen.cur&&_hiOpen.cur.top===top)_hiOpen.shown=(ts&&ts>0)?ts:nowMs();});
@@ -4897,10 +4917,12 @@ function _hiPick(tUp){
   const o=_hiOpen;if(!o||!o.down||o.rec.done)return;
   const c=o.cur,d=o.down,rec=o.rec,S=rec.sq.s,f=v=>Math.round(v*1000);
   const vx=x=>Math.round(1000*(rec.sq.x+x*S)/innerWidth),vy=y=>Math.round(1000*(rec.sq.y+y*S)/innerHeight);
-  rec.picks.push({top:c.top,bot:c.bot,w:d.w,rt:Math.max(0,Math.round(d.t-o.shown)),hold:tUp!=null&&d.input!=='k'?Math.max(0,Math.round(tUp-d.t)):null,
+  const into=c.pr?rec.practice:rec.picks;
+  into.push({top:c.top,bot:c.bot,w:d.w,rt:Math.max(0,Math.round(d.t-o.shown)),hold:tUp!=null&&d.input!=='k'?Math.max(0,Math.round(tUp-d.t)):null,
     at:Math.round(o.shown-o.t0),in:d.input,tx:f(c.xt),ty:f(c.yt),bx:f(c.xb),by:f(c.yb),gap:f(c.yb)-f(c.yt),tvx:vx(c.xt),tvy:vy(c.yt),bvx:vx(c.xb),bvy:vy(c.yb),
     px:d.x!=null?Math.round(1000*d.x/innerWidth):null,py:d.y!=null?Math.round(1000*d.y/innerHeight):null,up:d.end||null});
-  if(o.afterPause){rec.picks[rec.picks.length-1].ap=1;o.afterPause=false;}
+  if(c.pr){into[into.length-1].pr=1;o.prac++;}
+  if(o.afterPause){into[into.length-1].ap=1;o.afterPause=false;}
   o.down=null;o.cur=null;_hiStore();
   ['hi-a','hi-b'].forEach(id=>{const el=document.getElementById(id);el.style.visibility='hidden';});
   setTimeout(()=>{if(_hiOpen===o)_hiPair();},HI_GAP_MS);
@@ -4944,22 +4966,24 @@ function hiResume(){
 function hiStop(){const o=_hiOpen;if(!o)return;o.paused=false;document.getElementById('hi-pause').style.display='none';if(o.rec.sq&&!o.rec.done&&!hiNext(o.rec.order,o.rec.picks)){_hiFinish('done');return;}hiQuit();}
 // Back and Escape (navBack): before START or on the end screen they close the test screen; during a test they pause it, as in
 // the word session, and on the paused screen they do nothing (CONTINUE or STOP decide)
-function hiIsOpen(){return !!_hiOpen;}
-function hiBack(){const o=_hiOpen;if(!o)return;if(o.paused)return;if(!o.rec.sq||o.rec.done){hiClose();return;}hiPause('k');}
+function hiIsOpen(){return !!_hiOpen||hiGoalOpen();}
+function hiBack(){if(hiGoalOpen()){const g=_hiGoal;_hiGoal=null;document.getElementById('hi-goal').style.display='none';if(g.then)hiClose();return;}const o=_hiOpen;if(!o)return;if(o.paused)return;if(!o.rec.sq||o.rec.done){hiClose();return;}hiPause('k');}
 function hiClose(){_hiOpen=null;document.getElementById('hi-screen').style.display='none';if(hiChoiceOpenNow())hiChoiceRender('hier');}
 // CSV of every test: one row per pick, one per stray press, one for a test with neither (so its slider is kept)
 const HI_CSV_COLS=['test_start','tz_offset_min','type','app_version','hi_version','sel','n_sessions','n_words','words','order','vp','sq_x','sq_y','sq_size',
   'slider','slider_touches','slider_ms','slider_last_ms','start_ms','end','end_at','row','i','top','bottom','chosen','rt','hold','hold_end','at_ms','input',
-  'top_x','top_y','bottom_x','bottom_y','gap','top_vx','top_vy','bottom_vx','bottom_vy','press_x','press_y','kind','detail','after_pause'];
+  'top_x','top_y','bottom_x','bottom_y','gap','top_vx','top_vy','bottom_vx','bottom_vy','press_x','press_y','kind','detail','after_pause','prompt','goal_ms'];
 function hiCSV(all){
   const rows=[HI_CSV_COLS.join(',')],q=v=>_csvEscape(v);
   for(const r of all.slice().sort((a,b)=>a.t-b.t)){
     const n=v=>v==null?'':v,s=r.sq||{},sl=r.slider||{},pre=[new Date(r.t).toISOString(),r.tz,r.type,r.app,r.v,r.sel,n(r.ns),r.words.length,r.words.join('|'),r.order.join('|'),r.vp,s.x,s.y,s.s,
-      n(sl.v),sl.touches,n(sl.ms),n(sl.last),n(r.start),r.end||'',r.done?new Date(r.done).toISOString():''],E=k=>Array(k).fill('');
-    r.picks.forEach((p,i)=>rows.push(pre.concat(['pick',i+1,p.top,p.bot,p.w,p.rt,n(p.hold),n(p.up),p.at,p.in,p.tx,p.ty,p.bx,p.by,p.gap,p.tvx,p.tvy,p.bvx,p.bvy,n(p.px),n(p.py),'','',p.ap?1:'']).map(q).join(',')));
-    (r.stray||[]).forEach((p,i)=>rows.push(pre.concat(['stray',i+1,'','',n(p.w),n(p.rt),'',''],[p.at,p.in],E(9),[n(p.x),n(p.y),n(p.k),'','']).map(q).join(',')));
-    (r.ev||[]).forEach((p,i)=>rows.push(pre.concat(['event',i+1],E(6),[p.at],E(12),[p.k,n(p.d),'']).map(q).join(',')));
-    if(!r.picks.length&&!(r.stray||[]).length&&!(r.ev||[]).length)rows.push(pre.concat(['none'],E(23)).map(q).join(','));
+      n(sl.v),sl.touches,n(sl.ms),n(sl.last),n(r.start),r.end||'',r.done?new Date(r.done).toISOString():''],E=k=>Array(k).fill(''),post=[n(r.q),r.goal?r.goal.ms:''];
+    const pk=(kind,p,i)=>rows.push(pre.concat([kind,i+1,p.top,p.bot,p.w,p.rt,n(p.hold),n(p.up),p.at,p.in,p.tx,p.ty,p.bx,p.by,p.gap,p.tvx,p.tvy,p.bvx,p.bvy,n(p.px),n(p.py),'','',p.ap?1:''],post).map(q).join(','));
+    (r.practice||[]).forEach((p,i)=>pk('practice',p,i));
+    r.picks.forEach((p,i)=>pk('pick',p,i));
+    (r.stray||[]).forEach((p,i)=>rows.push(pre.concat(['stray',i+1,'','',n(p.w),n(p.rt),'',''],[p.at,p.in],E(9),[n(p.x),n(p.y),n(p.k),'',''],post).map(q).join(',')));
+    (r.ev||[]).forEach((p,i)=>rows.push(pre.concat(['event',i+1],E(6),[p.at],E(12),[p.k,n(p.d),''],post).map(q).join(',')));
+    if(!(r.practice||[]).length&&!r.picks.length&&!(r.stray||[]).length&&!(r.ev||[]).length)rows.push(pre.concat(['none'],E(23),post).map(q).join(','));
   }
   return rows.join('\n');
 }
